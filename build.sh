@@ -19,6 +19,17 @@ swiftc -O -parse-as-library -swift-version 6 \
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 
-codesign --force -s - "$APP"
+# Assina com o certificado próprio do projeto ("FileDiet Signing", no Chaveiro) para todas as versões
+# terem a mesma identidade: assim o macOS mantém permissões como o Acesso Total ao Disco entre
+# atualizações. Sem o certificado, assina sem identidade (ad-hoc).
+if security find-certificate -c "FileDiet Signing" >/dev/null 2>&1; then
+    codesign --force --timestamp=none -s "FileDiet Signing" "$APP"
+else
+    echo "aviso: certificado FileDiet Signing não encontrado; assinando ad-hoc" >&2
+    codesign --force -s - "$APP"
+fi
+
+# A cópia em build/ não deve aparecer no Launchpad ao lado da instalada.
+/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u "$APP" >/dev/null 2>&1 || true
 
 echo "OK: $APP"
