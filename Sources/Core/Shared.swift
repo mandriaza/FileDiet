@@ -5,7 +5,7 @@ import SwiftUI
 
 /// Módulos da barra lateral.
 enum Module: String, CaseIterable, Identifiable, Sendable {
-    case smartScan, cleanup, uninstaller, largeFiles, diskMap
+    case smartScan, cleanup, uninstaller, largeFiles, diskMap, startup, maintenance, privacy
 
     var id: String { rawValue }
 
@@ -16,6 +16,9 @@ enum Module: String, CaseIterable, Identifiable, Sendable {
         case .uninstaller: "Desinstalador"
         case .largeFiles: "Grandes e antigos"
         case .diskMap: "Mapa do disco"
+        case .startup: "Itens de início"
+        case .maintenance: "Manutenção"
+        case .privacy: "Privacidade"
         }
     }
 
@@ -26,6 +29,9 @@ enum Module: String, CaseIterable, Identifiable, Sendable {
         case .uninstaller: "xmark.app"
         case .largeFiles: "doc.badge.clock"
         case .diskMap: "chart.pie"
+        case .startup: "power"
+        case .maintenance: "wrench.and.screwdriver"
+        case .privacy: "hand.raised"
         }
     }
 }
@@ -125,6 +131,8 @@ enum FileOps {
         var freed: Int64 = 0
         var moved: [String] = []
         var failed: [(path: String, reason: String)] = []
+        /// Itens deixados como estavam porque o pedido de senha de administrador foi fechado.
+        var canceled: [String] = []
     }
 
     /// Caminhos que nunca podem ser apagados, nem que algum módulo peça.
