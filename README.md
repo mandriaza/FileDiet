@@ -6,19 +6,19 @@
   <img src="https://img.shields.io/badge/macOS-14%2B-111?logo=apple&logoColor=white" alt="macOS 14 ou mais novo">
   <img src="https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white" alt="Swift 6">
   <img src="https://img.shields.io/badge/SwiftUI-nativo-0A84FF" alt="SwiftUI nativo">
-  <a href="https://github.com/mandriaza/FileDiet/releases/latest"><img src="https://img.shields.io/badge/vers%C3%A3o-0.2.0-34C77B" alt="Versão 0.2.0"></a>
+  <a href="https://github.com/mandriaza/FileDiet/releases/latest"><img src="https://img.shields.io/github/v/release/mandriaza/FileDiet?label=vers%C3%A3o&color=34C77B" alt="Versão mais recente"></a>
 </p>
 
 <p align="center">
   <b>Descubra o que está enchendo o seu Mac e libere espaço com segurança.</b><br>
-  Caches, restos de apps desinstalados, arquivos esquecidos e pastas que cresceram demais, num app nativo, leve e em português.
+  Caches, restos de apps desinstalados, arquivos esquecidos, itens que abrem sozinhos e rastros de navegação, num app nativo, leve e em português.
 </p>
 
 ---
 
 ## Recursos
 
-O FileDiet reúne cinco ferramentas numa só janela. Nada é apagado sem você ver e confirmar.
+O FileDiet reúne oito ferramentas numa só janela. Nada é apagado nem alterado sem você ver e confirmar.
 
 ### Escaneamento rápido
 
@@ -34,7 +34,8 @@ O FileDiet reúne cinco ferramentas numa só janela. Nada é apagado sem você v
 - Categorias detalhadas: caches e logs de apps, Xcode (DerivedData, Archives, simuladores, suporte a aparelhos), caches de npm, Cargo, Gradle e Maven, backups e atualizações de iPhone/iPad, Lixeira.
 - Cada item recebe um selo **Seguro**, **Cuidado** ou **Não mexer**; só os seguros vêm marcados.
 - Abra uma categoria para escolher subpasta por subpasta, ou mostre qualquer uma no Finder.
-- Mostra também o que fica fora do alcance (swap, pastas do sistema, dados de apps) e os snapshots locais do Time Machine, só para informar.
+- **Itens de sistema** (caches do sistema, logs do sistema e atualizações baixadas, em `/Library` e `/private/var/log`) aparecem com o selo **Administrador** e vêm sempre desmarcados. Se você marcar, o macOS pede a sua senha e eles são apagados de vez, sem passar pela Lixeira (são do sistema). Só o conteúdo de uma lista fechada de pastas pode ser apagado assim; caches do próprio macOS (`com.apple.*`) aparecem bloqueados.
+- Mostra também o que fica fora do alcance (swap, dados de apps) e os snapshots locais do Time Machine, só para informar.
 
 <p align="center"><img src="docs/screenshots/limpeza.png" width="900" alt="Limpeza do sistema"></p>
 
@@ -64,14 +65,54 @@ O FileDiet reúne cinco ferramentas numa só janela. Nada é apagado sem você v
 
 <p align="center"><img src="docs/screenshots/mapa-do-disco.png" width="900" alt="Mapa do disco"></p>
 
-> As capturas usam dados reais de um Mac; a de *Grandes e antigos* aponta para uma pasta de demonstração.
+### Itens de início
+
+- Reúne o que abre sozinho com o Mac: itens de início de sessão, agentes do usuário (`~/Library/LaunchAgents`) e agentes e serviços de outros fabricantes em `/Library` (componentes da Apple ficam de fora).
+- Mostra se cada item está rodando, se abre ao iniciar, se fica sempre ativo ou roda de tempos em tempos, e aponta itens **quebrados** (o app que eles abriam já foi apagado).
+- **Desativar** para o agente e impede que ele volte a abrir; **Remover** tira o item de sessão da lista ou manda o arquivo de configuração do agente para a Lixeira. Remover itens de `/Library` e desativar serviços do sistema pedem a senha de administrador.
+- Itens registrados direto no macOS pelos apps mais novos são ligados e desligados em Ajustes do Sistema; o app avisa e abre o painel certo.
+
+<p align="center"><img src="docs/screenshots/itens-de-inicio.png" width="900" alt="Itens de início"></p>
+
+### Manutenção
+
+- Rotinas do macOS para quando algo não vai bem: liberar memória inativa, limpar o cache de DNS, reindexar o Spotlight, reconstruir a base do Launch Services, limpar o cache de fontes, desbastar snapshots locais do Time Machine e verificar o disco (só leitura).
+- Cada tarefa explica quando ajuda e o que pode acontecer depois; só *Liberar memória inativa* e *Limpar o cache de DNS* vêm marcadas, e nada roda sem confirmação.
+- As tarefas que precisam de administrador rodam juntas, com um único pedido de senha.
+- Resumo no topo: memória livre e usada, espaço livre, há quanto tempo o Mac está ligado e quantos snapshots locais existem.
+
+<p align="center"><img src="docs/screenshots/manutencao.png" width="900" alt="Manutenção"></p>
+
+### Privacidade
+
+- Encontra cache, histórico, cookies e dados de formulários do Safari, Chrome, Edge, Brave, Firefox, Arc, Opera e Vivaldi, perfil por perfil.
+- Também limpa as listas de itens recentes do macOS e as miniaturas da Visualização Rápida; as redes Wi‑Fi conhecidas aparecem só para consulta.
+- Só o cache vem marcado; histórico, cookies e formulários têm o selo *Cuidado* e explicam o que você perde (por exemplo, sair das contas nos sites).
+- Navegador aberto bloqueia a limpeza dos dados dele; o app oferece encerrá-lo antes. Tudo vai para a Lixeira.
+
+<p align="center"><img src="docs/screenshots/privacidade.png" width="900" alt="Privacidade"></p>
+
+> As capturas usam dados reais de um Mac; a de *Grandes e antigos* aponta para uma pasta de demonstração e, na de *Privacidade*, os nomes dos perfis do navegador foram trocados por nomes genéricos.
 
 ## Segurança em primeiro lugar
 
-- **Tudo vai para a Lixeira**, sempre depois de uma confirmação que lista o que vai sair e quanto espaço libera. Dá para desfazer pelo Finder. A única remoção definitiva é esvaziar a própria Lixeira, e o aviso deixa isso claro.
+- **Tudo vai para a Lixeira**, sempre depois de uma confirmação que lista o que vai sair e quanto espaço libera. Dá para desfazer pelo Finder. As únicas remoções definitivas são esvaziar a própria Lixeira e os itens de sistema marcados por você na Limpeza do sistema, e o aviso deixa isso claro.
 - **Caminhos protegidos**: pastas do sistema (`/System`, `/usr`, `/Library`…) e as pastas principais do usuário (Documentos, Mesa, Downloads, `~/Library`…) são recusadas, mesmo que algum módulo peça.
-- **Nada exige senha de administrador.** O que precisaria de `sudo` aparece desabilitado, com o motivo.
+- **Senha de administrador só quando você pede.** O que mexe no sistema usa o pedido de senha padrão do macOS, uma vez por ação; nada fica instalado (nenhum ajudante, nenhuma permissão permanente). Na limpeza, só o conteúdo de uma lista fechada de pastas (`/Library/Caches`, `/Library/Logs`, `/private/var/log`, `/Library/Updates`) pode ser apagado, e cada caminho é conferido de novo, já como administrador, imediatamente antes de apagar, para um link trocado no meio do caminho não desviar a remoção.
+- **Privacidade**: senhas, favoritos, extensões e configurações dos navegadores nunca são tocados; só os tipos de dado listados na tela.
 - Pastas sem permissão de leitura são sinalizadas e o tamanho aparece como parcial, em vez de um número errado.
+
+## Atualizações automáticas
+
+A partir da versão 0.3, o FileDiet procura versões novas sozinho: ao abrir (no máximo uma vez a cada 24 horas, se a opção estiver ligada) ou pelo menu **FileDiet › Verificar atualizações…**. Quando há uma, mostra as notas da versão com **Atualizar agora**, **Lembrar depois** e **Pular esta versão**.
+
+Antes de instalar, tudo precisa passar:
+
+- o pacote vem só da página de releases deste repositório, e o **SHA-256** dele confere com o publicado junto (sem o arquivo de verificação, o app só oferece abrir a página da release);
+- o app novo tem a **mesma assinatura** do app em uso (mesmo certificado), o mesmo identificador e a versão anunciada;
+- a versão antiga **vai para a Lixeira**, nunca é apagada; se algo falhar no meio, ela volta para o lugar.
+
+Cópias compiladas sem o certificado do projeto (assinadas ad-hoc) não se atualizam sozinhas. O registro fica em `~/Library/Logs/FileDiet/updater.log`.
 
 ## Instalação
 
@@ -84,17 +125,18 @@ O FileDiet reúne cinco ferramentas numa só janela. Nada é apagado sem você v
    **Ajustes do Sistema → Privacidade e Segurança** e clique em **Abrir Mesmo Assim**.
 5. Para medir tudo (inclusive a Lixeira e caches de outros apps), dê **Acesso Total ao Disco** ao FileDiet em
    **Ajustes do Sistema → Privacidade e Segurança → Acesso Total ao Disco** e reabra o app.
+6. Da versão 0.3 em diante, o app se atualiza sozinho (veja acima), sem repetir esses passos.
 
 ## Compilar do código
 
 Precisa só das **Command Line Tools** (`xcode-select --install`), sem Xcode.
 
 ```sh
-./build.sh
-open build/FileDiet.app
+./build.sh        # compila e monta build/FileDiet.app
+./install.sh      # compila, fecha o app aberto, instala em /Applications e abre
 ```
 
-O `build.sh` compila com `swiftc` e monta `build/FileDiet.app` assinado ad-hoc.
+O `build.sh` compila com `swiftc` e assina com o certificado próprio do projeto (**FileDiet Signing**, no Chaveiro), para que todas as versões tenham a mesma identidade e o macOS mantenha permissões como o Acesso Total ao Disco entre atualizações. Sem esse certificado, assina ad-hoc.
 
 Para regerar o ícone e o banner:
 
@@ -109,21 +151,26 @@ App nativo em Swift 6 e SwiftUI, sem dependências. Os tamanhos vêm de `totalFi
 
 ```
 Sources/
-├── Core/          base comum: tema, medição de pastas, FileOps (Lixeira, caminhos protegidos)
+├── Core/          base comum: tema, medição de pastas, FileOps (Lixeira, caminhos protegidos), AdminRunner (senha de administrador)
 ├── Shell/         janela principal e barra lateral
 ├── Cleanup/       Escaneamento rápido e Limpeza do sistema (catálogo de categorias, varredura, limpeza)
 ├── Uninstaller/   lista de apps, busca de sobras e órfãs
 ├── LargeFiles/    varredura de arquivos grandes, filtros e agrupamento
-└── DiskMap/       árvore de pastas e gráfico radial
+├── DiskMap/       árvore de pastas e gráfico radial
+├── Startup/       leitura dos itens de início e ações (desativar, remover)
+├── Maintenance/   catálogo de tarefas, execução e leituras do sistema
+├── Privacy/       navegadores conhecidos, varredura de rastros e limpeza
+└── Updater/       busca de versões no GitHub, verificação (SHA-256, assinatura) e instalação
 Tools/             geradores do ícone e do banner
+build.sh           compila e assina · install.sh instala em /Applications · release.sh publica uma versão
 ```
 
 ## Roteiro
 
 - [x] v0.1: análise só leitura, lista por tamanho, Finder e exportação em Markdown.
 - [x] v0.2: os cinco módulos, ícone novo, README com capturas de tela.
-- [ ] Medição e limpeza com senha de administrador para as pastas do sistema.
-- [ ] Mais módulos: itens de início de sessão, manutenção (DNS, Spotlight), privacidade.
-- [ ] Relatório periódico comparando com o anterior e alerta quando algo crescer além de um limite.
+- [x] v0.3: Itens de início, Manutenção e Privacidade; limpeza de pastas do sistema com senha de administrador; atualizações automáticas; assinatura com certificado próprio e `install.sh`.
+- [ ] Relatório periódico comparando com o anterior.
+- [ ] Alerta quando algo crescer além de um limite.
 
 Detalhes e decisões de projeto no [PLANO.md](PLANO.md).
