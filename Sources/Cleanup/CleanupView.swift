@@ -1,15 +1,410 @@
 import SwiftUI
 
-// PROVISÓRIO: será substituído pelo módulo de verdade.
-@MainActor
-final class CleanupModel: ObservableObject {
-    init() {}
-}
-
 struct CleanupView: View {
     @ObservedObject var model: CleanupModel
 
     var body: some View {
-        Text("Em construção").foregroundStyle(.secondary)
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 16) {
+                ModuleHeader(module: .cleanup,
+                             subtitle: "Caches, logs e restos que ocupam espaço sem necessidade.")
+                CleanupControlBar(model: model)
+            }
+            .padding(.horizontal, 24).padding(.top, 22).padding(.bottom, 14)
+
+            if !model.hasResults {
+                CleanupEmptyState(model: model)
+            } else {
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 10) {
+                        if let r = model.report { CleanupReportBanner(report: r, dismiss: model.dismissReport) }
+                        if model.needsFullDiskAccess { CleanupAccessBanner(model: model) }
+                        CleanupSummaryStrip(model: model)
+                        ForEach(model.categories) { c in
+                            CleanupCategoryCard(model: model, category: c)
+                        }
+                    }
+                    .padding(.horizontal, 24).padding(.bottom, 18)
+                }
+                CleanupFooter(model: model)
+            }
+        }
+        .disabled(model.isCleaning)
+    }
+}
+
+// MARK: - Barra de controle
+
+struct CleanupControlBar: View {
+    @ObservedObject var model: CleanupModel
+
+    var body: some View {
+        HStack(spacing: 14) {
+            if model.isScanning {
+                ProgressView(value: model.progress).tint(Theme.green).frame(maxWidth: 260)
+                Text(model.status).font(.callout).foregroundStyle(.secondary).lineLimit(1)
+                Spacer()
+                Button("Cancelar") { model.cancelScan() }
+            } else if model.isCleaning {
+                ProgressView().controlSize(.small)
+                Text("Limpando… não feche o app.").font(.callout).foregroundStyle(.secondary)
+                Spacer()
+            } else {
+                if let at = model.scannedAt {
+                    Label("Escaneado \(at.formatted(date: .omitted, time: .shortened)) · "
+                          + String(format: "%.1f s", model.scanSeconds), systemImage: "checkmark.circle")
+                        .font(.callout).foregroundStyle(.secondary)
+                } else if !model.status.isEmpty {
+                    Text(model.status).font(.callout).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button { model.scan() } label: {
+                    Label(model.hasResults ? "Escanear de novo" : "Escanear", systemImage: "magnifyingglass")
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .keyboardShortcut("r")
+            }
+        }
+        .frame(minHeight: 40)
+    }
+}
+
+struct CleanupEmptyState: View {
+    @ObservedObject var model: CleanupModel
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Spacer()
+            Image(systemName: model.isScanning ? "magnifyingglass" : "trash.circle")
+                .font(.system(size: 56, weight: .light))
+                .foregroundStyle(Theme.gradient)
+                .symbolEffect(.pulse, isActive: model.isScanning)
+            Text(model.isScanning ? "Procurando o que pode ser limpo…" : "Nenhum escaneamento ainda")
+                .font(.title3.bold())
+            Text("O FileDiet mede caches, logs, temporários e restos do Xcode. Nada é apagado sem a sua confirmação.")
+                .font(.callout).foregroundStyle(.secondary)
+                .multilineTextAlignment(.center).frame(maxWidth: 420)
+            Spacer()
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+// MARK: - Faixas de aviso e resumo
+
+struct CleanupReportBanner: View {
+    let report: CleanupReport
+    let dismiss: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: report.failures.isEmpty ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
+                    .font(.title2)
+                    .foregroundStyle(report.failures.isEmpty ? Theme.green : .orange)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Limpeza concluída: \(formatBytes(report.total))").font(.headline)
+                    ForEach(Self.lines(report), id: \.self) { line in
+                        Text(line).font(.callout).foregroundStyle(.secondary)
+                    }
+                }
+                Spacer()
+                Button { dismiss() } label: { Image(systemName: "xmark") }
+                    .buttonStyle(.borderless).help("Fechar")
+            }
+            if !report.failures.isEmpty {
+                DisclosureGroup("\(report.failures.count) \(report.failures.count == 1 ? "item não pôde ser limpo" : "itens não puderam ser limpos")") {
+                    VStack(alignment: .leading, spacing: 4) {
+                        ForEach(report.failures.prefix(40)) { f in
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(CleanupScanner.tilde(f.path)).lineLimit(1).truncationMode(.middle)
+                                Spacer()
+                                Text(f.reason).foregroundStyle(.secondary).lineLimit(1)
+                            }
+                            .font(.caption)
+                        }
+                        if report.failures.count > 40 {
+                            Text("e mais \(report.failures.count - 40)…").font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    .padding(.top, 4)
+                }
+                .font(.callout)
+            }
+        }
+        .padding(14)
+        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12)
+            .strokeBorder((report.failures.isEmpty ? Theme.green : Color.orange).opacity(0.35)))
+    }
+
+    static func lines(_ r: CleanupReport) -> [String] {
+        var out: [String] = []
+        if r.movedCount > 0 {
+            out.append("\(formatBytes(r.movedBytes)) movidos para a Lixeira (\(r.movedCount) itens). "
+                       + "Esvazie a Lixeira para liberar o espaço de vez.")
+        }
+        if r.deletedCount > 0 {
+            out.append("\(formatBytes(r.deletedBytes)) apagados de vez da Lixeira (\(r.deletedCount) itens).")
+        }
+        if r.simctlRan {
+            out.append("Simuladores indisponíveis removidos: \(formatBytes(r.simctlFreed)).")
+        }
+        if out.isEmpty { out.append("Nada foi removido.") }
+        return out
+    }
+}
+
+struct CleanupAccessBanner: View {
+    @ObservedObject var model: CleanupModel
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "lock.shield").font(.title2).foregroundStyle(.orange)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Algumas pastas não puderam ser lidas").font(.headline)
+                Text("Dê Acesso Total ao Disco ao FileDiet para medir tudo (por exemplo, a Lixeira). "
+                     + "Depois, reabra o app e escaneie de novo.")
+                    .font(.callout).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button("Abrir Ajustes") { model.openFullDiskAccessSettings() }
+        }
+        .padding(14)
+        .background(Color.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.orange.opacity(0.3)))
+    }
+}
+
+struct CleanupSummaryStrip: View {
+    @ObservedObject var model: CleanupModel
+
+    var body: some View {
+        HStack(spacing: 10) {
+            CleanupStat(title: "Pode ser limpo", value: formatBytes(model.junkBytes), tint: Theme.teal)
+            CleanupStat(title: "Seguro de apagar", value: formatBytes(model.safeBytes), tint: Theme.green)
+            if let d = model.disk {
+                CleanupStat(title: "Espaço livre", value: formatBytes(d.free), tint: Theme.slate)
+            }
+            CleanupStat(title: "Snapshots do Time Machine",
+                        value: model.snapshots.map { "\($0.count)" } ?? "—", tint: Theme.slate)
+                .help("Cópias locais do Time Machine. O macOS as apaga sozinho quando precisa de espaço; "
+                      + "aqui é só informativo.")
+        }
+        .padding(.bottom, 4)
+    }
+}
+
+struct CleanupStat: View {
+    let title: String
+    let value: String
+    let tint: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            Text(value).font(.title3.bold().monospacedDigit()).foregroundStyle(tint == Theme.slate ? .primary : tint)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 10))
+        .overlay(alignment: .leading) {
+            RoundedRectangle(cornerRadius: 2).fill(tint).frame(width: 3).padding(.vertical, 10)
+        }
+    }
+}
+
+// MARK: - Categorias
+
+struct CleanupCheckbox: View {
+    let state: CleanupCheckState
+    var enabled = true
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(state == .off ? AnyShapeStyle(Color.secondary) : AnyShapeStyle(Theme.green))
+                .frame(width: 20, height: 20)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.3)
+    }
+
+    private var symbol: String {
+        switch state {
+        case .on: "checkmark.square.fill"
+        case .mixed: "minus.square.fill"
+        case .off: "square"
+        }
+    }
+}
+
+struct CleanupCategoryCard: View {
+    @ObservedObject var model: CleanupModel
+    let category: CleanupCategory
+
+    private static let visibleItems = 12
+
+    var body: some View {
+        DisclosureGroup(isExpanded: model.expandedBinding(category.id)) {
+            details.padding(.top, 8)
+        } label: {
+            header
+        }
+        .padding(.vertical, 12).padding(.horizontal, 14)
+        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12))
+        .opacity(category.selectable ? 1 : 0.78)
+    }
+
+    private var header: some View {
+        HStack(spacing: 12) {
+            CleanupCheckbox(state: category.selectable ? model.state(of: category) : .off,
+                            enabled: category.selectable) { model.toggle(category) }
+                .help(category.selectable ? "Marcar para limpar" : hint)
+            Image(systemName: category.target.symbol)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(category.selectable ? AnyShapeStyle(Theme.gradient) : AnyShapeStyle(Color.secondary))
+                .frame(width: 34, height: 34)
+                .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 8))
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 8) {
+                    Text(category.target.name).font(.headline)
+                    SafetyBadge(safety: category.target.safety)
+                }
+                Text(category.target.detail).font(.callout).foregroundStyle(.secondary).lineLimit(2)
+                if !hint.isEmpty {
+                    Label(hint, systemImage: hintSymbol).font(.caption).foregroundStyle(hintColor)
+                }
+            }
+            Spacer(minLength: 12)
+            VStack(alignment: .trailing, spacing: 2) {
+                Text(formatBytes(category.bytes) + (category.partial ? "+" : ""))
+                    .font(.headline.monospacedDigit())
+                Text(cleanupFilesText(category.files)).font(.caption).foregroundStyle(.secondary)
+            }
+            FinderButton(paths: category.existing)
+        }
+        .padding(.vertical, 2)
+    }
+
+    private var hint: String {
+        if category.target.needsAdmin { return "Precisa de administrador: o FileDiet não apaga pastas do sistema." }
+        if category.target.action == .info { return "Só para informação: limpe pelo próprio app." }
+        if category.partial { return "Tamanho parcial: sem permissão para ler tudo." }
+        if category.items.isEmpty { return "Vazio." }
+        if category.usesSimctl { return "Remove só simuladores de sistemas que não estão mais instalados." }
+        if category.target.action == .emptyTrash { return "Esvaziar apaga de vez, sem volta." }
+        return ""
+    }
+
+    private var hintSymbol: String {
+        if category.target.needsAdmin { return "lock.fill" }
+        if category.target.action == .info { return "info.circle" }
+        if category.target.action == .emptyTrash && !category.partial { return "exclamationmark.triangle" }
+        return category.partial ? "eye.slash" : "info.circle"
+    }
+
+    private var hintColor: Color {
+        category.target.needsAdmin || category.partial || category.target.action == .emptyTrash
+            ? .orange : .secondary
+    }
+
+    @ViewBuilder
+    private var details: some View {
+        let items = category.items
+        let shown = Array(items.prefix(Self.visibleItems))
+        let rest = Array(items.dropFirst(Self.visibleItems))
+        let itemsSelectable = category.selectable && !category.usesSimctl
+
+        VStack(alignment: .leading, spacing: 0) {
+            if items.isEmpty {
+                Text(category.partial ? "Sem permissão para listar o conteúdo." : "Nada aqui.")
+                    .font(.callout).foregroundStyle(.secondary).padding(.vertical, 6)
+            }
+            if category.usesSimctl {
+                Text("Ao limpar, roda “xcrun simctl delete unavailable”. Os simuladores abaixo são só informativos.")
+                    .font(.caption).foregroundStyle(.secondary).padding(.bottom, 6)
+            }
+            ForEach(shown) { item in
+                CleanupItemRow(name: item.name, bytes: item.bytes, files: item.files, paths: [item.path],
+                               state: model.isSelected(item) ? .on : .off, enabled: itemsSelectable) {
+                    model.toggle(ids: [item.id])
+                }
+            }
+            if !rest.isEmpty {
+                CleanupItemRow(name: "Outros \(rest.count) itens",
+                               bytes: rest.reduce(0) { $0 + $1.bytes },
+                               files: rest.reduce(0) { $0 + $1.files },
+                               paths: category.existing,
+                               state: model.state(rest.map(\.id)), enabled: itemsSelectable) {
+                    model.toggle(ids: rest.map(\.id))
+                }
+            }
+        }
+        .padding(.leading, 30)
+    }
+}
+
+struct CleanupItemRow: View {
+    let name: String
+    let bytes: Int64
+    let files: Int
+    let paths: [String]
+    let state: CleanupCheckState
+    let enabled: Bool
+    let toggle: () -> Void
+
+    var body: some View {
+        HStack(spacing: 10) {
+            CleanupCheckbox(state: enabled ? state : .off, enabled: enabled, action: toggle)
+            Text(name).lineLimit(1).truncationMode(.middle)
+                .help(paths.count == 1 ? CleanupScanner.tilde(paths[0]) : name)
+            Spacer(minLength: 12)
+            Text(cleanupFilesText(files)).font(.caption).foregroundStyle(.secondary)
+            Text(formatBytes(bytes)).font(.callout.monospacedDigit()).frame(minWidth: 70, alignment: .trailing)
+            FinderButton(paths: paths)
+        }
+        .padding(.vertical, 5)
+        .overlay(alignment: .bottom) { Divider().opacity(0.4) }
+    }
+}
+
+func cleanupFilesText(_ n: Int) -> String {
+    n == 1 ? "1 arquivo" : "\(n.formatted()) arquivos"
+}
+
+// MARK: - Rodapé
+
+struct CleanupFooter: View {
+    @ObservedObject var model: CleanupModel
+
+    var body: some View {
+        let empty = model.selectedCount == 0
+        VStack(spacing: 0) {
+            Divider()
+            HStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Selecionado").font(.caption).foregroundStyle(.secondary)
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(formatBytes(model.selectedBytes))
+                            .font(.title2.bold().monospacedDigit()).foregroundStyle(Theme.gradient)
+                        Text(model.selectedCount == 1 ? "em 1 item" : "em \(model.selectedCount) itens")
+                            .font(.callout).foregroundStyle(.secondary)
+                    }
+                }
+                Spacer()
+                Text("Os itens vão para a Lixeira.").font(.caption).foregroundStyle(.secondary)
+                Button { model.cleanSelected() } label: { Label("Limpar", systemImage: "sparkles") }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .disabled(empty || model.isBusy)
+                    .opacity(empty || model.isBusy ? 0.4 : 1)
+            }
+            .padding(.horizontal, 24).padding(.vertical, 12)
+            .background(Theme.panel.opacity(0.6))
+        }
     }
 }

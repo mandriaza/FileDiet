@@ -59,13 +59,36 @@ Para cada item medido, decidir:
   - botão **Limpar selecionados** (sempre pede confirmação e manda para a Lixeira
     quando possível) e **Mostrar no Finder** em cada item.
 
+## Versão 0.2 — app de limpeza completo
+
+Janela com barra lateral, visual escuro nas cores do ícone. Cada módulo em sua pasta:
+
+| Módulo | Pasta | O que faz |
+|---|---|---|
+| Escaneamento rápido | `Sources/Cleanup` | Tela inicial: um botão que escaneia e oferece limpar o que é seguro |
+| Limpeza do sistema | `Sources/Cleanup` | Caches, logs, temporários, Xcode, caches de desenvolvimento, Lixeira |
+| Desinstalador | `Sources/Uninstaller` | Remove apps junto com as sobras em ~/Library |
+| Grandes e antigos | `Sources/LargeFiles` | Arquivos pesados e esquecidos na pasta pessoal |
+| Mapa do disco | `Sources/DiskMap` | Gráfico radial das pastas por tamanho, navegável |
+
+Base comum em `Sources/Core/Shared.swift` (tema, medição, `FileOps`) e a janela em `Sources/Shell`.
+
+### Regras de segurança
+
+- Tudo que é apagado vai para a **Lixeira**, sempre depois de uma confirmação
+  (a única remoção definitiva é esvaziar a própria Lixeira, também confirmada).
+- `FileOps.isProtected` recusa pastas do sistema e as pastas principais do usuário.
+- Itens que exigem administrador aparecem desabilitados (sem `sudo` por enquanto).
+
+### Restrição do ambiente
+
+Compila só com as Command Line Tools, sem Xcode. Nelas falta o plugin de macros do
+SwiftUI, então **`@State` e `#Preview` não compilam**: o estado das telas fica em
+`ObservableObject` com `@Published`.
+
 ## Andamento
 
 - [x] v0.1: análise só leitura, lista por tamanho, detalhamento, Finder e exportação em Markdown.
-- [ ] Limpeza dos itens selecionados (com confirmação e Lixeira).
-- [ ] Medição com senha de administrador para as pastas do sistema.
-
-## Decisões em aberto
-
-- Rodar com `sudo` para medir pastas do sistema, ou ficar só no que o usuário enxerga.
-- Formato do relatório: Markdown, CSV ou página HTML.
+- [ ] v0.2: os cinco módulos acima, ícone novo, README com banner e capturas de tela.
+- [ ] Medição e limpeza com senha de administrador para as pastas do sistema.
+- [ ] Mais módulos: itens de início de sessão, manutenção (DNS, Spotlight), privacidade.

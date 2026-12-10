@@ -1,71 +1,11 @@
-// Gera Resources/AppIcon.icns: pilha de barras que encolhem, com uma seta para baixo.
-// Uso: swift Tools/make-icon.swift [--preview saida.png]   (usa o iconutil do macOS)
+// Gera Resources/AppIcon.icns (via iconutil do macOS) e, opcionalmente, uma prévia PNG 1024×1024.
+// O desenho fica em Tools/IconArt.swift, por isso os dois arquivos são concatenados:
+//
+//   cat Tools/IconArt.swift Tools/make-icon.swift | swift - [--preview docs/icon.png] [--sizes pasta]
+//
+// --sizes pasta  grava também prévias em 16, 32, 64 e 128 px para conferir a legibilidade.
 import AppKit
 
-func color(_ hex: UInt32, _ alpha: CGFloat = 1) -> NSColor {
-    NSColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
-            blue: CGFloat(hex & 0xFF) / 255, alpha: alpha)
-}
-
-/// Desenha o ícone numa tela de 1024 unidades, escalada para `pixels`.
-func draw(into cg: CGContext, pixels: CGFloat) {
-    let k = pixels / 1024
-    cg.scaleBy(x: k, y: k)
-
-    let body = CGRect(x: 100, y: 100, width: 824, height: 824)
-    let bodyPath = CGPath(roundedRect: body, cornerWidth: 185, cornerHeight: 185, transform: nil)
-
-    cg.saveGState()
-    cg.setShadow(offset: CGSize(width: 0, height: -14), blur: 28, color: color(0x000000, 0.4).cgColor)
-    cg.addPath(bodyPath)
-    cg.setFillColor(color(0x1B1E26).cgColor)
-    cg.fillPath()
-    cg.restoreGState()
-
-    cg.saveGState()
-    cg.addPath(bodyPath)
-    cg.clip()
-    let space = CGColorSpace(name: CGColorSpace.sRGB)!
-    let bg = CGGradient(colorsSpace: space,
-                        colors: [color(0x323746).cgColor, color(0x13151B).cgColor] as CFArray,
-                        locations: [0, 1])!
-    cg.drawLinearGradient(bg, start: CGPoint(x: 512, y: 924), end: CGPoint(x: 512, y: 100), options: [])
-
-    // Barras: de cima (larga, cinza) para baixo (estreita, verde).
-    let bars: [(width: CGFloat, hex: UInt32)] = [(520, 0x5A6072), (370, 0x3FA7A0), (280, 0x34C77B)]
-    var y: CGFloat = 640
-    for b in bars {
-        let r = CGRect(x: 250, y: y, width: b.width, height: 96)
-        cg.addPath(CGPath(roundedRect: r, cornerWidth: 30, cornerHeight: 30, transform: nil))
-        cg.setFillColor(color(b.hex).cgColor)
-        cg.fillPath()
-        y -= 150
-    }
-
-    // Seta para baixo à direita das barras menores.
-    let arrow = CGMutablePath()
-    arrow.move(to: CGPoint(x: 690, y: 560))
-    arrow.addLine(to: CGPoint(x: 690, y: 330))
-    cg.addPath(arrow)
-    cg.setStrokeColor(color(0x34C77B).cgColor)
-    cg.setLineWidth(56)
-    cg.setLineCap(.round)
-    cg.strokePath()
-    let head = CGMutablePath()
-    head.move(to: CGPoint(x: 590, y: 380))
-    head.addLine(to: CGPoint(x: 690, y: 260))
-    head.addLine(to: CGPoint(x: 790, y: 380))
-    cg.addPath(head)
-    cg.setLineJoin(.round)
-    cg.strokePath()
-
-    cg.restoreGState()
-
-    cg.addPath(bodyPath)
-    cg.setLineWidth(4)
-    cg.setStrokeColor(color(0xFFFFFF, 0.12).cgColor)
-    cg.strokePath()
-}
 func png(pixels: Int) -> Data {
     let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: pixels, pixelsHigh: pixels,
                                bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
@@ -73,9 +13,19 @@ func png(pixels: Int) -> Data {
     let ctx = NSGraphicsContext(bitmapImageRep: rep)!
     NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current = ctx
-    draw(into: ctx.cgContext, pixels: CGFloat(pixels))
+    let cg = ctx.cgContext
+    cg.interpolationQuality = .high
+    let k = CGFloat(pixels) / 1024
+    cg.scaleBy(x: k, y: k)
+    drawIcon(cg)
     NSGraphicsContext.restoreGraphicsState()
     return rep.representation(using: .png, properties: [:])!
+}
+
+func argument(after flag: String) -> String? {
+    let args = CommandLine.arguments
+    guard let i = args.firstIndex(of: flag), i + 1 < args.count else { return nil }
+    return args[i + 1]
 }
 
 let fm = FileManager.default
@@ -97,7 +47,14 @@ p.arguments = ["-c", "icns", iconset.path, "-o", out.path]
 try p.run()
 p.waitUntilExit()
 guard p.terminationStatus == 0 else { fatalError("iconutil falhou") }
-if CommandLine.arguments.contains("--preview") {
-    try png(pixels: 1024).write(to: URL(fileURLWithPath: CommandLine.arguments.last!))
+
+if let preview = argument(after: "--preview") {
+    try png(pixels: 1024).write(to: URL(fileURLWithPath: preview))
+}
+if let dir = argument(after: "--sizes") {
+    try fm.createDirectory(atPath: dir, withIntermediateDirectories: true)
+    for s in [16, 32, 64, 128] {
+        try png(pixels: s).write(to: URL(fileURLWithPath: dir).appendingPathComponent("icon-\(s).png"))
+    }
 }
 print("OK: \(out.path)")
