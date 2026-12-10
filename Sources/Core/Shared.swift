@@ -1,0 +1,234 @@
+import AppKit
+import SwiftUI
+
+// Base comum a todos os módulos. Mudanças aqui afetam o app inteiro.
+
+/// Módulos da barra lateral.
+enum Module: String, CaseIterable, Identifiable, Sendable {
+    case smartScan, cleanup, uninstaller, largeFiles, diskMap
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .smartScan: "Escaneamento rápido"
+        case .cleanup: "Limpeza do sistema"
+        case .uninstaller: "Desinstalador"
+        case .largeFiles: "Grandes e antigos"
+        case .diskMap: "Mapa do disco"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .smartScan: "sparkles"
+        case .cleanup: "trash.circle"
+        case .uninstaller: "xmark.app"
+        case .largeFiles: "doc.badge.clock"
+        case .diskMap: "chart.pie"
+        }
+    }
+}
+
+/// Quão seguro é apagar algo.
+enum Safety: Int, Sendable, Comparable {
+    case safe, careful, keep
+
+    static func < (a: Safety, b: Safety) -> Bool { a.rawValue < b.rawValue }
+
+    var label: String {
+        switch self {
+        case .safe: "Seguro"
+        case .careful: "Cuidado"
+        case .keep: "Não mexer"
+        }
+    }
+
+    var color: Color {
+        switch self {
+        case .safe: Theme.green
+        case .careful: .orange
+        case .keep: .gray
+        }
+    }
+}
+
+/// Cores do app (mesmas do ícone).
+enum Theme {
+    static let green = Color(red: 0x34 / 255, green: 0xC7 / 255, blue: 0x7B / 255)
+    static let teal = Color(red: 0x3F / 255, green: 0xA7 / 255, blue: 0xA0 / 255)
+    static let slate = Color(red: 0x5A / 255, green: 0x60 / 255, blue: 0x72 / 255)
+    static let background = Color(red: 0x1B / 255, green: 0x1E / 255, blue: 0x26 / 255)
+    static let panel = Color(red: 0x24 / 255, green: 0x28 / 255, blue: 0x33 / 255)
+    static let gradient = LinearGradient(colors: [teal, green], startPoint: .topLeading, endPoint: .bottomTrailing)
+}
+
+func formatBytes(_ b: Int64) -> String {
+    ByteCountFormatter.string(fromByteCount: b, countStyle: .file)
+}
+
+enum DiskUsage {
+    private static let keys: Set<URLResourceKey> = [.totalFileAllocatedSizeKey, .isRegularFileKey]
+
+    private final class Flag: @unchecked Sendable { var value = false }
+
+    /// Espaço realmente ocupado em disco por uma pasta (ou arquivo), quantos arquivos ela tem e se
+    /// alguma parte não pôde ser lida. Não segue links simbólicos. Pode ser chamada de qualquer thread.
+    static func size(of path: String, excluding: Set<String> = []) -> (bytes: Int64, files: Int, partial: Bool) {
+        let fm = FileManager.default
+        let url = URL(fileURLWithPath: path)
+        var isDir: ObjCBool = false
+        guard fm.fileExists(atPath: path, isDirectory: &isDir) else { return (0, 0, false) }
+        if !isDir.boolValue {
+            let v = try? url.resourceValues(forKeys: keys)
+            return (Int64(v?.totalFileAllocatedSize ?? 0), 1, false)
+        }
+        if !fm.isReadableFile(atPath: path) { return (0, 0, true) }
+
+        let denied = Flag()
+        guard let e = fm.enumerator(at: url, includingPropertiesForKeys: Array(keys), options: [],
+                                    errorHandler: { _, _ in denied.value = true; return true })
+        else { return (0, 0, true) }
+
+        var bytes: Int64 = 0
+        var files = 0
+        for case let item as URL in e {
+            if !excluding.isEmpty, excluding.contains(item.path) {
+                e.skipDescendants()
+                continue
+            }
+            guard let v = try? item.resourceValues(forKeys: keys), v.isRegularFile == true else { continue }
+            bytes += Int64(v.totalFileAllocatedSize ?? 0)
+            files += 1
+        }
+        return (bytes, files, denied.value)
+    }
+
+    /// Capacidade e espaço livre do disco de inicialização.
+    static func disk() -> (total: Int64, free: Int64)? {
+        let url = URL(fileURLWithPath: "/")
+        guard let v = try? url.resourceValues(forKeys: [.volumeTotalCapacityKey,
+                                                        .volumeAvailableCapacityForImportantUsageKey]),
+              let total = v.volumeTotalCapacity, let free = v.volumeAvailableCapacityForImportantUsage
+        else { return nil }
+        return (Int64(total), free)
+    }
+}
+
+/// Operações que mexem em arquivos. Todo apagamento do app passa por aqui.
+enum FileOps {
+    struct TrashResult: Sendable {
+        var freed: Int64 = 0
+        var moved: [String] = []
+        var failed: [(path: String, reason: String)] = []
+    }
+
+    /// Caminhos que nunca podem ser apagados, nem que algum módulo peça.
+    static func isProtected(_ path: String) -> Bool {
+        let p = (path as NSString).standardizingPath
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        let exact: Set<String> = ["/", "/System", "/Library", "/Applications", "/Users", "/private", "/usr",
+                                  "/bin", "/sbin", "/etc", "/var", "/opt", home, home + "/Library",
+                                  home + "/Documents", home + "/Desktop", home + "/Downloads",
+                                  home + "/Pictures", home + "/Movies", home + "/Music"]
+        if exact.contains(p) { return true }
+        if p.hasPrefix("/System/") || p.hasPrefix("/usr/") || p.hasPrefix("/bin/") || p.hasPrefix("/sbin/") {
+            return true
+        }
+        return !p.hasPrefix("/")
+    }
+
+    /// Move os caminhos para a Lixeira. Nunca apaga de vez. Caminhos protegidos são recusados.
+    static func trash(_ paths: [String]) -> TrashResult {
+        var r = TrashResult()
+        let fm = FileManager.default
+        for path in paths {
+            if isProtected(path) {
+                r.failed.append((path, "caminho protegido"))
+                continue
+            }
+            let size = DiskUsage.size(of: path).bytes
+            do {
+                try fm.trashItem(at: URL(fileURLWithPath: path), resultingItemURL: nil)
+                r.freed += size
+                r.moved.append(path)
+            } catch {
+                r.failed.append((path, error.localizedDescription))
+            }
+        }
+        return r
+    }
+
+    static func revealInFinder(_ paths: [String]) {
+        NSWorkspace.shared.activateFileViewerSelecting(paths.map { URL(fileURLWithPath: $0) })
+    }
+
+    /// Pergunta antes de apagar. Devolve true se o usuário confirmou.
+    @MainActor
+    static func confirm(title: String, message: String, button: String = "Mover para a Lixeira") -> Bool {
+        let a = NSAlert()
+        a.messageText = title
+        a.informativeText = message
+        a.alertStyle = .warning
+        a.addButton(withTitle: button)
+        a.addButton(withTitle: "Cancelar")
+        return a.runModal() == .alertFirstButtonReturn
+    }
+}
+
+// MARK: - Componentes visuais
+
+struct SafetyBadge: View {
+    let safety: Safety
+
+    var body: some View {
+        Text(safety.label)
+            .font(.caption.bold())
+            .padding(.horizontal, 7).padding(.vertical, 2)
+            .background(safety.color.opacity(0.18), in: Capsule())
+            .foregroundStyle(safety.color)
+    }
+}
+
+struct FinderButton: View {
+    let paths: [String]
+
+    var body: some View {
+        Button { FileOps.revealInFinder(paths) } label: { Image(systemName: "folder") }
+            .buttonStyle(.borderless)
+            .help("Mostrar no Finder")
+    }
+}
+
+/// Cabeçalho padrão de cada módulo: ícone, título e subtítulo.
+struct ModuleHeader: View {
+    let module: Module
+    let subtitle: String
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: module.symbol)
+                .font(.system(size: 26, weight: .semibold))
+                .foregroundStyle(Theme.gradient)
+                .frame(width: 44, height: 44)
+                .background(Theme.green.opacity(0.12), in: RoundedRectangle(cornerRadius: 11))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(module.title).font(.title2.bold())
+                Text(subtitle).font(.callout).foregroundStyle(.secondary)
+            }
+            Spacer()
+        }
+    }
+}
+
+/// Botão principal (grande, com o gradiente verde).
+struct PrimaryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.headline)
+            .foregroundStyle(.white)
+            .padding(.horizontal, 22).padding(.vertical, 10)
+            .background(Theme.gradient, in: Capsule())
+            .opacity(configuration.isPressed ? 0.75 : 1)
+    }
+}

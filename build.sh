@@ -13,7 +13,7 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 swiftc -O -parse-as-library -swift-version 6 \
     -target "$(uname -m)-apple-macosx14.0" \
     -framework AppKit -framework SwiftUI \
-    Sources/*.swift \
+    $(find Sources -name "*.swift") \
     -o "$BIN"
 
 cp Resources/Info.plist "$APP/Contents/Info.plist"
