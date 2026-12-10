@@ -47,8 +47,19 @@ Para cada item medido, decidir:
 - Relatório periódico (ex.: mensal) comparando com o anterior.
 - Alerta quando um item crescer além de um limite.
 
+## Decisões tomadas
+
+- **Swift + SwiftUI**, app nativo compilado com `swiftc` via `build.sh`, sem Xcode
+  (mesmo esquema do BarStats). É compilado, usa as APIs do próprio macOS para medir
+  o espaço real em disco (`totalFileAllocatedSize`) e não depende de nada instalado.
+- **Interface mínima:** uma janela com
+  - botão **Analisar** e barra de progresso;
+  - lista dos itens ordenada por tamanho, com selo *Seguro / Cuidado / Não mexer*;
+  - caixa de seleção nos itens apagáveis, total selecionado no rodapé;
+  - botão **Limpar selecionados** (sempre pede confirmação e manda para a Lixeira
+    quando possível) e **Mostrar no Finder** em cada item.
+
 ## Decisões em aberto
 
-- Linguagem do script: shell (zsh) ou Python.
 - Rodar com `sudo` para medir pastas do sistema, ou ficar só no que o usuário enxerga.
 - Formato do relatório: Markdown, CSV ou página HTML.
