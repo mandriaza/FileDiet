@@ -59,6 +59,12 @@ Para cada item medido, decidir:
   - botão **Limpar selecionados** (sempre pede confirmação e manda para a Lixeira
     quando possível) e **Mostrar no Finder** em cada item.
 
+## Andamento
+
+- [x] v0.1: análise só leitura, lista por tamanho, detalhamento, Finder e exportação em Markdown.
+- [ ] Limpeza dos itens selecionados (com confirmação e Lixeira).
+- [ ] Medição com senha de administrador para as pastas do sistema.
+
 ## Decisões em aberto
 
 - Rodar com `sudo` para medir pastas do sistema, ou ficar só no que o usuário enxerga.
