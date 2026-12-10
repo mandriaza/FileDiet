@@ -7,14 +7,21 @@ struct FileDietApp: App {
     @StateObject private var uninstaller = UninstallerModel()
     @StateObject private var largeFiles = LargeFilesModel()
     @StateObject private var diskMap = DiskMapModel()
+    @StateObject private var startup = StartupModel()
+    @StateObject private var maintenance = MaintenanceModel()
+    @StateObject private var privacy = PrivacyModel()
+    @StateObject private var updater = UpdaterModel()
 
     var body: some Scene {
         WindowGroup("FileDiet") {
-            RootView(cleanup: cleanup, uninstaller: uninstaller, largeFiles: largeFiles, diskMap: diskMap)
+            RootView(cleanup: cleanup, uninstaller: uninstaller, largeFiles: largeFiles, diskMap: diskMap,
+                     startup: startup, maintenance: maintenance, privacy: privacy)
                 .frame(minWidth: 900, minHeight: 600)
                 .preferredColorScheme(.dark)
+                .task { updater.checkOnLaunch() }
         }
         .windowResizability(.contentMinSize)
+        .commands { UpdaterCommands(model: updater) }
     }
 }
 
@@ -23,6 +30,9 @@ struct RootView: View {
     @ObservedObject var uninstaller: UninstallerModel
     @ObservedObject var largeFiles: LargeFilesModel
     @ObservedObject var diskMap: DiskMapModel
+    @ObservedObject var startup: StartupModel
+    @ObservedObject var maintenance: MaintenanceModel
+    @ObservedObject var privacy: PrivacyModel
     @StateObject private var nav = Navigation()
 
     var body: some View {
@@ -40,6 +50,9 @@ struct RootView: View {
                 case .uninstaller: UninstallerView(model: uninstaller)
                 case .largeFiles: LargeFilesView(model: largeFiles)
                 case .diskMap: DiskMapView(model: diskMap)
+                case .startup: StartupView(model: startup)
+                case .maintenance: MaintenanceView(model: maintenance)
+                case .privacy: PrivacyView(model: privacy)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
