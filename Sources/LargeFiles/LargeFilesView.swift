@@ -87,7 +87,7 @@ private struct LargeFilesOptionsCard: View {
 
     private var sizePicker: some View {
         HStack(spacing: 8) {
-            Text("Maiores que").foregroundStyle(.secondary)
+            Text("Maiores que").foregroundStyle(.secondary).fixedSize()
             Picker("Tamanho mínimo", selection: $model.minSize) {
                 ForEach(LargeFilesModel.sizeOptions, id: \.bytes) { Text($0.label).tag($0.bytes) }
             }
@@ -259,43 +259,55 @@ private struct LargeFilesResults: View {
     }
 
     private func filterBar(summary: [LargeFilesKind: (count: Int, bytes: Int64)]) -> some View {
-        HStack(spacing: 8) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
-                    let all = summary.values.reduce(0) { $0 + $1.count }
-                    LargeFilesChip(title: "Todos", symbol: "square.grid.2x2", count: all,
-                                   active: model.kindFilter == nil) { model.kindFilter = nil }
-                    ForEach(LargeFilesKind.allCases) { kind in
-                        if let s = summary[kind] {
-                            LargeFilesChip(title: kind.shortTitle, symbol: kind.symbol, count: s.count,
-                                           active: model.kindFilter == kind) {
-                                model.kindFilter = model.kindFilter == kind ? nil : kind
-                            }
-                            .help("\(kind.title): \(formatBytes(s.bytes))")
-                        }
-                    }
-                }
-                .padding(.trailing, 12)
+        // Numa linha quando cabe; senão os tipos ficam numa linha própria e os controles embaixo.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                kindChips(summary: summary)
+                Spacer(minLength: 8)
+                filterControls
             }
-            .mask(LinearGradient(stops: [.init(color: .black, location: 0.92), .init(color: .clear, location: 1)],
-                                 startPoint: .leading, endPoint: .trailing))
-            Picker("Idade", selection: $model.age) {
-                ForEach(LargeFilesAge.allCases) { Text($0.title).tag($0) }
+            VStack(alignment: .leading, spacing: 8) {
+                ScrollView(.horizontal, showsIndicators: false) { kindChips(summary: summary) }
+                HStack(spacing: 8) { Spacer(minLength: 0); filterControls }
             }
-            .labelsHidden()
-            .fixedSize()
-            Toggle(isOn: $model.onlyCandidates) {
-                Label("Bons candidatos", systemImage: "star")
-            }
-            .toggleStyle(.button)
-            .help("Mostra só instaladores esquecidos em Downloads e cópias repetidas (mesmo nome e tamanho).")
-            Toggle(isOn: $model.grouped) {
-                Image(systemName: "rectangle.grid.1x2")
-            }
-            .toggleStyle(.button)
-            .help("Agrupar por tipo")
         }
         .controlSize(.small)
+    }
+
+    private func kindChips(summary: [LargeFilesKind: (count: Int, bytes: Int64)]) -> some View {
+        HStack(spacing: 6) {
+            let all = summary.values.reduce(0) { $0 + $1.count }
+            LargeFilesChip(title: "Todos", symbol: "square.grid.2x2", count: all,
+                           active: model.kindFilter == nil) { model.kindFilter = nil }
+            ForEach(LargeFilesKind.allCases) { kind in
+                if let s = summary[kind] {
+                    LargeFilesChip(title: kind.shortTitle, symbol: kind.symbol, count: s.count,
+                                   active: model.kindFilter == kind) {
+                        model.kindFilter = model.kindFilter == kind ? nil : kind
+                    }
+                    .help("\(kind.title): \(formatBytes(s.bytes))")
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var filterControls: some View {
+        Picker("Idade", selection: $model.age) {
+            ForEach(LargeFilesAge.allCases) { Text($0.title).tag($0) }
+        }
+        .labelsHidden()
+        .fixedSize()
+        Toggle(isOn: $model.onlyCandidates) {
+            Label("Bons candidatos", systemImage: "star")
+        }
+        .toggleStyle(.button)
+        .help("Mostra só instaladores esquecidos em Downloads e cópias repetidas (mesmo nome e tamanho).")
+        Toggle(isOn: $model.grouped) {
+            Image(systemName: "rectangle.grid.1x2")
+        }
+        .toggleStyle(.button)
+        .help("Agrupar por tipo")
     }
 
     private var columnHeader: some View {
@@ -337,7 +349,7 @@ private struct LargeFilesChip: View {
         Button(action: action) {
             HStack(spacing: 5) {
                 Image(systemName: symbol)
-                Text(title)
+                Text(title).fixedSize()
                 Text("\(count)").monospacedDigit().foregroundStyle(active ? Color.white.opacity(0.85) : Color.secondary)
             }
             .font(.caption.weight(.medium))

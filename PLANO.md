@@ -89,6 +89,6 @@ SwiftUI, então **`@State` e `#Preview` não compilam**: o estado das telas fica
 ## Andamento
 
 - [x] v0.1: análise só leitura, lista por tamanho, detalhamento, Finder e exportação em Markdown.
-- [ ] v0.2: os cinco módulos acima, ícone novo, README com banner e capturas de tela.
+- [x] v0.2: os cinco módulos acima, ícone novo, README com banner e capturas de tela.
 - [ ] Medição e limpeza com senha de administrador para as pastas do sistema.
 - [ ] Mais módulos: itens de início de sessão, manutenção (DNS, Spotlight), privacidade.

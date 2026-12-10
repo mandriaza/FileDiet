@@ -210,7 +210,7 @@ struct CleanupResultCards: View {
             Spacer(minLength: 4)
             HStack(spacing: 10) {
                 let none = model.safeBytes == 0 || model.isBusy
-                Button { model.cleanSafe() } label: { Text("Limpar agora") }
+                Button { model.cleanSafe() } label: { Text("Limpar agora").lineLimit(1).fixedSize() }
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(none).opacity(none ? 0.4 : 1)
                     .help("Move para a Lixeira só os itens marcados como Seguro.")
