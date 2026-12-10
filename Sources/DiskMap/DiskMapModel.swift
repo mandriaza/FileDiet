@@ -90,6 +90,7 @@ final class DiskMapModel: ObservableObject {
     // MARK: Varredura
 
     func startScan() {
+        guard !isTrashing else { return }
         guard let path = rootPath else {
             chooseFolder()
             return
@@ -128,6 +129,8 @@ final class DiskMapModel: ObservableObject {
             scanDuration = Date().timeIntervalSince(started)
             scannedFiles = tree.fileCount
             scannedBytes = tree.size
+            // Nada marcado na árvore antiga passa para a nova.
+            selection = [:]
             root = tree
             current = tree
             zoomingIn = true
@@ -142,6 +145,7 @@ final class DiskMapModel: ObservableObject {
 
     /// Volta para a tela inicial (escolha da raiz) sem perder a escolha atual.
     func newMap() {
+        guard !isTrashing else { return }
         progress?.cancel()
         progress = nil
         root = nil

@@ -79,6 +79,10 @@ enum DiskUsage {
         let url = URL(fileURLWithPath: path)
         var isDir: ObjCBool = false
         guard fm.fileExists(atPath: path, isDirectory: &isDir) else { return (0, 0, false) }
+        // Link simbólico: conta só o próprio link (é só ele que vai para a Lixeira), nunca o destino.
+        if (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink == true {
+            isDir = false
+        }
         if !isDir.boolValue {
             let v = try? url.resourceValues(forKeys: keys)
             return (Int64(v?.totalFileAllocatedSize ?? 0), 1, false)
@@ -124,18 +128,58 @@ enum FileOps {
     }
 
     /// Caminhos que nunca podem ser apagados, nem que algum módulo peça.
+    /// Confere o caminho como veio e também com as pastas-pai resolvidas (links simbólicos), sem
+    /// diferenciar maiúsculas (o APFS padrão não diferencia).
     static func isProtected(_ path: String) -> Bool {
+        guard path.hasPrefix("/") else { return true }
         let p = (path as NSString).standardizingPath
-        let home = FileManager.default.homeDirectoryForCurrentUser.path
-        let exact: Set<String> = ["/", "/System", "/Library", "/Applications", "/Users", "/private", "/usr",
-                                  "/bin", "/sbin", "/etc", "/var", "/opt", home, home + "/Library",
-                                  home + "/Documents", home + "/Desktop", home + "/Downloads",
-                                  home + "/Pictures", home + "/Movies", home + "/Music"]
+        let parent = (p as NSString).deletingLastPathComponent
+        let resolved = ((parent as NSString).resolvingSymlinksInPath as NSString)
+            .appendingPathComponent((p as NSString).lastPathComponent)
+        return isProtectedLexically(p) || isProtectedLexically(resolved)
+    }
+
+    private static func canonical(_ path: String) -> String {
+        var p = path.lowercased()
+        while p.count > 1, p.hasSuffix("/") { p.removeLast() }
+        // /var, /tmp e /etc são links para /private/...
+        for short in ["/var", "/tmp", "/etc"] where p == short || p.hasPrefix(short + "/") {
+            p = "/private" + p
+        }
+        return p
+    }
+
+    private static func isProtectedLexically(_ path: String) -> Bool {
+        let p = canonical(path)
+        guard p.hasPrefix("/"), !p.contains("/../"), !p.hasSuffix("/..") else { return true }
+        let home = canonical(FileManager.default.homeDirectoryForCurrentUser.path)
+        let lib = home + "/library"
+
+        let exact: Set<String> = [
+            "/", "/system", "/library", "/applications", "/applications/utilities", "/users", "/users/shared",
+            "/private", "/private/var", "/private/tmp", "/private/etc", "/private/var/folders", "/usr", "/bin",
+            "/sbin", "/opt", "/volumes", "/cores", "/network",
+            home, home + "/.trash", home + "/applications", home + "/public", home + "/sites",
+            home + "/documents", home + "/desktop", home + "/downloads", home + "/pictures", home + "/movies",
+            home + "/music", home + "/.ssh", home + "/.gnupg", home + "/.config",
+            lib + "/mobile documents/com~apple~clouddocs",
+        ]
         if exact.contains(p) { return true }
-        if p.hasPrefix("/System/") || p.hasPrefix("/usr/") || p.hasPrefix("/bin/") || p.hasPrefix("/sbin/") {
+
+        // Sistema e pastas de sistema: nada lá dentro.
+        for prefix in ["/system/", "/usr/", "/bin/", "/sbin/", "/library/", "/private/etc/", "/private/var/db/",
+                       "/private/var/vm/", "/network/"] where p.hasPrefix(prefix) {
             return true
         }
-        return !p.hasPrefix("/")
+        // Ancestrais da pasta pessoal.
+        if home.hasPrefix(p + "/") { return true }
+        // ~/Library e qualquer pasta diretamente dentro dela (Application Support, Preferences, Keychains…).
+        if p == lib || (p as NSString).deletingLastPathComponent == lib { return true }
+        if p.hasPrefix(lib + "/keychains/") { return true }
+        // Pastas pessoais de outros usuários e pontos de montagem.
+        let parent = (p as NSString).deletingLastPathComponent
+        if parent == "/users" || parent == "/volumes" { return true }
+        return false
     }
 
     /// Move os caminhos para a Lixeira. Nunca apaga de vez. Caminhos protegidos são recusados.

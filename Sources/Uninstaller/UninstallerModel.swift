@@ -35,6 +35,8 @@ final class UninstallerModel: ObservableObject {
 
     @Published var selection: UninstallerSelection?
     @Published var leftovers: [UninstallerLeftover] = []
+    /// App a que `leftovers` pertence (evita remover sobras de um app com outro selecionado).
+    private var leftoversAppPath: String?
     @Published var leftoversLoading = false
     @Published var checked: Set<String> = []
 
@@ -169,6 +171,8 @@ final class UninstallerModel: ObservableObject {
         leftoverGeneration += 1
         let gen = leftoverGeneration
         leftovers = []
+        leftoversAppPath = nil
+        checked = []
         guard let app = selectedApp, app.protectionReason == nil else {
             leftoversLoading = false
             return
@@ -179,9 +183,14 @@ final class UninstallerModel: ObservableObject {
             UninstallerScanner.leftovers(for: app, paths: paths)
         }.value
         guard gen == leftoverGeneration else { return }
-        leftovers = found
-        checked = Set(found.filter(\.checkedByDefault).map(\.path))
         leftoversLoading = false
+        guard selectedApp?.path == app.path else { return }
+        leftovers = found
+        leftoversAppPath = app.path
+        // Outra cópia instalada com o mesmo bundle id usa as mesmas pastas: nada vem marcado.
+        let id = app.bundleID.lowercased()
+        let otherCopy = apps.contains { $0.path != app.path && $0.bundleID.lowercased() == id }
+        checked = otherCopy ? [] : Set(found.filter(\.checkedByDefault).map(\.path))
     }
 
     func loadOrphans() async {
@@ -196,6 +205,8 @@ final class UninstallerModel: ObservableObject {
         orphans = candidates.filter {
             NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0.name) == nil
         }
+        // Marcações antigas só valem para o que ainda está na lista nova.
+        if selection == .orphans { checked.formIntersection(orphans.map(\.path)) }
         orphansLoading = false
         orphansLoaded = true
     }
@@ -238,8 +249,8 @@ final class UninstallerModel: ObservableObject {
 
     /// Desinstala o app (includeApp) ou remove só as sobras marcadas dele.
     func uninstall(_ app: UninstallerApp, includeApp: Bool) async {
-        guard !busy, app.protectionReason == nil else { return }
-        let items = leftovers.filter { checked.contains($0.path) }
+        guard !busy, app.protectionReason == nil, !leftoversLoading else { return }
+        let items = leftoversAppPath == app.path ? leftovers.filter { checked.contains($0.path) } : []
         if !includeApp && items.isEmpty { return }
 
         if includeApp, !runningInstances(of: app).isEmpty {
@@ -282,9 +293,13 @@ final class UninstallerModel: ObservableObject {
         if result.appRemoved {
             apps.removeAll { $0.path == app.path }
             icons[app.path] = nil
-            leftovers = []
+            if leftoversAppPath == app.path {
+                leftovers = []
+                leftoversAppPath = nil
+                checked = []
+            }
             orphansLoaded = false
-        } else {
+        } else if selectedApp?.path == app.path {
             await loadLeftovers()
             if let i = apps.firstIndex(where: { $0.path == app.path }) {
                 let p = app.path

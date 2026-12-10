@@ -79,7 +79,7 @@ enum UninstallerScanner {
         return s
     }()
 
-    /// Pastas com nomes de fabricantes que vários apps dividem: nunca marcadas por padrão.
+    /// Pastas com nomes de fabricantes que vários apps dividem (avisadas como tal na lista).
     static let sharedVendorNames: Set<String> = [
         "google", "microsoft", "adobe", "apple", "mozilla", "jetbrains", "oracle", "autodesk",
         "steam", "valve", "electron", "crashreporter", "logs", "caches", "cache", "data", "temp", "tmp",
@@ -194,7 +194,13 @@ enum UninstallerScanner {
         let fm = FileManager.default
         let lib = paths.library
         let libStd = (lib as NSString).standardizingPath
-        let ids = Set(app.allIDs.map { $0.lowercased() }).subtracting([""])
+        // Só contam como do app os ids de componentes que levam o bundle id dele no nome
+        // (com.empresa.app.ajudante). Componentes de terceiros embutidos (ex.: com.github.Electron.helper,
+        // org.sparkle-project.*) são usados por muitos apps: viram sugestão desmarcada.
+        let main = app.bundleID.lowercased()
+        let all = Set(app.allIDs.map { $0.lowercased() }).subtracting([""])
+        let ids = all.filter { $0 == main || $0.hasPrefix(main + ".") || $0.hasPrefix(main + "-") }
+        let foreignIDs = all.subtracting(ids)
         let names = Set(app.names.map { $0.lowercased() }.filter { $0.count >= 3 })
         let signing = signingInfo(app.path)
         var found: [String: UninstallerLeftover] = [:]
@@ -219,10 +225,15 @@ enum UninstallerScanner {
                     let base = String(low.dropLast(suffix.count))
                     if ids.contains(base) {
                         add((dir as NSString).appendingPathComponent(item), sub, .safe, "bundle id")
+                    } else if foreignIDs.contains(base) {
+                        add((dir as NSString).appendingPathComponent(item), sub, .careful, checked: false,
+                            "componente embutido, pode ser de outro app")
                     } else if byName, suffix.isEmpty, names.contains(base) {
-                        let shared = sharedVendorNames.contains(base)
-                        add((dir as NSString).appendingPathComponent(item), sub, .careful, checked: !shared,
-                            "nome do app")
+                        // Nome igual não prova que a pasta é deste app (outro app pode ter o mesmo nome):
+                        // aparece como sugestão, desmarcada.
+                        add((dir as NSString).appendingPathComponent(item), sub, .careful, checked: false,
+                            sharedVendorNames.contains(base) ? "pasta de fabricante, pode ser de outros apps"
+                                                             : "nome do app")
                     }
                 }
             }

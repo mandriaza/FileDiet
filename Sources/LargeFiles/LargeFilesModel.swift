@@ -89,6 +89,8 @@ final class LargeFilesModel: ObservableObject {
 
     private var duplicateKeys: Set<String> = []
     private var scanTask: Task<Void, Never>?
+    /// Muda a cada varredura: eventos de uma varredura antiga (já cancelada) são ignorados.
+    private var scanGeneration = 0
     private var quickLook: Process?
     private var iconCache: [String: NSImage] = [:]
     private let downloads = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Downloads").path + "/"
@@ -106,7 +108,10 @@ final class LargeFilesModel: ObservableObject {
     }
 
     func startScan() {
+        guard !trashing else { return }
         scanTask?.cancel()
+        scanGeneration += 1
+        let gen = scanGeneration
         items = []
         selection = []
         resultMessage = nil
@@ -121,7 +126,7 @@ final class LargeFilesModel: ObservableObject {
                                             includeHiddenAndDev: includeHiddenAndDev)
         scanTask = Task { [weak self] in
             for await event in LargeFilesScanner.scan(options) {
-                guard let self else { return }
+                guard let self, gen == self.scanGeneration, !Task.isCancelled else { return }
                 switch event {
                 case let .progress(checked, folder, found):
                     self.checked = checked
@@ -135,13 +140,14 @@ final class LargeFilesModel: ObservableObject {
                 }
             }
             // Se a tarefa foi cancelada antes do evento final, o stream termina sem ele.
-            if let self, self.phase == .scanning { self.phase = .cancelled }
+            if let self, gen == self.scanGeneration, self.phase == .scanning { self.phase = .cancelled }
         }
     }
 
     func cancelScan() {
         scanTask?.cancel()
         scanTask = nil
+        scanGeneration += 1
         if phase == .scanning { phase = .cancelled }
     }
 
