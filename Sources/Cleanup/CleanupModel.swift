@@ -90,7 +90,8 @@ final class CleanupModel: ObservableObject {
 
     private func defaultSelection(_ cats: [CleanupCategory]) -> Set<String> {
         var s = Set<String>()
-        for c in cats where c.selectable && c.target.safety == .safe {
+        // Itens de sistema (administrador) começam sempre desmarcados.
+        for c in cats where c.selectable && c.target.safety == .safe && !c.needsAdmin {
             s.formUnion(ids(of: c))
         }
         return s
@@ -100,7 +101,7 @@ final class CleanupModel: ObservableObject {
 
     /// Ids que representam a categoria inteira.
     func ids(of c: CleanupCategory) -> [String] {
-        c.usesSimctl ? [c.simctlToken] : c.items.map(\.id)
+        c.usesSimctl ? [c.simctlToken] : c.cleanableItems.map(\.id)
     }
 
     func state(of c: CleanupCategory) -> CleanupCheckState {
@@ -128,6 +129,13 @@ final class CleanupModel: ObservableObject {
 
     func isSelected(_ item: CleanupItem) -> Bool { selection.contains(item.id) }
 
+    /// Itens de sistema marcados (serão apagados de vez como administrador).
+    var selectedAdminCount: Int {
+        categories.filter { $0.selectable && $0.needsAdmin }.reduce(0) { total, c in
+            total + c.cleanableItems.reduce(0) { $0 + (selection.contains($1.id) ? 1 : 0) }
+        }
+    }
+
     func expandedBinding(_ id: String) -> Binding<Bool> {
         Binding(get: { self.expanded.contains(id) },
                 set: { if $0 { self.expanded.insert(id) } else { self.expanded.remove(id) } })
@@ -148,15 +156,18 @@ final class CleanupModel: ObservableObject {
 
     // MARK: Números para os resumos
 
-    /// Tudo o que pode ser limpo (sem contar o que exige administrador ou é só informativo).
-    var junkBytes: Int64 { categories.filter(\.selectable).reduce(0) { $0 + $1.bytes } }
+    /// Tudo o que pode ser limpo, inclusive itens de sistema (sem contar os recusados e os só informativos).
+    var junkBytes: Int64 { categories.filter(\.selectable).reduce(0) { $0 + $1.cleanableBytes } }
 
-    var safeBytes: Int64 {
-        categories.filter { $0.selectable && $0.target.safety == .safe }.reduce(0) { $0 + $1.bytes }
+    /// O que "Limpar agora" do Escaneamento rápido leva: só itens Seguro do usuário (nada de administrador).
+    var safeBytes: Int64 { quickCleanCategories.reduce(0) { $0 + $1.cleanableBytes } }
+
+    private var quickCleanCategories: [CleanupCategory] {
+        categories.filter { $0.selectable && $0.target.safety == .safe && !$0.needsAdmin }
     }
 
     var largestCategory: CleanupCategory? {
-        categories.filter(\.selectable).max { $0.bytes < $1.bytes }
+        categories.filter(\.selectable).max { $0.cleanableBytes < $1.cleanableBytes }
     }
 
     /// Há pastas que o app não conseguiu ler e que o Acesso Total ao Disco resolveria.
@@ -175,59 +186,20 @@ final class CleanupModel: ObservableObject {
     // MARK: Limpar
 
     func cleanSelected() {
-        perform(plan(for: categories.filter(\.selectable), only: selection))
+        perform(CleanupPlanner.plan(for: categories.filter(\.selectable), only: selection))
     }
 
-    /// Limpa todos os itens "Seguro" (usado pelo Escaneamento rápido).
+    /// Limpa todos os itens "Seguro" do usuário (usado pelo Escaneamento rápido). Nunca inclui itens de sistema.
     func cleanSafe() {
-        let safe = categories.filter { $0.selectable && $0.target.safety == .safe }
-        perform(plan(for: safe, only: nil))
-    }
-
-    private func plan(for cats: [CleanupCategory], only: Set<String>?) -> CleanupPlan {
-        var p = CleanupPlan()
-        for c in cats {
-            if c.usesSimctl {
-                if only?.contains(c.simctlToken) ?? true {
-                    p.runSimctl = true
-                    p.lines.append("• \(c.target.name): remover simuladores indisponíveis (xcrun simctl)")
-                }
-                continue
-            }
-            let chosen = c.items.filter { only?.contains($0.id) ?? true }
-            guard !chosen.isEmpty else { continue }
-            let bytes = chosen.reduce(0) { $0 + $1.bytes }
-            p.bytes += bytes
-            let count = chosen.count == 1 ? "1 item" : "\(chosen.count) itens"
-            if c.target.action == .emptyTrash {
-                p.removeFromTrash += chosen.map(\.path)
-                p.trashBytes += bytes
-                p.lines.append("• \(c.target.name): \(formatBytes(bytes)) em \(count) — APAGADOS DE VEZ")
-            } else {
-                p.moveToTrash += chosen.map(\.path)
-                p.lines.append("• \(c.target.name): \(formatBytes(bytes)) em \(count)")
-            }
-        }
-        return p
+        perform(CleanupPlanner.plan(for: quickCleanCategories, only: nil))
     }
 
     private func perform(_ plan: CleanupPlan) {
         guard !isBusy, !plan.isEmpty else { return }
-        var msg = plan.lines.joined(separator: "\n")
-        msg += "\n\nTotal: \(formatBytes(plan.bytes))."
-        if !plan.moveToTrash.isEmpty {
-            msg += "\n\nOs itens vão para a Lixeira; o espaço só é liberado de vez quando você esvaziá-la."
-        }
-        if !plan.removeFromTrash.isEmpty {
-            msg += "\n\nAtenção: os \(formatBytes(plan.trashBytes)) da Lixeira serão apagados de vez e não "
-                + "poderão ser recuperados."
-        }
-        let button = plan.removeFromTrash.isEmpty ? "Mover para a Lixeira" : "Limpar e esvaziar a Lixeira"
-        guard FileOps.confirm(title: "Limpar \(formatBytes(plan.bytes))?", message: msg, button: button) else {
-            return
-        }
+        let c = CleanupPlanner.confirmation(for: plan)
+        guard FileOps.confirm(title: c.title, message: c.message, button: c.button) else { return }
         isCleaning = true
-        status = "Limpando…"
+        status = plan.removeAsAdmin.isEmpty ? "Limpando…" : "Aguardando a senha de administrador…"
         Task {
             let r = await Task.detached { CleanupEngine.execute(plan) }.value
             report = r

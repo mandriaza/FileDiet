@@ -213,7 +213,7 @@ struct CleanupResultCards: View {
                 Button { model.cleanSafe() } label: { Text("Limpar agora").lineLimit(1).fixedSize() }
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(none).opacity(none ? 0.4 : 1)
-                    .help("Move para a Lixeira só os itens marcados como Seguro.")
+                    .help("Move para a Lixeira só os itens do usuário marcados como Seguro; arquivos de sistema ficam de fora.")
                 Button("Ver detalhes") { navigate(.cleanup) }
             }
         }
@@ -221,7 +221,7 @@ struct CleanupResultCards: View {
 
     private var largestCard: some View {
         CleanupCard(title: "Maior categoria", symbol: "chart.bar.fill") {
-            if let c = model.largestCategory, c.bytes > 0 {
+            if let c = model.largestCategory, c.cleanableBytes > 0 {
                 HStack(spacing: 10) {
                     Image(systemName: c.target.symbol)
                         .font(.title2).foregroundStyle(Theme.gradient)
@@ -230,12 +230,13 @@ struct CleanupResultCards: View {
                         SafetyBadge(safety: c.target.safety)
                     }
                 }
-                Text(formatBytes(c.bytes))
+                Text(formatBytes(c.cleanableBytes))
                     .font(.system(size: 26, weight: .bold, design: .rounded).monospacedDigit())
                 if model.junkBytes > 0 {
-                    ProgressView(value: Double(c.bytes), total: Double(max(model.junkBytes, c.bytes)))
+                    ProgressView(value: Double(c.cleanableBytes),
+                                 total: Double(max(model.junkBytes, c.cleanableBytes)))
                         .tint(Theme.teal)
-                    Text("\(Int((Double(c.bytes) / Double(model.junkBytes) * 100).rounded()))% do lixo encontrado")
+                    Text("\(Int((Double(c.cleanableBytes) / Double(model.junkBytes) * 100).rounded()))% do lixo encontrado")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             } else {

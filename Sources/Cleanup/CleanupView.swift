@@ -147,6 +147,13 @@ struct CleanupReportBanner: View {
         if r.deletedCount > 0 {
             out.append("\(formatBytes(r.deletedBytes)) apagados de vez da Lixeira (\(r.deletedCount) itens).")
         }
+        if r.adminCount > 0 {
+            out.append("\(formatBytes(r.adminBytes)) de arquivos de sistema apagados de vez como administrador "
+                       + "(\(r.adminCount) itens).")
+        }
+        if r.adminCanceled {
+            out.append("Senha de administrador não informada: \(r.adminCanceledCount == 1 ? "1 item de sistema ficou" : "\(r.adminCanceledCount) itens de sistema ficaram") como estava.")
+        }
         if r.simctlRan {
             out.append("Simuladores indisponíveis removidos: \(formatBytes(r.simctlFreed)).")
         }
@@ -264,7 +271,7 @@ struct CleanupCategoryCard: View {
         HStack(spacing: 12) {
             CleanupCheckbox(state: category.selectable ? model.state(of: category) : .off,
                             enabled: category.selectable) { model.toggle(category) }
-                .help(category.selectable ? "Marcar para limpar" : hint)
+                .help(category.selectable ? (category.needsAdmin ? Self.adminHelp : "Marcar para limpar") : hint)
             Image(systemName: category.target.symbol)
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(category.selectable ? AnyShapeStyle(Theme.gradient) : AnyShapeStyle(Color.secondary))
@@ -274,6 +281,9 @@ struct CleanupCategoryCard: View {
                 HStack(spacing: 8) {
                     Text(category.target.name).font(.headline)
                     SafetyBadge(safety: category.target.safety)
+                    if category.needsAdmin && category.selectable {
+                        CleanupAdminBadge().help(Self.adminHelp)
+                    }
                 }
                 Text(category.target.detail).font(.callout).foregroundStyle(.secondary).lineLimit(2)
                 if !hint.isEmpty {
@@ -291,9 +301,23 @@ struct CleanupCategoryCard: View {
         .padding(.vertical, 2)
     }
 
+    static let adminHelp = "Arquivos de sistema: ao limpar, o macOS vai pedir a sua senha de administrador. "
+        + "Eles são apagados de vez (não vão para a Lixeira), porque pertencem ao sistema."
+
     private var hint: String {
-        if category.target.needsAdmin { return "Precisa de administrador: o FileDiet não apaga pastas do sistema." }
-        if category.target.action == .info { return "Só para informação: limpe pelo próprio app." }
+        let partialNote = category.partial ? " Tamanho parcial: sem permissão para ler tudo." : ""
+        if category.target.action == .info {
+            return category.needsAdmin ? "Só para informação: gerido pelo macOS." : "Só para informação: limpe pelo próprio app."
+        }
+        if category.needsAdmin {
+            if category.selectable {
+                let blocked = category.items.count - category.cleanableItems.count
+                let blockedNote = blocked == 0 ? ""
+                    : " \(blocked == 1 ? "1 item protegido" : "\(blocked) itens protegidos") pelo macOS não pode\(blocked == 1 ? "" : "m") ser apagado\(blocked == 1 ? "" : "s")."
+                return "Pede a senha de administrador e apaga de vez, sem passar pela Lixeira." + blockedNote + partialNote
+            }
+            if !category.items.isEmpty { return "Itens protegidos pelo macOS: não podem ser apagados." + partialNote }
+        }
         if category.partial { return "Tamanho parcial: sem permissão para ler tudo." }
         if category.items.isEmpty { return "Vazio." }
         if category.usesSimctl { return "Remove só simuladores de sistemas que não estão mais instalados." }
@@ -302,7 +326,7 @@ struct CleanupCategoryCard: View {
     }
 
     private var hintSymbol: String {
-        if category.target.needsAdmin { return "lock.fill" }
+        if category.needsAdmin && category.target.action != .info { return "lock.fill" }
         if category.target.action == .info { return "info.circle" }
         if category.target.action == .emptyTrash && !category.partial { return "exclamationmark.triangle" }
         return category.partial ? "eye.slash" : "info.circle"
@@ -331,21 +355,44 @@ struct CleanupCategoryCard: View {
             }
             ForEach(shown) { item in
                 CleanupItemRow(name: item.name, bytes: item.bytes, files: item.files, paths: [item.path],
-                               state: model.isSelected(item) ? .on : .off, enabled: itemsSelectable) {
+                               state: model.isSelected(item) ? .on : .off,
+                               enabled: itemsSelectable && item.blockedReason == nil,
+                               note: itemNote(item)) {
                     model.toggle(ids: [item.id])
                 }
             }
             if !rest.isEmpty {
+                let restIds = rest.filter { $0.blockedReason == nil }.map(\.id)
                 CleanupItemRow(name: "Outros \(rest.count) itens",
                                bytes: rest.reduce(0) { $0 + $1.bytes },
                                files: rest.reduce(0) { $0 + $1.files },
                                paths: category.existing,
-                               state: model.state(rest.map(\.id)), enabled: itemsSelectable) {
-                    model.toggle(ids: rest.map(\.id))
+                               state: model.state(restIds), enabled: itemsSelectable && !restIds.isEmpty,
+                               note: category.needsAdmin && restIds.count < rest.count
+                                   ? "Só os itens que o macOS permite apagar são marcados." : nil) {
+                    model.toggle(ids: restIds)
                 }
             }
         }
         .padding(.leading, 30)
+    }
+
+    private func itemNote(_ item: CleanupItem) -> String? {
+        if let why = item.blockedReason { return "Não pode ser apagado: \(why)." }
+        if category.needsAdmin && category.selectable { return Self.adminHelp }
+        return nil
+    }
+}
+
+/// Selo de itens que pedem a senha de administrador.
+struct CleanupAdminBadge: View {
+    var body: some View {
+        Label("Administrador", systemImage: "lock.fill")
+            .labelStyle(.titleAndIcon)
+            .font(.caption.bold())
+            .padding(.horizontal, 7).padding(.vertical, 2)
+            .background(Color.orange.opacity(0.18), in: Capsule())
+            .foregroundStyle(.orange)
     }
 }
 
@@ -356,11 +403,16 @@ struct CleanupItemRow: View {
     let paths: [String]
     let state: CleanupCheckState
     let enabled: Bool
+    var note: String? = nil
     let toggle: () -> Void
 
     var body: some View {
         HStack(spacing: 10) {
             CleanupCheckbox(state: enabled ? state : .off, enabled: enabled, action: toggle)
+                .help(note ?? (enabled ? "Marcar para limpar" : ""))
+            if note != nil && !enabled {
+                Image(systemName: "lock.fill").font(.caption).foregroundStyle(.secondary).help(note ?? "")
+            }
             Text(name).lineLimit(1).truncationMode(.middle)
                 .help(paths.count == 1 ? CleanupScanner.tilde(paths[0]) : name)
             Spacer(minLength: 12)
@@ -397,7 +449,11 @@ struct CleanupFooter: View {
                     }
                 }
                 Spacer()
-                Text("Os itens vão para a Lixeira.").font(.caption).foregroundStyle(.secondary)
+                Text(model.selectedAdminCount == 0
+                     ? "Os itens vão para a Lixeira."
+                     : "Itens de sistema são apagados de vez e pedem a senha; os demais vão para a Lixeira.")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .multilineTextAlignment(.trailing)
                 Button { model.cleanSelected() } label: { Label("Limpar", systemImage: "sparkles") }
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(empty || model.isBusy)

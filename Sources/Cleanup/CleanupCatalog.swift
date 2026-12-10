@@ -25,7 +25,8 @@ struct CleanupTarget: Sendable, Identifiable {
     /// Subpastas que já aparecem em outro item e não devem ser contadas duas vezes.
     var excluding: [String] = []
     var action: CleanupAction = .trashContents
-    /// Fica em pastas do sistema (/Library, /private/var): apagar exigiria administrador.
+    /// Fica em pastas do sistema (/Library, /private/var): só pode ser apagado como administrador,
+    /// item a item conforme `AdminRunner.refusal(for:)`, e de vez (não vai para a Lixeira).
     var needsAdmin = false
 }
 
@@ -128,6 +129,8 @@ struct CleanupItem: Sendable, Identifiable, Hashable {
     let name: String
     let bytes: Int64
     let files: Int
+    /// Por que este item não pode ser apagado (itens de sistema recusados pelo `AdminRunner`), ou nil.
+    var blockedReason: String? = nil
     var id: String { path }
 }
 
@@ -147,10 +150,19 @@ struct CleanupCategory: Sendable, Identifiable {
 
     var id: String { target.id }
 
+    /// Itens que podem ser marcados (os de sistema recusados ficam de fora).
+    var cleanableItems: [CleanupItem] { items.filter { $0.blockedReason == nil } }
+
+    /// Tamanho do que pode de fato ser limpo.
+    var cleanableBytes: Int64 { cleanableItems.reduce(0) { $0 + $1.bytes } }
+
     /// Pode ser marcada para limpeza.
     var selectable: Bool {
-        target.safety != .keep && !target.needsAdmin && target.action != .info && !items.isEmpty
+        target.safety != .keep && target.action != .info && !cleanableItems.isEmpty
     }
+
+    /// Limpar exige a senha de administrador (e apaga de vez).
+    var needsAdmin: Bool { target.needsAdmin }
 
     /// Identificador de seleção da categoria inteira (para os simuladores com simctl).
     var simctlToken: String { "simctl:" + target.id }
@@ -173,7 +185,8 @@ enum CleanupScanner {
                 let r = DiskUsage.size(of: root)
                 bytes += r.bytes; files += r.files
                 items.append(CleanupItem(path: root, name: label(root, root: root, multi: false),
-                                         bytes: r.bytes, files: r.files))
+                                         bytes: r.bytes, files: r.files,
+                                         blockedReason: t.needsAdmin ? AdminRunner.refusal(for: root) : nil))
                 continue
             }
             guard let children = try? fm.contentsOfDirectory(atPath: root) else {
@@ -187,7 +200,8 @@ enum CleanupScanner {
                 let r = DiskUsage.size(of: child, excluding: excluded)
                 bytes += r.bytes; files += r.files; partial = partial || r.partial
                 items.append(CleanupItem(path: child, name: label(child, root: root, multi: existing.count > 1),
-                                         bytes: r.bytes, files: r.files))
+                                         bytes: r.bytes, files: r.files,
+                                         blockedReason: t.needsAdmin ? AdminRunner.refusal(for: child) : nil))
             }
         }
         items.sort { $0.bytes != $1.bytes ? $0.bytes > $1.bytes : $0.name < $1.name }
@@ -269,17 +283,101 @@ enum CleanupScanner {
 
 /// O que será feito ao limpar.
 struct CleanupPlan: Sendable {
+    /// Itens do usuário: vão para a Lixeira.
     var moveToTrash: [String] = []
     /// Itens de dentro de ~/.Trash, apagados de vez.
     var removeFromTrash: [String] = []
+    /// Itens de pastas do sistema, apagados de vez como administrador (um só pedido de senha).
+    var removeAsAdmin: [String] = []
     var runSimctl = false
     var bytes: Int64 = 0
     var trashBytes: Int64 = 0
-    /// Resumo por categoria, para a confirmação.
-    var lines: [String] = []
+    var adminBytes: Int64 = 0
+    /// Resumo por categoria, para a confirmação, separado por destino.
+    var trashLines: [String] = []
+    var emptyTrashLines: [String] = []
+    var adminLines: [String] = []
+    var otherLines: [String] = []
 
-    var isEmpty: Bool { moveToTrash.isEmpty && removeFromTrash.isEmpty && !runSimctl }
-    var count: Int { moveToTrash.count + removeFromTrash.count }
+    var isEmpty: Bool { moveToTrash.isEmpty && removeFromTrash.isEmpty && removeAsAdmin.isEmpty && !runSimctl }
+    var count: Int { moveToTrash.count + removeFromTrash.count + removeAsAdmin.count }
+}
+
+/// Monta o plano e o texto da confirmação. Puro: não toca em arquivos.
+enum CleanupPlanner {
+    /// Itens marcados em `only` (ou todos os que podem ser limpos, se nil) das categorias dadas.
+    static func plan(for cats: [CleanupCategory], only: Set<String>?) -> CleanupPlan {
+        var p = CleanupPlan()
+        for c in cats where c.selectable {
+            if c.usesSimctl {
+                if only?.contains(c.simctlToken) ?? true {
+                    p.runSimctl = true
+                    p.otherLines.append("• \(c.target.name): remover simuladores indisponíveis (xcrun simctl)")
+                }
+                continue
+            }
+            let chosen = c.cleanableItems.filter { only?.contains($0.id) ?? true }
+            guard !chosen.isEmpty else { continue }
+            let bytes = chosen.reduce(0) { $0 + $1.bytes }
+            p.bytes += bytes
+            let line = "• \(c.target.name): \(formatBytes(bytes)) em "
+                + (chosen.count == 1 ? "1 item" : "\(chosen.count) itens")
+            if c.needsAdmin {
+                p.removeAsAdmin += chosen.map(\.path)
+                p.adminBytes += bytes
+                p.adminLines.append(line)
+            } else if c.target.action == .emptyTrash {
+                p.removeFromTrash += chosen.map(\.path)
+                p.trashBytes += bytes
+                p.emptyTrashLines.append(line)
+            } else {
+                p.moveToTrash += chosen.map(\.path)
+                p.trashLines.append(line)
+            }
+        }
+        return p
+    }
+
+    /// Título, texto e botão da confirmação, listando à parte o que vai para a Lixeira e o que é apagado de vez.
+    static func confirmation(for plan: CleanupPlan) -> (title: String, message: String, button: String) {
+        var sections: [String] = []
+        if !plan.trashLines.isEmpty {
+            sections.append("Vão para a Lixeira:\n" + plan.trashLines.joined(separator: "\n"))
+        }
+        if !plan.emptyTrashLines.isEmpty {
+            sections.append("Apagados de vez da Lixeira:\n" + plan.emptyTrashLines.joined(separator: "\n"))
+        }
+        if !plan.adminLines.isEmpty {
+            sections.append("Apagados de vez como administrador (arquivos de sistema):\n"
+                            + plan.adminLines.joined(separator: "\n"))
+        }
+        if !plan.otherLines.isEmpty {
+            sections.append(plan.otherLines.joined(separator: "\n"))
+        }
+        var msg = sections.joined(separator: "\n\n")
+        msg += "\n\nTotal: \(formatBytes(plan.bytes))."
+        if !plan.moveToTrash.isEmpty {
+            msg += "\n\nOs itens movidos para a Lixeira só liberam o espaço de vez quando você esvaziá-la."
+        }
+        if !plan.removeFromTrash.isEmpty {
+            msg += "\n\nAtenção: os \(formatBytes(plan.trashBytes)) da Lixeira serão apagados de vez e não "
+                + "poderão ser recuperados."
+        }
+        if !plan.removeAsAdmin.isEmpty {
+            msg += "\n\nAtenção: os \(formatBytes(plan.adminBytes)) de arquivos de sistema pertencem ao macOS e "
+                + "não vão para a Lixeira: serão apagados de vez, sem volta. O macOS vai pedir a sua senha de "
+                + "administrador."
+        }
+        let button: String
+        if !plan.removeAsAdmin.isEmpty {
+            button = "Continuar e pedir a senha"
+        } else if !plan.removeFromTrash.isEmpty {
+            button = "Limpar e esvaziar a Lixeira"
+        } else {
+            button = "Mover para a Lixeira"
+        }
+        return ("Limpar \(formatBytes(plan.bytes))?", msg, button)
+    }
 }
 
 struct CleanupFailure: Sendable, Identifiable {
@@ -293,32 +391,53 @@ struct CleanupReport: Sendable {
     var movedCount = 0
     var deletedBytes: Int64 = 0
     var deletedCount = 0
+    /// Itens de sistema apagados como administrador.
+    var adminBytes: Int64 = 0
+    var adminCount = 0
+    /// O usuário fechou o pedido de senha: os itens de sistema ficaram onde estavam.
+    var adminCanceled = false
+    var adminCanceledCount = 0
     var simctlRan = false
     var simctlFreed: Int64 = 0
     var failures: [CleanupFailure] = []
     var date = Date()
 
-    var total: Int64 { movedBytes + deletedBytes + simctlFreed }
+    var total: Int64 { movedBytes + deletedBytes + adminBytes + simctlFreed }
 }
 
 enum CleanupEngine {
-    static func execute(_ plan: CleanupPlan, trashRoot: String = CleanupCatalog.trashRoot) -> CleanupReport {
+    static let adminPrompt = "O FileDiet precisa da sua senha para apagar arquivos de sistema selecionados."
+
+    /// Executa o plano. Bloqueia: chame fora da main actor. `trash` e `adminRemove` podem ser trocados em testes.
+    static func execute(_ plan: CleanupPlan, trashRoot: String = CleanupCatalog.trashRoot,
+                        trash: ([String]) -> FileOps.TrashResult = FileOps.trash,
+                        adminRemove: ([String], String) -> FileOps.TrashResult = AdminRunner.removeAsAdmin,
+                        simctl: (inout CleanupReport) -> Void = runSimctl) -> CleanupReport {
         var r = CleanupReport()
         // A Lixeira primeiro, para não apagar de vez o que esta mesma limpeza vai mover para lá.
         if !plan.removeFromTrash.isEmpty {
             removePermanently(plan.removeFromTrash, trashRoot: trashRoot, into: &r)
         }
         if !plan.moveToTrash.isEmpty {
-            let t = FileOps.trash(plan.moveToTrash)
+            let t = trash(plan.moveToTrash)
             r.movedBytes += t.freed
             r.movedCount += t.moved.count
             r.failures += t.failed.map { CleanupFailure(path: $0.path, reason: $0.reason) }
         }
-        if plan.runSimctl { runSimctl(into: &r) }
+        if !plan.removeAsAdmin.isEmpty {
+            let a = adminRemove(plan.removeAsAdmin, adminPrompt)
+            r.adminBytes += a.freed
+            r.adminCount += a.moved.count
+            if !a.canceled.isEmpty {
+                r.adminCanceled = true
+                r.adminCanceledCount += a.canceled.count
+            }
+            r.failures += a.failed.map { CleanupFailure(path: $0.path, reason: $0.reason) }
+        }
+        if plan.runSimctl { simctl(&r) }
         r.date = Date()
         return r
     }
-
     /// Apaga de vez, mas só itens que estão diretamente dentro da Lixeira.
     static func removePermanently(_ paths: [String], trashRoot: String, into r: inout CleanupReport) {
         let fm = FileManager.default
