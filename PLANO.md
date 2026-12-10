@@ -90,5 +90,42 @@ SwiftUI, então **`@State` e `#Preview` não compilam**: o estado das telas fica
 
 - [x] v0.1: análise só leitura, lista por tamanho, detalhamento, Finder e exportação em Markdown.
 - [x] v0.2: os cinco módulos acima, ícone novo, README com banner e capturas de tela.
-- [ ] Medição e limpeza com senha de administrador para as pastas do sistema.
-- [ ] Mais módulos: itens de início de sessão, manutenção (DNS, Spotlight), privacidade.
+- [x] v0.3 (2026-12-10): Itens de início, Manutenção, Privacidade, limpeza de pastas do sistema com
+      senha de administrador, atualizações automáticas pelo GitHub, assinatura com certificado próprio
+      ("FileDiet Signing"), `install.sh` e `release.sh`.
+- [ ] Relatório periódico comparando com o anterior e alerta quando um item crescer demais.
+- [ ] Prévia de cada limpeza (lista de arquivos) antes de confirmar.
+
+## Atualizações automáticas
+
+Código em `Sources/Updater`; registro em `~/Library/Logs/FileDiet/updater.log`.
+
+- **Verificação:** ao abrir o app e, com ele aberto, de hora em hora confere se já passaram 24 h desde a
+  última consulta (só com "Verificar atualizações automaticamente" ligado); ou pelo menu **FileDiet › Verificar atualizações…**. Consulta
+  `releases/latest` do GitHub, ignora rascunhos e pré-lançamentos e compara a tag `vX.Y.Z` com a
+  versão do app, número a número.
+- **Janela:** mostra a versão nova e as notas da release, com **Atualizar agora**, **Lembrar depois**
+  e **Pular esta versão** (a versão pulada não é mais oferecida automaticamente).
+- **Antes de instalar, tudo precisa passar:**
+  1. o app em execução tem a assinatura do certificado próprio (cópias ad-hoc não se atualizam sozinhas);
+  2. a release traz `FileDiet-X.Y.Z.zip` e `FileDiet-X.Y.Z.zip.sha256` (sem o `.sha256`, só oferece a
+     página da release), com endereço exatamente `github.com/mandriaza/FileDiet/releases/download/<tag>/<nome>`;
+  3. o SHA-256 do pacote baixado confere com o publicado;
+  4. o pacote, extraído com `ditto` numa pasta temporária própria, contém exatamente `FileDiet.app`;
+  5. `codesign --verify --deep --strict` passa, o identificador é `br.local.filediet` e a versão é a anunciada;
+  6. o requisito designado do app novo é idêntico ao do app em execução (mesmo certificado);
+  7. a versão é maior que a do app em execução e que a de um FileDiet já presente no destino (nunca rebaixa).
+- **Instalação:** um script de shell desanexado (o texto vai no próprio comando, não num arquivo) espera o
+  app fechar (até 20 s), copia a versão nova para uma pasta oculta ao lado do destino, confere de novo a
+  assinatura (`-R` com o requisito) e a versão exata, troca por renomeação na mesma pasta (antiga vira
+  reserva, nova entra) e confere o destino. Se algo falhar, a nova sai do lugar e a antiga volta. No fim a
+  antiga vai para a Lixeira; sobras (cópia recusada ou incompleta) também vão para a Lixeira: nada é
+  apagado com `rm` na pasta de aplicativos. Depois reabre o app. Pasta sem permissão de escrita: o mesmo
+  script roda pelo `AdminRunner` (como root; nesse caso só escreve no registro se ele já existir e não for
+  um link, e reabre o app como o usuário com `launchctl asuser`). App aberto de fora de `/Applications`
+  (ex.: `build/`): avisa e instala em `/Applications`.
+- **Publicar:** `./release.sh X.Y.Z notas.md` confere a árvore git limpa, o commit já enviado, a tag livre e
+  maior que a última, e a versão no `Info.plist`; compila, exige a assinatura "FileDiet Signing" com o
+  certificado fixado no script (SHA-1 `b219f9d7…`), gera o `.zip` e o `.sha256`, confere o pacote, cria a
+  release com `gh` apontando para o commit e confere que os dois arquivos foram enviados.
+  `RELEASE_DRY_RUN=1` faz tudo menos publicar.
