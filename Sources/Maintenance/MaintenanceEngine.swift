@@ -1,3 +1,4 @@
+import AppKit
 import Darwin
 import Foundation
 
@@ -6,6 +7,7 @@ import Foundation
 
 enum MaintenanceTaskID: String, CaseIterable, Sendable, Identifiable {
     case purgeMemory, flushDNS, reindexSpotlight, rebuildLaunchServices, clearFontCache, thinSnapshots, verifyDisk
+    case reindexMail, clearQuickLook, resetLaunchpad, restartDock, restartFinder, purgeableSpace, periodicScripts
 
     var id: String { rawValue }
 }
@@ -19,15 +21,49 @@ struct MaintenanceTask: Identifiable, Sendable {
     /// Efeito colateral que a pessoa precisa saber antes de rodar.
     let warning: String?
     let needsAdmin: Bool
-    /// Comando de shell (/bin/sh). Sem entrada do usuário: tudo fixo.
+    /// Comando de shell (/bin/sh). Sem entrada do usuário: tudo fixo. Vazio nas tarefas nativas.
     let command: String
+    /// Como a tarefa é executada. Padrão: o comando de shell.
+    var kind: Kind = .shell
+    /// Nome do app que precisa estar fechado para a tarefa rodar (a tarefa recusa se estiver aberto).
+    var requiresAppClosed: String? = nil
+
+    enum Kind: Sendable, Equatable {
+        /// Roda `command` num shell.
+        case shell
+        /// Apaga (para a Lixeira) o índice do Mail do usuário. Feita dentro do app, sem shell.
+        case mailReindex
+        /// Só informa quanto espaço o macOS considera purgável. Não altera nada.
+        case purgeableInfo
+    }
+
+    /// Tarefa só de leitura: mostra uma informação e não muda nada no Mac.
+    var isInformational: Bool { kind == .purgeableInfo }
 }
 
 enum MaintenanceCatalog {
     static let lsregister = "/System/Library/Frameworks/CoreServices.framework/Frameworks/"
         + "LaunchServices.framework/Support/lsregister"
 
-    static let all: [MaintenanceTask] = [
+    /// Tarefas oferecidas neste Mac.
+    static let all: [MaintenanceTask] = available(osMajor: ProcessInfo.processInfo.operatingSystemVersion.majorVersion,
+                                                   periodicExists: FileManager.default.isExecutableFile(atPath: periodicPath))
+
+    static let periodicPath = "/usr/sbin/periodic"
+
+    /// Os scripts periódicos (daily/weekly/monthly) só são úteis antes do macOS 14: a partir dele a
+    /// Apple deixou de depender deles (a rotação de logs e a limpeza passaram para serviços do launchd e
+    /// do newsyslog), então rodá-los à mão não faz nada de útil e a tarefa nem aparece.
+    static func offersPeriodic(osMajor: Int, periodicExists: Bool) -> Bool {
+        osMajor < 14 && periodicExists
+    }
+
+    /// Catálogo completo, com as tarefas que dependem do sistema filtradas.
+    static func available(osMajor: Int, periodicExists: Bool) -> [MaintenanceTask] {
+        everything.filter { $0.id != .periodicScripts || offersPeriodic(osMajor: osMajor, periodicExists: periodicExists) }
+    }
+
+    static let everything: [MaintenanceTask] = [
         MaintenanceTask(
             id: .purgeMemory, title: "Liberar memória inativa", symbol: "memorychip",
             summary: "Descarta da memória os dados em cache que nenhum app está usando. O macOS já faz isso "
@@ -74,10 +110,57 @@ enum MaintenanceCatalog {
             warning: "Pode levar alguns minutos e o Mac pode ficar lento durante a verificação. "
                 + "Se encontrar problemas, use o Utilitário de Disco para reparar.",
             needsAdmin: false, command: "/usr/sbin/diskutil verifyVolume /"),
+        MaintenanceTask(
+            id: .reindexMail, title: "Reindexar o Mail", symbol: "envelope",
+            summary: "Move para a Lixeira o índice de busca do Mail (arquivos \u{201C}Envelope Index\u{201D}); o Mail "
+                + "o recria ao abrir. Ajuda quando a busca do Mail não acha mensagens ou a lista está desatualizada. "
+                + "Exige o Acesso Total ao Disco para o FileDiet (Ajustes do Sistema > Privacidade e Segurança).",
+            warning: "Feche o Mail antes: com ele aberto a tarefa é recusada. Na próxima abertura o Mail "
+                + "reconstrói o índice, o que pode levar um tempo com muitas mensagens. Seus e-mails não são apagados.",
+            needsAdmin: false, command: "", kind: .mailReindex, requiresAppClosed: "Mail"),
+        MaintenanceTask(
+            id: .clearQuickLook, title: "Limpar o cache do Quick Look", symbol: "eye",
+            summary: "Descarta as miniaturas e prévias guardadas pelo Quick Look. Ajuda quando a prévia "
+                + "(barra de espaço) mostra uma versão antiga do arquivo ou fica em branco.",
+            warning: nil,
+            needsAdmin: false, command: "/usr/bin/qlmanage -r cache && /usr/bin/qlmanage -r"),
+        MaintenanceTask(
+            id: .resetLaunchpad, title: "Limpar o cache de ícones do Launchpad", symbol: "square.grid.3x3",
+            summary: "Zera a organização e o cache do Launchpad e reinicia o Dock. Ajuda quando o Launchpad "
+                + "mostra ícones errados, genéricos ou apps que já foram removidos.",
+            warning: "A ordem e as pastas do Launchpad voltam ao padrão, e o Dock some e reaparece por instantes.",
+            needsAdmin: false,
+            command: "/usr/bin/defaults write com.apple.dock ResetLaunchPad -bool true && /usr/bin/killall Dock"),
+        MaintenanceTask(
+            id: .restartDock, title: "Reiniciar o Dock", symbol: "dock.rectangle",
+            summary: "Encerra e reabre o Dock. Ajuda quando ele trava, não mostra apps abertos ou o Mission "
+                + "Control e os espaços se comportam de forma estranha.",
+            warning: "O Dock e o Mission Control somem e reaparecem por alguns segundos; as janelas se reorganizam.",
+            needsAdmin: false, command: "/usr/bin/killall Dock"),
+        MaintenanceTask(
+            id: .restartFinder, title: "Reiniciar o Finder", symbol: "folder",
+            summary: "Encerra e reabre o Finder. Ajuda quando ele trava, deixa de atualizar pastas ou mostra "
+                + "ícones desatualizados.",
+            warning: "As janelas do Finder fecham e reabrem, e a Mesa pisca. Cópias de arquivos em andamento no "
+                + "Finder são interrompidas.",
+            needsAdmin: false, command: "/usr/bin/killall Finder"),
+        MaintenanceTask(
+            id: .purgeableSpace, title: "Espaço purgável", symbol: "info.circle",
+            summary: "Mostra quanto do disco o macOS considera purgável (caches e cópias que ele apaga sozinho "
+                + "quando precisa de espaço). Só informa: nada é apagado, e não há o que liberar à mão.",
+            warning: nil,
+            needsAdmin: false, command: "", kind: .purgeableInfo),
+        MaintenanceTask(
+            id: .periodicScripts, title: "Rodar os scripts periódicos", symbol: "calendar.badge.clock",
+            summary: "Roda agora as rotinas diária, semanal e mensal do sistema (rotação de logs e limpezas "
+                + "internas). Só existe em versões do macOS anteriores à 14.",
+            warning: "Pode levar alguns minutos.",
+            needsAdmin: true, command: periodicPath + " daily weekly monthly"),
     ]
 
+    /// Busca em todo o catálogo, inclusive tarefas que não aparecem neste Mac.
     static func task(_ id: MaintenanceTaskID) -> MaintenanceTask {
-        all.first { $0.id == id }!
+        everything.first { $0.id == id }!
     }
 }
 
@@ -164,10 +247,13 @@ struct MaintenanceExecutor: Sendable {
     var admin: @Sendable (_ script: String, _ prompt: String) -> AdminRunner.Result
     /// Roda um script como o usuário atual; devolve a saída (stdout e stderr).
     var shell: @Sendable (_ script: String) -> String
+    /// Roda uma tarefa nativa (sem shell): Mail e espaço purgável.
+    var native: @Sendable (_ task: MaintenanceTask) -> MaintenanceOutcome
 
     static let live = MaintenanceExecutor(
         admin: { AdminRunner.run($0, prompt: $1) },
-        shell: { MaintenanceSystem.runShell($0) })
+        shell: { MaintenanceSystem.runShell($0) },
+        native: { MaintenanceNative.run($0) })
 
     enum Event: Sendable {
         case started([MaintenanceTaskID])
@@ -208,12 +294,137 @@ struct MaintenanceExecutor: Sendable {
         for t in user {
             report(.started([t.id]))
             let start = Date()
+            if t.kind != .shell {
+                var o = native(t)
+                o.seconds = Date().timeIntervalSince(start)
+                report(.finished(t.id, o))
+                continue
+            }
             let out = shell(MaintenanceScript.build([t]))
             let elapsed = Date().timeIntervalSince(start)
             var o = MaintenanceScript.outcome(MaintenanceScript.parse(out)[t.id], fallbackSeconds: elapsed)
             o.seconds = elapsed
             report(.finished(t.id, o))
         }
+    }
+}
+
+/// Tarefas feitas dentro do app, sem shell e sem privilégio.
+enum MaintenanceNative {
+    static func run(_ task: MaintenanceTask) -> MaintenanceOutcome {
+        switch task.kind {
+        case .shell:
+            return MaintenanceOutcome(ok: false, message: "Tarefa sem execução nativa.", seconds: 0, output: "")
+        case .purgeableInfo:
+            return purgeable(volume: URL(fileURLWithPath: "/"))
+        case .mailReindex:
+            let root = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Mail").path
+            return MailReindex.run(mailRoot: root, isMailRunning: MailReindex.isMailRunning,
+                                   trash: { FileOps.trash($0) })
+        }
+    }
+
+    /// Lê o espaço purgável do volume (só leitura).
+    static func purgeable(volume: URL) -> MaintenanceOutcome {
+        guard let v = try? volume.resourceValues(forKeys: [.volumeAvailableCapacityKey,
+                                                            .volumeAvailableCapacityForImportantUsageKey]),
+              let plain = v.volumeAvailableCapacity, let important = v.volumeAvailableCapacityForImportantUsage
+        else {
+            return MaintenanceOutcome(ok: false, message: "Não foi possível ler o espaço do disco.", seconds: 0, output: "")
+        }
+        let text = purgeableText(free: Int64(plain), freeWithPurgeable: important)
+        return MaintenanceOutcome(ok: true, message: "Concluído", seconds: 0, output: text)
+    }
+
+    /// Texto do resultado. `free` é o livre de fato; `freeWithPurgeable` conta o que o sistema libera sozinho.
+    static func purgeableText(free: Int64, freeWithPurgeable: Int64) -> String {
+        let purgeable = max(0, freeWithPurgeable - free)
+        var lines = [
+            "Livre agora: \(formatBytes(free))",
+            "Livre contando o purgável: \(formatBytes(max(free, freeWithPurgeable)))",
+            "Purgável: \(purgeable == 0 ? "0 bytes" : formatBytes(purgeable))",
+            "",
+        ]
+        lines.append(purgeable == 0
+            ? "O macOS não tem nada purgável no momento."
+            : "O macOS apaga esse espaço sozinho quando um app ou uma atualização precisa dele; não é preciso "
+              + "(nem recomendado) liberá-lo à mão. Nada foi alterado.")
+        return lines.joined(separator: "\n")
+    }
+}
+
+/// Reindexação do Mail: move os arquivos do índice para a Lixeira.
+enum MailReindex {
+    static let indexNames = ["Envelope Index", "Envelope Index-shm", "Envelope Index-wal"]
+
+    enum Plan: Equatable {
+        /// Arquivos do índice encontrados (caminhos completos).
+        case files([String])
+        /// A pasta do Mail existe mas não pode ser lida (falta o Acesso Total ao Disco).
+        case unreadable
+        /// Sem pasta do Mail: o Mail nunca foi usado nesta conta.
+        case noMail
+        /// A pasta é legível, mas não há índice (o Mail ainda não criou ou já foi limpo).
+        case noIndex
+    }
+
+    static func isMailRunning() -> Bool {
+        !NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.mail").isEmpty
+    }
+
+    /// Procura `Envelope Index*` em `<mailRoot>/V*/MailData`. Só lê.
+    static func plan(mailRoot: String) -> Plan {
+        let fm = FileManager.default
+        var isDir: ObjCBool = false
+        guard fm.fileExists(atPath: mailRoot, isDirectory: &isDir), isDir.boolValue else { return .noMail }
+        guard let versions = try? fm.contentsOfDirectory(atPath: mailRoot) else { return .unreadable }
+        var found: [String] = []
+        for v in versions.sorted() where v.hasPrefix("V") && v.dropFirst().allSatisfy(\.isNumber) && v.count > 1 {
+            let data = mailRoot + "/" + v + "/MailData"
+            for name in indexNames {
+                let path = data + "/" + name
+                if fm.fileExists(atPath: path) { found.append(path) }
+            }
+        }
+        return found.isEmpty ? .noIndex : .files(found)
+    }
+
+    static func run(mailRoot: String, isMailRunning: () -> Bool,
+                    trash: ([String]) -> FileOps.TrashResult) -> MaintenanceOutcome {
+        func fail(_ m: String) -> MaintenanceOutcome { MaintenanceOutcome(ok: false, message: m, seconds: 0, output: "") }
+        if isMailRunning() {
+            return fail("O Mail está aberto. Feche o Mail (\u{2318}Q) e rode a tarefa de novo.")
+        }
+        switch plan(mailRoot: mailRoot) {
+        case .noMail:
+            return fail("Não há pasta do Mail nesta conta; nada a reindexar.")
+        case .unreadable:
+            return fail("O macOS não deixa o FileDiet ler a pasta do Mail. Dê o Acesso Total ao Disco ao FileDiet "
+                        + "em Ajustes do Sistema > Privacidade e Segurança, reabra o app e tente de novo.")
+        case .noIndex:
+            return fail("Não encontrei o índice do Mail; ele já deve ter sido limpo ou ainda não foi criado.")
+        case .files(let paths):
+            let r = trash(paths)
+            return outcome(paths: paths, result: r)
+        }
+    }
+
+    /// Monta o resultado a partir do que a Lixeira devolveu.
+    static func outcome(paths: [String], result r: FileOps.TrashResult) -> MaintenanceOutcome {
+        var out = r.moved.map { "Movido para a Lixeira: " + $0 }
+        out += r.failed.map { "Falhou: \($0.path) (\($0.reason))" }
+        let text = out.joined(separator: "\n")
+        if r.failed.isEmpty {
+            let n = r.moved.count
+            return MaintenanceOutcome(
+                ok: true,
+                message: "\(n) \(n == 1 ? "arquivo do índice movido" : "arquivos do índice movidos") para a Lixeira. "
+                    + "Abra o Mail para ele refazer o índice.",
+                seconds: 0, output: text)
+        }
+        let first = r.failed[0]
+        return MaintenanceOutcome(ok: false, message: "Não consegui mover \((first.path as NSString).lastPathComponent): "
+                                  + first.reason, seconds: 0, output: text)
     }
 }
 

@@ -14,6 +14,7 @@ struct MaintenanceView: View {
 
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 10) {
+                    HeavyAppsCard()
                     ForEach(model.tasks) { t in
                         MaintenanceTaskCard(model: model, task: t)
                     }

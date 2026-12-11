@@ -76,7 +76,10 @@ final class MaintenanceModel: ObservableObject {
         guard !list.isEmpty, !isRunning else { return }
 
         let adminCount = list.filter(\.needsAdmin).count
-        var message = list.map { "• " + $0.title + ($0.needsAdmin ? " (administrador)" : "") }
+        var message = list.map {
+            "• " + $0.title + ($0.needsAdmin ? " (administrador)" : "")
+                + ($0.requiresAppClosed.map { " (exige o \($0) fechado)" } ?? "")
+        }
             .joined(separator: "\n")
         if adminCount > 0 {
             message += "\n\nA senha de administrador será pedida uma única vez para "
@@ -85,7 +88,10 @@ final class MaintenanceModel: ObservableObject {
         let warnings = list.compactMap { t in t.warning.map { "\(t.title): \($0)" } }
         if !warnings.isEmpty { message += "\n\nAtenção:\n" + warnings.joined(separator: "\n") }
         let title = list.count == 1 ? "Executar 1 tarefa de manutenção?" : "Executar \(list.count) tarefas de manutenção?"
-        guard FileOps.confirm(title: title, message: message, button: "Executar") else { return }
+        // Só informativas (nada muda no Mac): dispensa a confirmação.
+        if !list.allSatisfy(\.isInformational) {
+            guard FileOps.confirm(title: title, message: message, button: "Executar") else { return }
+        }
 
         isRunning = true
         finishedCount = 0
