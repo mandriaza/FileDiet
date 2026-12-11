@@ -20,6 +20,12 @@ struct DupFile: Identifiable, Sendable, Hashable {
     var pixels: Int = 0
     var width: Int = 0
     var height: Int = 0
+    /// Identificador de clone APFS ("volume:id"): arquivos com a mesma chave compartilham os mesmos blocos.
+    /// nil = sem clone (ou o volume não informa).
+    var cloneKey: String?
+    /// Compartilha blocos com a cópia que fica: mandar este para a Lixeira não libera espaço.
+    /// Preenchido pelo grupo, em relação à cópia sugerida para ficar.
+    var sharesStorage: Bool = false
 
     var id: String { path }
     var folder: String { (path as NSString).deletingLastPathComponent }
@@ -32,12 +38,36 @@ struct DupGroup: Identifiable, Sendable {
     /// A cópia sugerida para ficar: a mais antiga (idênticos) ou a de maior resolução (fotos).
     let keeper: DupFile
 
-    var reclaimable: Int64 { files.filter { $0.path != keeper.path }.reduce(0) { $0 + $1.allocated } }
+    /// Espaço que de fato se libera apagando tudo menos a cópia sugerida (clones dela não contam).
+    var reclaimable: Int64 { freed(removing: Set(files.map(\.path).filter { $0 != keeper.path })) }
+
+    /// Quantas cópias (fora a sugerida) compartilham blocos com a que fica: apagá-las não libera espaço.
+    var sharedCopies: Int { files.filter { $0.sharesStorage && $0.path != keeper.path }.count }
 
     init(id: Int, files: [DupFile], photos: Bool) {
         self.id = id
-        self.files = files
-        self.keeper = DupGroup.chooseKeeper(files, photos: photos)
+        let keeper = DupGroup.chooseKeeper(files, photos: photos)
+        self.keeper = keeper
+        // Marca os clones da cópia que fica (mesma chave de clone APFS).
+        self.files = files.map { f in
+            var f = f
+            f.sharesStorage = f.path != keeper.path && f.cloneKey != nil && f.cloneKey == keeper.cloneKey
+            return f
+        }
+    }
+
+    /// Espaço liberado ao apagar `removed` deste grupo. Clones APFS dividem blocos: uma família de clones só
+    /// libera espaço (uma vez) quando todos os seus membros do grupo vão embora; apagar só parte dela libera 0.
+    func freed(removing removed: Set<String>) -> Int64 {
+        var total: Int64 = 0
+        var families: [String: [DupFile]] = [:]
+        for f in files {
+            if let k = f.cloneKey { families[k, default: []].append(f) } else if removed.contains(f.path) { total += f.allocated }
+        }
+        for (_, fam) in families where fam.allSatisfy({ removed.contains($0.path) }) {
+            total += fam.map(\.allocated).max() ?? 0
+        }
+        return total
     }
 
     static func chooseKeeper(_ files: [DupFile], photos: Bool) -> DupFile {
@@ -211,7 +241,11 @@ enum DuplicatesScanner {
                 if flag.isCancelled { return finish(true) }
                 done += 1
                 emit(.progress(stage: "Comparando arquivos", done: done, total: total, current: f.name))
-                if let h = digest(of: f.path, limit: 64 * 1024, flag: flag) { partial[h, default: []].append(f) }
+                if let h = digest(of: f.path, limit: 64 * 1024, flag: flag) {
+                    partial[h, default: []].append(f)
+                } else if !flag.isCancelled {
+                    denied.bump() // leitura falhou (permissão, arquivo sumiu...): fica de fora, mas é contado
+                }
             }
             // 2) conteúdo inteiro
             for (_, same) in partial where same.count > 1 {
@@ -219,11 +253,15 @@ enum DuplicatesScanner {
                 for f in same {
                     if flag.isCancelled { return finish(true) }
                     emit(.progress(stage: "Comparando arquivos", done: done, total: total, current: f.name))
-                    if let h = digest(of: f.path, limit: nil, flag: flag) { full[h, default: []].append(f) }
+                    if let h = digest(of: f.path, limit: nil, flag: flag) {
+                        full[h, default: []].append(f)
+                    } else if !flag.isCancelled {
+                        denied.bump()
+                    }
                 }
                 for (_, copies) in full where copies.count > 1 {
                     let unique = uniqueByInode(copies)
-                    if unique.count > 1 { emit(.group(unique)) }
+                    if unique.count > 1 { emit(.group(withCloneKeys(unique))) }
                 }
             }
         }
@@ -247,6 +285,40 @@ enum DuplicatesScanner {
             remaining -= chunk.count
         }
         return Data(hasher.finalize())
+    }
+
+    /// Lê o identificador de clone APFS (getattrlist com ATTR_CMNEXT_CLONEID, macOS 10.13+) e a chave do volume.
+    /// Devolve nil se o volume não oferece clones (HFS+, exFAT, rede...) ou se a leitura falhar: nesse caso o
+    /// arquivo é tratado como sem clone, ou seja, o espaço liberável segue o tamanho em disco, como antes.
+    static func cloneKey(of path: String) -> String? {
+        var list = attrlist()
+        list.bitmapcount = u_short(ATTR_BIT_MAP_COUNT)
+        list.commonattr = attrgroup_t(ATTR_CMN_RETURNED_ATTRS)
+        list.forkattr = attrgroup_t(ATTR_CMNEXT_CLONEID)
+        // Resposta: comprimento (4) + attribute_set_t (20) + clone id (8).
+        var buf = [UInt8](repeating: 0, count: 64)
+        let r = buf.withUnsafeMutableBytes { raw in
+            getattrlist(path, &list, raw.baseAddress, raw.count, UInt32(FSOPT_NOFOLLOW | FSOPT_ATTR_CMN_EXTENDED))
+        }
+        guard r == 0 else { return nil }
+        let length = buf.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 0, as: UInt32.self) }
+        guard length >= 32 else { return nil }
+        // attribute_set_t: commonattr, volattr, dirattr, fileattr, forkattr (cada um 4 bytes).
+        let returnedFork = buf.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 4 + 16, as: UInt32.self) }
+        guard returnedFork & UInt32(ATTR_CMNEXT_CLONEID) != 0 else { return nil }
+        let id = buf.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 24, as: UInt64.self) }
+        var st = stat()
+        guard id != 0, lstat(path, &st) == 0 else { return nil }
+        return "\(st.st_dev):\(id)"
+    }
+
+    /// Acrescenta a chave de clone a cada arquivo.
+    static func withCloneKeys(_ files: [DupFile]) -> [DupFile] {
+        files.map { f in
+            var f = f
+            f.cloneKey = cloneKey(of: f.path)
+            return f
+        }
     }
 
     /// Links físicos (mesmo inode) são o mesmo arquivo: apagar um não libera espaço.
@@ -363,6 +435,7 @@ enum DuplicatesScanner {
             files[i].height = box.sizes[i].1
             files[i].pixels = box.sizes[i].0 * box.sizes[i].1
         }
+        files = withCloneKeys(files)
         emit(.photos(PhotoScanData(photos: files, edges: box.edges)))
         finish(false)
     }

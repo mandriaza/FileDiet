@@ -90,6 +90,8 @@ final class DuplicatesModel: ObservableObject {
     @Published private(set) var trashing = false
     @Published var resultMessage: String?
     @Published var resultIsWarning = false
+    /// Cópias que mudaram (ou sumiram) depois da varredura e por isso saíram da seleção na última remoção.
+    @Published private(set) var changedSinceScan = 0
 
     private var scanTask: Task<Void, Never>?
     private var scanGeneration = 0
@@ -119,6 +121,15 @@ final class DuplicatesModel: ObservableObject {
 
     var totalReclaimable: Int64 { groups.reduce(0) { $0 + $1.reclaimable } }
     var totalCopies: Int { groups.reduce(0) { $0 + $1.files.count - 1 } }
+    /// Cópias que são clones APFS da cópia que fica: apagá-las não libera espaço (já não entram em `totalReclaimable`).
+    var totalSharedCopies: Int { groups.reduce(0) { $0 + $1.sharedCopies } }
+    /// Texto sugerido para a tela quando `totalSharedCopies > 0`; nil caso contrário.
+    var sharedNote: String? {
+        let n = totalSharedCopies
+        guard n > 0 else { return nil }
+        return n == 1 ? "1 cópia é um clone (compartilha o espaço com outra): apagá-la não libera espaço."
+                      : "\(n) cópias são clones (compartilham o espaço com outra): apagá-las não libera espaço."
+    }
 
     // MARK: Pastas
 
@@ -261,13 +272,52 @@ final class DuplicatesModel: ObservableObject {
     var selectedFiles: [DupFile] {
         groups.flatMap { $0.files }.filter { selection.contains($0.path) }
     }
-    var selectedBytes: Int64 { selectedFiles.reduce(0) { $0 + $1.allocated } }
+    /// Espaço realmente liberado pela seleção atual (clones que dividem blocos não contam).
+    var selectedBytes: Int64 { groups.reduce(0) { $0 + $1.freed(removing: selection) } }
+    /// Cópias marcadas que são clones: vão para a Lixeira, mas não liberam espaço.
+    var selectedSharedCount: Int { groups.reduce(0) { acc, g in acc + g.files.filter { selection.contains($0.path) && $0.sharesStorage }.count } }
 
     // MARK: Remoção
 
+    /// O arquivo continua como na varredura? (existe, mesmo tamanho e mesma data de modificação)
+    private static func unchanged(_ f: DupFile) -> Bool {
+        let keys: Set<URLResourceKey> = [.fileSizeKey, .contentModificationDateKey, .isRegularFileKey]
+        guard let v = try? URL(fileURLWithPath: f.path).resourceValues(forKeys: keys),
+              v.isRegularFile == true else { return false }
+        return Int64(v.fileSize ?? -1) == f.size && v.contentModificationDate == f.modified
+    }
+
+    /// Reconfere o disco antes de apagar: tira da seleção as cópias que mudaram ou sumiram desde a varredura
+    /// e, se nenhuma cópia mantida de um grupo continua igual à da varredura, cancela a marcação do grupo
+    /// (não há mais como garantir que sobrou um idêntico). Devolve quantas marcações caíram.
+    private func dropStaleSelections() -> Int {
+        var dropped = 0
+        var sel = selection
+        for g in groups {
+            let marked = g.files.filter { sel.contains($0.path) }
+            guard !marked.isEmpty else { continue }
+            let keptOK = g.files.contains { !sel.contains($0.path) && DuplicatesModel.unchanged($0) }
+            for f in marked where !keptOK || !DuplicatesModel.unchanged(f) {
+                sel.remove(f.path)
+                dropped += 1
+            }
+        }
+        if dropped > 0 { selection = sel }
+        return dropped
+    }
+
     func trashSelected() {
+        guard !selectedFiles.isEmpty, !trashing else { return }
+        changedSinceScan = 0
+        let stale = dropStaleSelections()
+        changedSinceScan = stale
         let chosen = selectedFiles
-        guard !chosen.isEmpty, !trashing else { return }
+        guard !chosen.isEmpty else {
+            resultIsWarning = true
+            resultMessage = stale == 1 ? "1 arquivo mudou desde a busca e saiu da seleção. Nada foi movido; procure de novo."
+                                       : "\(stale) arquivos mudaram desde a busca e saíram da seleção. Nada foi movido; procure de novo."
+            return
+        }
 
         // Confere de novo que cada grupo mantém uma cópia que ainda existe no disco.
         let fm = FileManager.default
@@ -280,13 +330,13 @@ final class DuplicatesModel: ObservableObject {
             }
         }
 
-        let bytes = chosen.reduce(0) { $0 + $1.allocated }
+        let bytes = selectedBytes
         let names = chosen.prefix(6).map { "• \($0.name) (\(DuplicatesModel.abbreviate($0.folder)))" }.joined(separator: "\n")
         let more = chosen.count > 6 ? "\n… e mais \(chosen.count - 6)" : ""
         let what = mode == .files ? "cópia" : "foto"
         let title = chosen.count == 1 ? "Mover 1 \(what) para a Lixeira?" : "Mover \(chosen.count) \(what)s para a Lixeira?"
         let message = """
-        \(formatBytes(bytes)) serão liberados. Em cada grupo, pelo menos uma \(what) fica no lugar.
+        \(formatBytes(bytes)) serão liberados. \(selectedSharedCount > 0 ? "Clones não liberam espaço, mas ficam na Lixeira. " : "")Em cada grupo, pelo menos uma \(what) fica no lugar.
 
         \(names)\(more)
 
@@ -294,8 +344,19 @@ final class DuplicatesModel: ObservableObject {
         """
         guard FileOps.confirm(title: title, message: message) else { return }
 
+        // Última checagem, já depois da confirmação (o diálogo pode ter ficado aberto um tempo).
+        let late = dropStaleSelections()
+        changedSinceScan += late
+        let finalChosen = selectedFiles
+        guard !finalChosen.isEmpty else {
+            resultIsWarning = true
+            resultMessage = "Os arquivos mudaram desde a busca. Nada foi movido; procure de novo."
+            return
+        }
+
         trashing = true
-        let paths = chosen.map(\.path)
+        let finalBytes = selectedBytes // já sem clones que dividem blocos
+        let paths = finalChosen.map(\.path)
         let trashedMode = mode
         Task {
             let result = await Task.detached(priority: .userInitiated) { FileOps.trash(paths) }.value
@@ -304,14 +365,18 @@ final class DuplicatesModel: ObservableObject {
             trashing = false
             let n = result.moved.count
             let count = n == 1 ? "1 arquivo" : "\(n) arquivos"
+            let skipped = changedSinceScan
+            let skippedNote = skipped == 0 ? ""
+                : skipped == 1 ? " 1 arquivo mudou desde a busca e foi deixado de fora."
+                               : " \(skipped) arquivos mudaram desde a busca e foram deixados de fora."
             if result.failed.isEmpty {
-                resultIsWarning = false
-                resultMessage = "\(formatBytes(result.freed)) liberados: \(count) na Lixeira."
+                resultIsWarning = skipped > 0
+                resultMessage = "\(formatBytes(finalBytes)) liberados: \(count) na Lixeira.\(skippedNote)"
             } else {
                 resultIsWarning = true
                 let first = result.failed.first.map { "\(($0.path as NSString).lastPathComponent): \($0.reason)" } ?? ""
                 resultMessage = "\(formatBytes(result.freed)) liberados (\(count)). "
-                    + "\(result.failed.count) não puderam ser movidos — \(first)"
+                    + "\(result.failed.count) não puderam ser movidos — \(first).\(skippedNote)"
             }
         }
     }
