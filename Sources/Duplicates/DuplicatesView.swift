@@ -15,7 +15,7 @@ struct DuplicatesView: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            .frame(maxWidth: 360)
+            .frame(maxWidth: 360, alignment: .leading)
             .disabled(model.isScanning)
 
             DuplicatesOptionsCard(model: model)
@@ -81,8 +81,8 @@ private struct DuplicatesOptionsCard: View {
 
     private var folders: some View {
         VStack(alignment: .leading, spacing: 8) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
+            // Os caminhos quebram em várias linhas de chips e cada um se trunca no meio se não couber.
+            DuplicatesFlowLayout(spacing: 6) {
                     ForEach(model.roots, id: \.self) { url in
                         HStack(spacing: 6) {
                             Image(systemName: "folder.fill").foregroundStyle(Theme.teal)
@@ -103,7 +103,6 @@ private struct DuplicatesOptionsCard: View {
                     if model.roots.isEmpty {
                         Text("Nenhuma pasta escolhida").font(.callout).foregroundStyle(.secondary)
                     }
-                }
             }
             HStack(spacing: 8) {
                 Button("Adicionar pasta…") { model.addFolder() }
@@ -288,8 +287,15 @@ private struct DuplicatesResults: View {
     var body: some View {
         let groups = model.groups
         VStack(spacing: 0) {
-            summaryBar
-                .padding(12)
+            VStack(alignment: .leading, spacing: 6) {
+                summaryBar
+                if let note = model.sharedNote {
+                    Label(note, systemImage: "info.circle")
+                        .font(.caption).foregroundStyle(.secondary)
+                        .lineLimit(2)
+                }
+            }
+            .padding(12)
             Divider().opacity(0.4)
 
             ScrollView {
@@ -414,6 +420,8 @@ private struct DuplicatesRow: View {
                     Text(file.name).font(.callout.weight(.medium)).lineLimit(1).truncationMode(.middle)
                     if isKeeper {
                         keeperBadge
+                    } else if file.sharesStorage {
+                        cloneBadge
                     }
                 }
                 Text(DuplicatesModel.abbreviate(file.folder))
@@ -462,6 +470,16 @@ private struct DuplicatesRow: View {
         .overlay(alignment: .bottom) { Divider().opacity(0.25).padding(.leading, 40) }
     }
 
+    private var cloneBadge: some View {
+        Text("Clone")
+            .font(.caption2.weight(.semibold))
+            .padding(.horizontal, 6).padding(.vertical, 2)
+            .background(Color.secondary.opacity(0.18), in: Capsule())
+            .foregroundStyle(.secondary)
+            .fixedSize()
+            .help("Clone APFS da cópia sugerida: divide o mesmo espaço em disco. Apagá-lo não libera espaço.")
+    }
+
     private var keeperBadge: some View {
         Text("Manter")
             .font(.caption2.weight(.semibold))
@@ -491,6 +509,12 @@ private struct DuplicatesFooter: View {
                     Text("\(DuplicatesModel.count(n)) \(n == 1 ? "selecionada" : "selecionadas") · "
                         + "\(formatBytes(bytes)) \(n == 1 ? "será liberado" : "serão liberados")")
                         .font(.callout.weight(.semibold)).monospacedDigit()
+                    let shared = model.selectedSharedCount
+                    if shared > 0 {
+                        Text(shared == 1 ? "1 selecionada é clone e não libera espaço"
+                                         : "\(shared) selecionadas são clones e não liberam espaço")
+                            .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    }
                 }
                 if let msg = model.resultMessage {
                     Text(msg)
@@ -580,5 +604,35 @@ struct ThumbnailView: View {
         .frame(width: side, height: side)
         .clipShape(RoundedRectangle(cornerRadius: 6))
         .task(id: path) { await loader.load(path) }
+    }
+}
+
+/// Dispõe os filhos em linhas, quebrando para a próxima quando falta largura.
+private struct DuplicatesFlowLayout: Layout {
+    var spacing: CGFloat = 6
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        arrange(width: proposal.width ?? .infinity, subviews: subviews).size
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let r = arrange(width: bounds.width, subviews: subviews)
+        for (i, f) in r.frames.enumerated() {
+            subviews[i].place(at: CGPoint(x: bounds.minX + f.minX, y: bounds.minY + f.minY),
+                              proposal: ProposedViewSize(width: f.width, height: f.height))
+        }
+    }
+
+    private func arrange(width: CGFloat, subviews: Subviews) -> (size: CGSize, frames: [CGRect]) {
+        var frames: [CGRect] = []
+        var x: CGFloat = 0, y: CGFloat = 0, rowH: CGFloat = 0, maxX: CGFloat = 0
+        for s in subviews {
+            var sz = s.sizeThatFits(.unspecified)
+            if width.isFinite { sz.width = min(sz.width, width) }
+            if x > 0 && x + sz.width > width { x = 0; y += rowH + spacing; rowH = 0 }
+            frames.append(CGRect(origin: CGPoint(x: x, y: y), size: sz))
+            x += sz.width + spacing; rowH = max(rowH, sz.height); maxX = max(maxX, x - spacing)
+        }
+        return (CGSize(width: maxX, height: y + rowH), frames)
     }
 }
