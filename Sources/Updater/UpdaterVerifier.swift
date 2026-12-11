@@ -125,8 +125,7 @@ enum UpdaterVerifier {
         return try requirementString(of: code)
     }
 
-    /// Requisito designado do app em execução. Recusa cópias sem certificado (ad-hoc), cujo requisito
-    /// muda a cada compilação: nelas a atualização automática não tem como confirmar a origem.
+    /// Requisito designado do app em execução.
     static func runningRequirement() throws -> String {
         var me: SecCode?
         var status = SecCodeCopySelf(SecCSFlags(), &me)
@@ -135,17 +134,13 @@ enum UpdaterVerifier {
         guard status == errSecSuccess, let staticCode else {
             throw UpdaterError.message("Não foi possível ler a assinatura do FileDiet em execução (erro \(status)).")
         }
-        let req = try requirementString(of: staticCode)
-        try requireCertificate(req)
-        return req
+        return try requirementString(of: staticCode)
     }
 
-    static func requireCertificate(_ requirement: String) throws {
-        guard requirement.contains("certificate"), requirement.contains("identifier \"\(bundleID)\"") else {
-            throw UpdaterError.message("Esta cópia do FileDiet não tem a assinatura própria do projeto "
-                + "(foi assinada sem certificado). A atualização automática não pode confirmar a origem da "
-                + "versão nova: baixe-a pela página da release.")
-        }
+    /// Cópias assinadas sem certificado (ad-hoc) têm como requisito o hash do próprio código, que muda a
+    /// cada compilação: nelas não há identidade para comparar, só se confere a integridade do pacote.
+    static func isAdHoc(_ requirement: String) -> Bool {
+        requirement.hasPrefix("cdhash") && !requirement.contains("certificate")
     }
 
     // MARK: Pacote
@@ -154,6 +149,8 @@ enum UpdaterVerifier {
     struct Verified: Sendable {
         let path: String
         let shortVersion: String
+        /// Requisito que o instalador confere na cópia nova e na instalada.
+        let requirement: String
     }
 
     /// Extrai o .zip em `workDir/extraido` e confere tudo. Devolve o FileDiet.app verificado.
@@ -201,8 +198,15 @@ enum UpdaterVerifier {
                 + "mas a anunciada é \(version).")
         }
 
-        // Mesma identidade de assinatura do app em execução.
         let newReq = try designatedRequirement(ofAppAt: app)
+        if isAdHoc(requirement) {
+            // Cópia ad-hoc: sem certificado para comparar. Vale a integridade (codesign), o identificador,
+            // a versão e o SHA-256 já conferidos; o instalador confere a cópia nova pelo próprio hash.
+            UpdaterLog.write("cópia ad-hoc: identidade do certificado não comparada")
+            return Verified(path: app, shortVersion: shippedText, requirement: newReq)
+        }
+
+        // Mesma identidade de assinatura do app em execução.
         guard newReq == requirement else {
             UpdaterLog.write("requisito diferente: esperado [\(requirement)], recebido [\(newReq)]")
             throw UpdaterError.message("A versão nova não foi assinada com o mesmo certificado do FileDiet "
@@ -220,7 +224,7 @@ enum UpdaterVerifier {
         guard status == errSecSuccess else {
             throw UpdaterError.message("A versão nova não passou na verificação de assinatura (erro \(status)).")
         }
-        return Verified(path: app, shortVersion: shippedText)
+        return Verified(path: app, shortVersion: shippedText, requirement: requirement)
     }
 }
 

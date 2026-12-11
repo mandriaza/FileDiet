@@ -95,10 +95,16 @@ SwiftUI, então **`@State` e `#Preview` não compilam**: o estado das telas fica
       ("FileDiet Signing"), `install.sh` e `release.sh`.
 - [ ] Relatório periódico comparando com o anterior e alerta quando um item crescer demais.
 - [ ] Prévia de cada limpeza (lista de arquivos) antes de confirmar.
+- [ ] Atualização para cópias ad-hoc: código pronto; falta ajustar o `release.sh` e publicar a versão.
 
 ## Atualizações automáticas
 
-Código em `Sources/Updater`; registro em `~/Library/Logs/FileDiet/updater.log`.
+**Cópias ad-hoc (2026-12-11, no código, ainda sem release).** O certificado "FileDiet Signing" não está
+mais no Chaveiro deste Mac, então a cópia instalada e os novos builds são ad-hoc. O atualizador agora aceita
+cópias ad-hoc: não compara certificado (não há), mas mantém SHA-256, `codesign --verify`, identificador,
+versão exata e a regra de nunca rebaixar; o instalador confere a cópia nova pelo próprio hash. Cópias com
+certificado seguem com a comparação completa. Vale da próxima versão em diante: quem está na v0.3.0
+atualiza uma vez à mão. Falta: `release.sh` exige o certificado (decidir: assinar ad-hoc ou criar outro).
 
 - **Verificação:** ao abrir o app e, com ele aberto, de hora em hora confere se já passaram 24 h desde a
   última consulta (só com "Verificar atualizações automaticamente" ligado); ou pelo menu **FileDiet › Verificar atualizações…**. Consulta
@@ -107,7 +113,7 @@ Código em `Sources/Updater`; registro em `~/Library/Logs/FileDiet/updater.log`.
 - **Janela:** mostra a versão nova e as notas da release, com **Atualizar agora**, **Lembrar depois**
   e **Pular esta versão** (a versão pulada não é mais oferecida automaticamente).
 - **Antes de instalar, tudo precisa passar:**
-  1. o app em execução tem a assinatura do certificado próprio (cópias ad-hoc não se atualizam sozinhas);
+  1. se o app em execução tem certificado, o novo precisa ter o mesmo (cópias ad-hoc pulam esta etapa);
   2. a release traz `FileDiet-X.Y.Z.zip` e `FileDiet-X.Y.Z.zip.sha256` (sem o `.sha256`, só oferece a
      página da release), com endereço exatamente `github.com/mandriaza/FileDiet/releases/download/<tag>/<nome>`;
   3. o SHA-256 do pacote baixado confere com o publicado;

@@ -165,7 +165,7 @@ enum UpdaterInstaller {
     static func arguments(plan: Plan, newApp: UpdaterVerifier.Verified, requirement: String, workDir: URL,
                           reopen: String) -> [String] {
         let trash = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".Trash").path
-        return [String(ProcessInfo.processInfo.processIdentifier), newApp.path, plan.target, trash, requirement,
+        return [String(ProcessInfo.processInfo.processIdentifier), newApp.path, plan.target, trash, newApp.requirement,
                 UpdaterLog.url.path, reopen, workDir.path, newApp.shortVersion]
     }
 

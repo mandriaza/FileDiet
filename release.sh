@@ -46,15 +46,19 @@ fi
 PLIST_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Resources/Info.plist)
 [ "$PLIST_VERSION" = "$VERSION" ] || die "Resources/Info.plist está com a versão $PLIST_VERSION, não $VERSION"
 
-# 3. Compila e confere a assinatura: precisa ser a do certificado do projeto, nunca ad-hoc.
+# 3. Compila e confere a assinatura. Sem certificado no Chaveiro a assinatura é ad-hoc (o atualizador aceita);
+#    se houver o certificado "FileDiet Signing", ele precisa ser o mesmo das versões anteriores.
 ./build.sh
 codesign --verify --deep --strict "$APP" || die "assinatura inválida em $APP"
 SIGN_INFO=$(codesign -dvv "$APP" 2>&1)
-if grep -q "^Signature=adhoc" <<<"$SIGN_INFO"; then die "$APP foi assinado ad-hoc; instale o certificado \"$CERT\""; fi
-grep -q "^Authority=$CERT\$" <<<"$SIGN_INFO" || die "$APP não foi assinado com o certificado \"$CERT\""
 REQ=$(codesign -d -r- "$APP" 2>&1 | sed -n 's/^designated => //p')
-[ "$REQ" = "identifier \"$BUNDLE_ID\" and certificate leaf = H\"$CERT_LEAF\"" ] \
-    || die "requisito designado inesperado (certificado diferente do usado nas versões anteriores?): $REQ"
+if grep -q "^Signature=adhoc" <<<"$SIGN_INFO"; then
+    echo "Assinatura ad-hoc (sem certificado)."
+else
+    grep -q "^Authority=$CERT\$" <<<"$SIGN_INFO" || die "$APP não foi assinado com o certificado \"$CERT\""
+    [ "$REQ" = "identifier \"$BUNDLE_ID\" and certificate leaf = H\"$CERT_LEAF\"" ] \
+        || die "requisito designado inesperado (certificado diferente do usado nas versões anteriores?): $REQ"
+fi
 BUILT_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Contents/Info.plist")
 [ "$BUILT_VERSION" = "$VERSION" ] || die "o app compilado está com a versão $BUILT_VERSION"
 
