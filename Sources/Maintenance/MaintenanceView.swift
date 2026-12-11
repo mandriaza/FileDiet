@@ -53,6 +53,7 @@ struct MaintenanceSummaryStrip: View {
                             detail: "do Time Machine", tint: Theme.slate)
                 .help("Cópias locais do Time Machine no disco de inicialização.")
             }
+            .frame(maxWidth: .infinity) // sem isto o HStack dava à grade só metade da largura
             Button { model.refreshSummary() } label: {
                 if model.isLoadingSummary {
                     ProgressView().controlSize(.small)
