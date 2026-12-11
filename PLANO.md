@@ -99,6 +99,29 @@ SwiftUI, então **`@State` e `#Preview` não compilam**: o estado das telas fica
 - [x] v0.3.2 (2026-12-11): menus em português, janela única, menus Módulos e Ações com atalhos, Ajustes (⌘,), Sobre e Ajuda.
 - [ ] Testar a atualização automática de ponta a ponta (0.3.1 → 0.3.2) e exportar relatório em Markdown pelo menu.
 
+## Concorrentes e próximos recursos
+
+Levantamento completo (10 concorrentes, matriz de recursos, fichas e fontes) em
+[`docs/CONCORRENTES.md`](docs/CONCORRENTES.md) (2026-12-11). Critério para entrar: vários concorrentes têm,
+combina com o FileDiet (grátis, seguro, tudo para a Lixeira com confirmação, foco em espaço) e dá para
+fazer bem só com as APIs do macOS.
+
+- [ ] **v0.4 — Mais espaço:** módulo Duplicados (arquivos idênticos por SHA-256 e fotos semelhantes pelo
+      Vision); novos alvos na Limpeza: instaladores esquecidos, downloads antigos, anexos do Mail,
+      artefatos de projetos (node_modules, target, venv…).
+- [ ] **v0.5 — Vigiar o Mac:** ícone na barra de menus (espaço, RAM, CPU), alertas (pouco espaço, Lixeira
+      grande, "Dados do Sistema" crescendo), lembrete agendado que só avisa, apps pesados.
+- [ ] **v0.6 — Apps:** atualizador de apps de terceiros (Sparkle e Homebrew), extensões e plugins no
+      Desinstalador, resetar app, histórico de remoções com "colocar de volta".
+- [ ] **v0.7 — Privacidade e sistema:** permissões de apps (leitura), status de segurança (Gatekeeper, SIP,
+      firewall, FileVault, XProtect), manutenção extra (scripts periódicos, reindexar Mail, purgável).
+- [ ] Prévia da lista de arquivos antes de limpar (pendência antiga; entra junto da v0.4).
+
+**Fica de fora:** antivírus e tempo real, VPN e bloqueio de anúncios, remover idiomas e binários universais
+(mexe em apps assinados), trituradora (sem garantia em SSD/APFS), recursos de disco do DiskGeeker (NTFS,
+clonagem, criptografia), limpeza de nuvem e Gmail (exige login nas contas), explicação por IA (depende de
+serviço externo).
+
 ## Atualizações automáticas
 
 **Cópias ad-hoc (2026-12-11, no código, ainda sem release).** O certificado "FileDiet Signing" não está
