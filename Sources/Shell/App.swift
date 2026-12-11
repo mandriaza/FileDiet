@@ -11,17 +11,29 @@ struct FileDietApp: App {
     @StateObject private var maintenance = MaintenanceModel()
     @StateObject private var privacy = PrivacyModel()
     @StateObject private var updater = UpdaterModel()
+    @StateObject private var nav = Navigation()
+
+    init() {
+        // Janela única: sem abas (e sem os itens de abas nos menus Visualizar e Janela).
+        NSWindow.allowsAutomaticWindowTabbing = false
+    }
 
     var body: some Scene {
-        WindowGroup("FileDiet") {
+        Window("FileDiet", id: "main") {
             RootView(cleanup: cleanup, uninstaller: uninstaller, largeFiles: largeFiles, diskMap: diskMap,
-                     startup: startup, maintenance: maintenance, privacy: privacy)
+                     startup: startup, maintenance: maintenance, privacy: privacy, nav: nav)
                 .frame(minWidth: 900, minHeight: 600)
                 .preferredColorScheme(.dark)
                 .task { updater.checkOnLaunch() }
         }
         .windowResizability(.contentMinSize)
-        .commands { UpdaterCommands(model: updater) }
+        .commands {
+            AppCommands(nav: nav, cleanup: cleanup, largeFiles: largeFiles, diskMap: diskMap, privacy: privacy,
+                        uninstaller: uninstaller, startup: startup)
+            UpdaterCommands(model: updater)
+        }
+
+        Settings { SettingsView(model: updater) }
     }
 }
 
@@ -33,7 +45,7 @@ struct RootView: View {
     @ObservedObject var startup: StartupModel
     @ObservedObject var maintenance: MaintenanceModel
     @ObservedObject var privacy: PrivacyModel
-    @StateObject private var nav = Navigation()
+    @ObservedObject var nav: Navigation
 
     var body: some View {
         NavigationSplitView {
@@ -83,4 +95,107 @@ struct RootView: View {
 final class Navigation: ObservableObject {
     @Published var selection: Module? = .smartScan
     @Published var disk = DiskUsage.disk()
+}
+
+/// Menus do app: Módulos (⌘1…⌘8), Ações, Editar enxuto, Ajuda com links do projeto.
+struct AppCommands: Commands {
+    let nav: Navigation
+    let cleanup: CleanupModel
+    let largeFiles: LargeFilesModel
+    let diskMap: DiskMapModel
+    let privacy: PrivacyModel
+    let uninstaller: UninstallerModel
+    let startup: StartupModel
+
+    private static let keys: [Character] = ["1", "2", "3", "4", "5", "6", "7", "8"]
+    static let repo = URL(string: "https://github.com/mandriaza/FileDiet")!
+
+    var body: some Commands {
+        // Nada para desfazer: a limpeza vai para a Lixeira e não há texto a editar.
+        CommandGroup(replacing: .undoRedo) {}
+        CommandGroup(replacing: .pasteboard) {
+            Button("Copiar") { NSApp.sendAction(#selector(NSText.copy(_:)), to: nil, from: nil) }
+                .keyboardShortcut("c")
+            Button("Selecionar Tudo") { NSApp.sendAction(#selector(NSResponder.selectAll(_:)), to: nil, from: nil) }
+                .keyboardShortcut("a")
+        }
+        CommandGroup(replacing: .newItem) {}
+        CommandGroup(replacing: .appInfo) {
+            Button("Sobre o FileDiet") {
+                let credits = NSMutableAttributedString(string: "Libere espaço e entenda o que ocupa o seu Mac.\n")
+                credits.append(NSAttributedString(string: "github.com/mandriaza/FileDiet",
+                                                  attributes: [.link: Self.repo]))
+                credits.addAttribute(.font, value: NSFont.systemFont(ofSize: 11),
+                                     range: NSRange(location: 0, length: credits.length))
+                NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
+                NSApp.activate(ignoringOtherApps: true)
+            }
+        }
+
+        CommandMenu("Módulos") {
+            ForEach(Array(Module.allCases.enumerated()), id: \.element) { i, m in
+                Button(m.title) { nav.selection = m }
+                    .keyboardShortcut(KeyEquivalent(Self.keys[i]), modifiers: .command)
+            }
+        }
+
+        CommandMenu("Ações") {
+            Button("Analisar") { analyze() }
+                .keyboardShortcut("r")
+            Button("Limpar Selecionados") { cleanSelected() }
+                .keyboardShortcut(.delete, modifiers: [.command, .shift])
+                .disabled(![.cleanup, .privacy].contains(nav.selection ?? .smartScan))
+        }
+
+        CommandGroup(replacing: .help) {
+            Button("Página do FileDiet no GitHub") { NSWorkspace.shared.open(Self.repo) }
+            Button("Relatar um problema…") {
+                NSWorkspace.shared.open(Self.repo.appendingPathComponent("issues/new"))
+            }
+            Button("Notas das versões") {
+                NSWorkspace.shared.open(Self.repo.appendingPathComponent("releases"))
+            }
+            Divider()
+            Button("Mostrar o registro do atualizador no Finder") {
+                NSWorkspace.shared.activateFileViewerSelecting([UpdaterLog.url])
+            }
+        }
+    }
+
+    private func analyze() {
+        switch nav.selection ?? .smartScan {
+        case .smartScan, .cleanup: cleanup.scan()
+        case .uninstaller: Task { await uninstaller.reload() }
+        case .largeFiles: largeFiles.startScan()
+        case .diskMap: diskMap.startScan()
+        case .startup: Task { await startup.reload() }
+        case .maintenance: break
+        case .privacy: privacy.scan()
+        }
+    }
+
+    private func cleanSelected() {
+        switch nav.selection ?? .smartScan {
+        case .cleanup: cleanup.cleanSelected()
+        case .privacy: privacy.cleanSelected()
+        default: break
+        }
+    }
+}
+
+/// Janela de Ajustes (⌘,).
+struct SettingsView: View {
+    @ObservedObject var model: UpdaterModel
+
+    var body: some View {
+        Form {
+            Toggle("Verificar atualizações automaticamente", isOn: $model.autoCheck)
+            Text("O FileDiet consulta o GitHub ao abrir e a cada 24 horas. Quando houver versão nova, você escolhe se quer atualizar.")
+                .font(.caption).foregroundStyle(.secondary)
+            Button("Verificar agora") { model.checkManually() }
+                .disabled(model.isBusy)
+        }
+        .padding(20)
+        .frame(width: 440)
+    }
 }

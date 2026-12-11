@@ -288,7 +288,6 @@ struct UpdaterCommands: Commands {
         CommandGroup(after: .appInfo) {
             Button("Verificar atualizações…") { model.checkManually() }
                 .disabled(model.isBusy)
-            Toggle("Verificar atualizações automaticamente", isOn: $model.autoCheck)
         }
     }
 }

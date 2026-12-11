@@ -95,7 +95,9 @@ SwiftUI, então **`@State` e `#Preview` não compilam**: o estado das telas fica
       ("FileDiet Signing"), `install.sh` e `release.sh`.
 - [ ] Relatório periódico comparando com o anterior e alerta quando um item crescer demais.
 - [ ] Prévia de cada limpeza (lista de arquivos) antes de confirmar.
-- [ ] Atualização para cópias ad-hoc: código pronto; falta ajustar o `release.sh` e publicar a versão.
+- [x] v0.3.1 (2026-12-11): atualização automática também para cópias ad-hoc; `release.sh` assina ad-hoc.
+- [x] v0.3.2 (2026-12-11): menus em português, janela única, menus Módulos e Ações com atalhos, Ajustes (⌘,), Sobre e Ajuda.
+- [ ] Testar a atualização automática de ponta a ponta (0.3.1 → 0.3.2) e exportar relatório em Markdown pelo menu.
 
 ## Atualizações automáticas
 
