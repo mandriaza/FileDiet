@@ -18,6 +18,9 @@ swiftc -O -parse-as-library -swift-version 6 \
 
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+# Pasta de idioma: sem ela o macOS mostra os menus padrão (File, Edit, View, Help) em inglês.
+mkdir -p "$APP/Contents/Resources/pt-BR.lproj"
+printf '"CFBundleName" = "FileDiet";\n' > "$APP/Contents/Resources/pt-BR.lproj/InfoPlist.strings"
 
 # Assina com o certificado próprio do projeto ("FileDiet Signing", no Chaveiro) para todas as versões
 # terem a mesma identidade: assim o macOS mantém permissões como o Acesso Total ao Disco entre
