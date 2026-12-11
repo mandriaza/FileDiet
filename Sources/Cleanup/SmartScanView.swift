@@ -6,6 +6,7 @@ struct SmartScanView: View {
     var navigate: (Module) -> Void
 
     var body: some View {
+        GeometryReader { geo in
         ScrollView {
             VStack(spacing: 28) {
                 CleanupHero(model: model, compact: model.hasResults && !model.isScanning)
@@ -19,6 +20,9 @@ struct SmartScanView: View {
             .padding(28)
             .frame(maxWidth: 980)
             .frame(maxWidth: .infinity)
+            // Com pouco conteúdo, centraliza na vertical em vez de colar no topo.
+            .frame(minHeight: geo.size.height, alignment: .center)
+        }
         }
         .background(alignment: .top) {
             RadialGradient(colors: [Theme.teal.opacity(0.22), .clear], center: .top, startRadius: 10, endRadius: 520)

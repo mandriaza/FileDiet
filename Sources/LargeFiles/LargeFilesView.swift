@@ -58,6 +58,7 @@ private struct LargeFilesOptionsCard: View {
                         Label(model.items.isEmpty ? "Procurar" : "Procurar de novo", systemImage: "magnifyingglass")
                     }
                     .buttonStyle(PrimaryButtonStyle())
+                    .lineLimit(1).fixedSize()
                     .disabled(model.trashing)
                 }
             }
@@ -93,7 +94,7 @@ private struct LargeFilesOptionsCard: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            .frame(width: 250)
+            .frame(minWidth: 200, maxWidth: 300)
         }
     }
 
@@ -497,7 +498,7 @@ private struct LargeFilesFooter: View {
                 HStack(spacing: 8) {
                     Image(systemName: model.resultIsWarning ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
                         .foregroundStyle(model.resultIsWarning ? Color.orange : Theme.green)
-                    Text(msg).font(.callout).lineLimit(2)
+                    Text(msg).font(.callout).lineLimit(2).truncationMode(.tail)
                     Spacer()
                     Button { model.resultMessage = nil } label: { Image(systemName: "xmark") }
                         .buttonStyle(.borderless)
@@ -511,14 +512,14 @@ private struct LargeFilesFooter: View {
                 VStack(alignment: .leading, spacing: 2) {
                     if model.selection.isEmpty {
                         Text("Nada selecionado").font(.callout.weight(.medium))
-                        Text(statusLine).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        Text(statusLine).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.tail)
                     } else {
                         Text("\(LargeFilesModel.files(model.selection.count)) · \(formatBytes(model.selectedBytes))")
                             .font(.callout.weight(.semibold)).monospacedDigit()
                         let hidden = model.hiddenSelectedCount
                         Text(hidden > 0 ? "\(hidden) selecionado(s) fora dos filtros atuais também serão movidos"
                                         : statusLine)
-                            .font(.caption).lineLimit(1)
+                            .font(.caption).lineLimit(1).truncationMode(.tail)
                             .foregroundStyle(hidden > 0 ? Color.orange : Color.secondary)
                     }
                 }

@@ -33,7 +33,8 @@ struct MaintenanceSummaryStrip: View {
     @ObservedObject var model: MaintenanceModel
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(alignment: .top, spacing: 10) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 10, alignment: .top)], spacing: 10) {
             MaintenanceStat(title: "Memória livre", symbol: "memorychip",
                             value: model.memory.map { formatBytes($0.free) } ?? "—",
                             detail: model.memory.map { "de \(formatBytes($0.total))" }, tint: Theme.green)
@@ -51,6 +52,7 @@ struct MaintenanceSummaryStrip: View {
                             value: model.snapshots.map { "\($0)" } ?? "—",
                             detail: "do Time Machine", tint: Theme.slate)
                 .help("Cópias locais do Time Machine no disco de inicialização.")
+            }
             Button { model.refreshSummary() } label: {
                 if model.isLoadingSummary {
                     ProgressView().controlSize(.small)

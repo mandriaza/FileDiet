@@ -158,17 +158,29 @@ private struct DiskMapResultView: View {
                 .padding(.horizontal, 12).padding(.vertical, 8)
                 .background(Theme.green.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
             }
-            HStack(alignment: .top, spacing: 18) {
-                VStack(spacing: 10) {
-                    DiskMapSunburstView(model: model, chart: model.chart)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    footnote
+            // Lado a lado quando cabe; senão a lista fica embaixo do mapa.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: 18) {
+                    mapColumn.frame(minWidth: 300, maxWidth: .infinity)
+                    DiskMapListView(model: model, chart: model.chart)
+                        .frame(minWidth: 300, idealWidth: 420, maxWidth: 560)
                 }
-                .frame(minWidth: 320, maxWidth: .infinity)
-                DiskMapListView(model: model, chart: model.chart)
-                    .frame(minWidth: 340, idealWidth: 420, maxWidth: 480)
+                .frame(minWidth: 640)
+                VStack(spacing: 12) {
+                    mapColumn.frame(maxWidth: .infinity, minHeight: 200, maxHeight: .infinity)
+                    DiskMapListView(model: model, chart: model.chart)
+                        .frame(maxWidth: .infinity, minHeight: 160, maxHeight: .infinity)
+                }
             }
             actionBar
+        }
+    }
+
+    private var mapColumn: some View {
+        VStack(spacing: 10) {
+            DiskMapSunburstView(model: model, chart: model.chart)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            footnote
         }
     }
 
