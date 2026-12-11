@@ -20,7 +20,7 @@
 
 O FileDiet reúne onze ferramentas numa só janela. Nada é apagado nem alterado sem você ver e confirmar.
 
-<sub>As capturas são da versão 0.5.2. Grandes e antigos, Duplicados, Mapa do disco, Atualizações de apps e a barra de menus usam dados de demonstração.</sub>
+<sub>As capturas são da versão 0.5.3. Grandes e antigos, Duplicados, Mapa do disco, Atualizações de apps e a barra de menus usam dados de demonstração.</sub>
 
 ### Escaneamento rápido
 
@@ -213,6 +213,7 @@ build.sh           compila e assina · install.sh instala em /Applications · re
 - [x] v0.5: barra de menus e avisos, histórico de medições, atualizações de apps, módulo Segurança, extensões/resetar/histórico no Desinstalador, apps pesados, mais tarefas de Manutenção e prévia dos arquivos antes de limpar.
 - [x] v0.5.1: corrige o app que fechava logo ao abrir.
 - [x] v0.5.2: clones APFS nos Duplicados, conferência dos arquivos antes de apagar, app mais leve e telas que se ajustam à largura da janela.
+- [x] v0.5.3: Mapa do disco com a lista ao lado do gráfico e resumo da Manutenção na largura toda.
 - [ ] Próximos: exportar relatório em Markdown pelo menu e prévia também no Escaneamento rápido.
 
 Detalhes e decisões de projeto no [PLANO.md](PLANO.md).
