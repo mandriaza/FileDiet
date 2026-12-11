@@ -1,0 +1,113 @@
+import AppKit
+import SwiftUI
+
+/// Modo de teste sem janela, para conferir telas sem abrir nem mexer no app do usuário:
+///
+///     FileDiet.app/Contents/MacOS/FileDiet --render <tela> <saida.png> [pasta]
+///
+/// Monta a tela fora da tela (SwiftUI `ImageRenderer`), com dados reais (as varreduras rodam de verdade
+/// sobre a pasta indicada), grava o PNG e encerra. Nenhuma janela aparece.
+@MainActor
+enum SelfTest {
+    /// Telas disponíveis. Cada funcionalidade nova registra a sua aqui.
+    static let screens: [String: (_ folder: String?) -> AnyView] = [
+        "settings": { _ in AnyView(SettingsView(model: UpdaterModel(), monitor: MonitorModel(live: false))) },
+        "menubar": { _ in
+            let m = MonitorModel(live: false); m.loadDemo()
+            return AnyView(MonitorMenuView(model: m, openApp: {}, quickScan: {}, openSettings: {}).fixedSize().padding(40)
+                .background(Theme.panel))
+        },
+        "uninstaller-extensions": { _ in AnyView(UninstallerView(model: UninstallerModel.demo(.extensions))) },
+        "uninstaller-history": { _ in AnyView(UninstallerView(model: UninstallerModel.demo(.history))) },
+        "duplicates-files": { folder in AnyView(DuplicatesView(model: duplicatesDemo(.files, folder))) },
+        "duplicates-photos": { folder in AnyView(DuplicatesView(model: duplicatesDemo(.photos, folder))) },
+        "cleanup-preview": { folder in AnyView(CleanupPreviewSheet(model: CleanupPreviewModel.demo(folder: folder),
+                                                                    confirm: {}, cancel: {})) },
+        "duplicates-empty": { _ in AnyView(DuplicatesView(model: DuplicatesModel())) },
+        "security": { _ in AnyView(SecurityView(model: SecurityModel())) },
+        "security-demo": { folder in AnyView(SecurityView(model: { let m = SecurityModel(); m.tccPathOverride = folder; return m }())) },
+        "security-lower": { folder in AnyView(SecurityLowerPreview(model: { let m = SecurityModel(); m.tccPathOverride = folder; return m }())) },
+        "security-lower-noaccess": { _ in AnyView(SecurityLowerPreview(model: { let m = SecurityModel(); m.simulateNoFullDiskAccess = true; return m }())) },
+        "security-noaccess": { _ in AnyView(SecurityView(model: { let m = SecurityModel(); m.simulateNoFullDiskAccess = true; return m }())) },
+        "growth": { _ in GrowthDemo.view(withData: true) },
+        "growth-empty": { _ in GrowthDemo.view(withData: false) },
+        "heavy-apps": { _ in AnyView(HeavyAppsCard().padding(24).frame(maxHeight: .infinity, alignment: .top)) },
+        "maintenance": { _ in AnyView(MaintenanceView(model: MaintenanceModel())) },
+        "maintenance-tasks": { _ in
+            let m = MaintenanceModel()
+            let ids: [MaintenanceTaskID] = [.reindexMail, .clearQuickLook, .resetLaunchpad, .restartDock, .restartFinder, .purgeableSpace]
+            return AnyView(ScrollView { VStack(spacing: 10) {
+                ForEach(m.tasks.filter { ids.contains($0.id) }) { MaintenanceTaskCard(model: m, task: $0) }
+            }.padding(24) })
+        },
+        "app-updates": { _ in
+            let m = AppUpdatesModel(); m.loadDemo(); return AnyView(AppUpdatesView(model: m))
+        },
+        "app-updates-empty": { _ in AnyView(AppUpdatesView(model: AppUpdatesModel())) },
+    ]
+
+    static func runIfRequested() {
+        let a = CommandLine.arguments
+        guard let i = a.firstIndex(of: "--render"), a.count > i + 2 else { return }
+        let name = a[i + 1], out = a[i + 2]
+        let folder = a.count > i + 3 ? a[i + 3] : nil
+
+        _ = NSApplication.shared
+        NSApp.setActivationPolicy(.prohibited)
+
+        guard let make = screens[name] else {
+            fputs("tela desconhecida: \(name). Opções: \(screens.keys.sorted().joined(separator: ", "))\n", stderr)
+            exit(2)
+        }
+        let content = make(folder)
+            .frame(width: 900, height: 640)
+            .background(Theme.background)
+            .preferredColorScheme(.dark)
+
+        // Janela que nunca é mostrada: o AppKit monta a hierarquia de verdade (listas, controles) e
+        // `cacheDisplay` desenha o conteúdo numa imagem.
+        let size = NSSize(width: 900, height: 640)
+        let host = NSHostingView(rootView: content)
+        host.frame = NSRect(origin: .zero, size: size)
+        let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        window.appearance = NSAppearance(named: .darkAqua)
+        window.contentView = host
+        host.layoutSubtreeIfNeeded()
+        // Deixa as tarefas da tela (miniaturas, listas preguiçosas) rodarem antes da foto.
+        let settle = Date().addingTimeInterval(1.5)
+        while Date() < settle { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
+        host.layoutSubtreeIfNeeded()
+
+        guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds),
+              (host.cacheDisplay(in: host.bounds, to: rep), true).1,
+              let png = rep.representation(using: .png, properties: [:])
+        else {
+            fputs("não foi possível renderizar \(name)\n", stderr)
+            exit(1)
+        }
+        do { try png.write(to: URL(fileURLWithPath: out)) } catch {
+            fputs("não foi possível gravar \(out): \(error.localizedDescription)\n", stderr)
+            exit(1)
+        }
+        print("OK \(name) → \(out)")
+        exit(0)
+    }
+
+    /// Roda a varredura de verdade e espera terminar (até 90 s).
+    static func waitUntilIdle(_ done: () -> Bool, timeout: TimeInterval = 90) {
+        let end = Date().addingTimeInterval(timeout)
+        while !done(), Date() < end { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
+    }
+
+    private static func duplicatesDemo(_ mode: DuplicatesMode, _ folder: String?) -> DuplicatesModel {
+        let m = DuplicatesModel()
+        guard let folder else { return m }
+        let url = URL(fileURLWithPath: folder)
+        m.mode = mode
+        m.minSize = 100_000
+        m.roots = [url]
+        m.startScan()
+        waitUntilIdle { m.phase != .scanning }
+        return m
+    }
+}

@@ -93,8 +93,8 @@ SwiftUI, então **`@State` e `#Preview` não compilam**: o estado das telas fica
 - [x] v0.3 (2026-12-10): Itens de início, Manutenção, Privacidade, limpeza de pastas do sistema com
       senha de administrador, atualizações automáticas pelo GitHub, assinatura com certificado próprio
       ("FileDiet Signing"), `install.sh` e `release.sh`.
-- [ ] Relatório periódico comparando com o anterior e alerta quando um item crescer demais.
-- [ ] Prévia de cada limpeza (lista de arquivos) antes de confirmar.
+- [x] Relatório comparando com a medição anterior e alerta quando o total crescer demais (v0.5).
+- [x] Prévia de cada limpeza (lista de arquivos) antes de confirmar (v0.5).
 - [x] v0.3.1 (2026-12-11): atualização automática também para cópias ad-hoc; `release.sh` assina ad-hoc.
 - [x] v0.3.2 (2026-12-11): menus em português, janela única, menus Módulos e Ações com atalhos, Ajustes (⌘,), Sobre e Ajuda.
 - [ ] Testar a atualização automática de ponta a ponta (0.3.1 → 0.3.2) e exportar relatório em Markdown pelo menu.
@@ -111,13 +111,18 @@ fazer bem só com as APIs do macOS.
       esquecidos, downloads com 90+ dias, anexos do Mail, dependências de projetos parados há 7+ dias.
       Fora do que foi planejado: o link "Ver em Duplicados" em Grandes e antigos (a marca de duplicado
       por nome+tamanho continua lá).
-- [ ] **v0.5 — Vigiar o Mac:** ícone na barra de menus (espaço, RAM, CPU), alertas (pouco espaço, Lixeira
-      grande, "Dados do Sistema" crescendo), lembrete agendado que só avisa, apps pesados.
-- [ ] **v0.6 — Apps:** atualizador de apps de terceiros (Sparkle e Homebrew), extensões e plugins no
-      Desinstalador, resetar app, histórico de remoções com "colocar de volta".
-- [ ] **v0.7 — Privacidade e sistema:** permissões de apps (leitura), status de segurança (Gatekeeper, SIP,
-      firewall, FileVault, XProtect), manutenção extra (scripts periódicos, reindexar Mail, purgável).
-- [ ] Prévia da lista de arquivos antes de limpar (pendência antiga; a Limpeza já lista os itens por categoria, falta o nível de arquivo).
+- [x] **v0.5 — Vigiar o Mac, Apps, Segurança (2026-12-11):** ícone na barra de menus (espaço livre, RAM, CPU,
+      atalho do Escaneamento rápido) e avisos que só notificam (pouco espaço, Lixeira grande, memória sob
+      pressão); Ajustes com barra de menus, avisos e "abrir ao iniciar"; histórico de medições com "o que
+      cresceu desde a última vez"; apps pesados na Manutenção; módulo Atualizações de apps (Sparkle,
+      Homebrew, App Store; só informa); Desinstalador com extensões e plugins, resetar app e histórico de
+      remoções com "colocar de volta"; módulo Segurança (FileVault, firewall, Gatekeeper, SIP, XProtect e
+      permissões de apps, só leitura); Manutenção: reindexar o Mail, cache do Quick Look, reiniciar Dock e
+      Finder, Launchpad, espaço purgável; prévia dos arquivos antes de limpar.
+      Não verificado em tela real (sem computer use): menu bar ao vivo, notificações, "abrir ao iniciar",
+      banco TCC real (precisa de Acesso Total ao Disco), links dos Ajustes do Sistema.
+- [ ] Testar à mão: ícone da barra de menus, Ajustes, "Atualizar agora" 0.4.0 → 0.5.0, botões "Abrir ajuste".
+- [ ] "Ver em Duplicados" em Grandes e antigos; exportar relatório em Markdown pelo menu; prévia também no Escaneamento rápido.
 
 **Fica de fora:** antivírus e tempo real, VPN e bloqueio de anúncios, remover idiomas e binários universais
 (mexe em apps assinados), trituradora (sem garantia em SSD/APFS), recursos de disco do DiskGeeker (NTFS,

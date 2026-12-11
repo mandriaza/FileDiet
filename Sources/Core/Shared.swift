@@ -5,7 +5,7 @@ import SwiftUI
 
 /// Módulos da barra lateral.
 enum Module: String, CaseIterable, Identifiable, Sendable {
-    case smartScan, cleanup, uninstaller, largeFiles, duplicates, diskMap, startup, maintenance, privacy
+    case smartScan, cleanup, uninstaller, largeFiles, duplicates, diskMap, startup, maintenance, privacy, security, appUpdates
 
     var id: String { rawValue }
 
@@ -20,6 +20,8 @@ enum Module: String, CaseIterable, Identifiable, Sendable {
         case .startup: "Itens de início"
         case .maintenance: "Manutenção"
         case .privacy: "Privacidade"
+        case .security: "Segurança"
+        case .appUpdates: "Atualizações de apps"
         }
     }
 
@@ -34,6 +36,8 @@ enum Module: String, CaseIterable, Identifiable, Sendable {
         case .startup: "power"
         case .maintenance: "wrench.and.screwdriver"
         case .privacy: "hand.raised"
+        case .security: "lock.shield"
+        case .appUpdates: "arrow.triangle.2.circlepath"
         }
     }
 }

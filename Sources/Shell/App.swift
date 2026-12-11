@@ -11,10 +11,14 @@ struct FileDietApp: App {
     @StateObject private var startup = StartupModel()
     @StateObject private var maintenance = MaintenanceModel()
     @StateObject private var privacy = PrivacyModel()
+    @StateObject private var security = SecurityModel()
+    @StateObject private var appUpdates = AppUpdatesModel()
     @StateObject private var updater = UpdaterModel()
     @StateObject private var nav = Navigation()
+    @StateObject private var monitor = MonitorModel()
 
     init() {
+        SelfTest.runIfRequested()
         // Janela única: sem abas (e sem os itens de abas nos menus Visualizar e Janela).
         NSWindow.allowsAutomaticWindowTabbing = false
     }
@@ -22,7 +26,8 @@ struct FileDietApp: App {
     var body: some Scene {
         Window("FileDiet", id: "main") {
             RootView(cleanup: cleanup, uninstaller: uninstaller, largeFiles: largeFiles, duplicates: duplicates, diskMap: diskMap,
-                     startup: startup, maintenance: maintenance, privacy: privacy, nav: nav)
+                     startup: startup, maintenance: maintenance, privacy: privacy, security: security,
+                     appUpdates: appUpdates, nav: nav)
                 .frame(minWidth: 900, minHeight: 600)
                 .preferredColorScheme(.dark)
                 .task { updater.checkOnLaunch() }
@@ -30,11 +35,18 @@ struct FileDietApp: App {
         .windowResizability(.contentMinSize)
         .commands {
             AppCommands(nav: nav, cleanup: cleanup, largeFiles: largeFiles, duplicates: duplicates, diskMap: diskMap, privacy: privacy,
-                        uninstaller: uninstaller, startup: startup)
+                        uninstaller: uninstaller, startup: startup, security: security, appUpdates: appUpdates)
             UpdaterCommands(model: updater)
         }
 
-        Settings { SettingsView(model: updater) }
+        MenuBarExtra(isInserted: $monitor.showInMenuBar) {
+            MenuBarContent(model: monitor, nav: nav, cleanup: cleanup)
+        } label: {
+            MenuBarLabel(model: monitor)
+        }
+        .menuBarExtraStyle(.window)
+
+        Settings { SettingsView(model: updater, monitor: monitor) }
     }
 }
 
@@ -47,6 +59,8 @@ struct RootView: View {
     @ObservedObject var startup: StartupModel
     @ObservedObject var maintenance: MaintenanceModel
     @ObservedObject var privacy: PrivacyModel
+    @ObservedObject var security: SecurityModel
+    @ObservedObject var appUpdates: AppUpdatesModel
     @ObservedObject var nav: Navigation
 
     var body: some View {
@@ -68,6 +82,8 @@ struct RootView: View {
                 case .startup: StartupView(model: startup)
                 case .maintenance: MaintenanceView(model: maintenance)
                 case .privacy: PrivacyView(model: privacy)
+                case .security: SecurityView(model: security)
+                case .appUpdates: AppUpdatesView(model: appUpdates)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -110,6 +126,8 @@ struct AppCommands: Commands {
     let privacy: PrivacyModel
     let uninstaller: UninstallerModel
     let startup: StartupModel
+    let security: SecurityModel
+    let appUpdates: AppUpdatesModel
 
     private static let keys: [Character] = ["1", "2", "3", "4", "5", "6", "7", "8", "9"]
     static let repo = URL(string: "https://github.com/mandriaza/FileDiet")!
@@ -138,8 +156,12 @@ struct AppCommands: Commands {
 
         CommandMenu("Módulos") {
             ForEach(Array(Module.allCases.enumerated()), id: \.element) { i, m in
-                Button(m.title) { nav.selection = m }
-                    .keyboardShortcut(KeyEquivalent(Self.keys[i]), modifiers: .command)
+                if i < Self.keys.count {
+                    Button(m.title) { nav.selection = m }
+                        .keyboardShortcut(KeyEquivalent(Self.keys[i]), modifiers: .command)
+                } else {
+                    Button(m.title) { nav.selection = m }
+                }
             }
         }
 
@@ -176,6 +198,8 @@ struct AppCommands: Commands {
         case .startup: Task { await startup.reload() }
         case .maintenance: break
         case .privacy: privacy.scan()
+        case .security: security.refresh()
+        case .appUpdates: appUpdates.refresh()
         }
     }
 
@@ -191,16 +215,22 @@ struct AppCommands: Commands {
 /// Janela de Ajustes (⌘,).
 struct SettingsView: View {
     @ObservedObject var model: UpdaterModel
+    @ObservedObject var monitor: MonitorModel
 
     var body: some View {
         Form {
-            Toggle("Verificar atualizações automaticamente", isOn: $model.autoCheck)
-            Text("O FileDiet consulta o GitHub ao abrir e a cada 24 horas. Quando houver versão nova, você escolhe se quer atualizar.")
-                .font(.caption).foregroundStyle(.secondary)
-            Button("Verificar agora") { model.checkManually() }
-                .disabled(model.isBusy)
+            Section("Atualizações") {
+                Toggle("Verificar atualizações automaticamente", isOn: $model.autoCheck)
+                Text("O FileDiet consulta o GitHub ao abrir e a cada 24 horas. Quando houver versão nova, você escolhe se quer atualizar.")
+                    .font(.caption).foregroundStyle(.secondary)
+                Button("Verificar agora") { model.checkManually() }
+                    .disabled(model.isBusy)
+            }
+            MonitorSettingsSections(model: monitor)
         }
-        .padding(20)
-        .frame(width: 440)
+        .formStyle(.grouped)
+        .frame(width: 480)
+        .fixedSize(horizontal: false, vertical: true)
+        .onAppear { monitor.refreshLoginStatus() }
     }
 }

@@ -18,7 +18,7 @@
 
 ## Recursos
 
-O FileDiet reúne nove ferramentas numa só janela. Nada é apagado nem alterado sem você ver e confirmar.
+O FileDiet reúne onze ferramentas numa só janela. Nada é apagado nem alterado sem você ver e confirmar.
 
 ### Escaneamento rápido
 
@@ -64,6 +64,21 @@ O FileDiet reúne nove ferramentas numa só janela. Nada é apagado nem alterado
 - **Fotos semelhantes:** usa o reconhecimento de imagem do macOS para achar cópias, versões redimensionadas e fotos em sequência, em três níveis de semelhança. Nada vem marcado; a foto de maior resolução é sugerida para ficar.
 - Nunca deixa apagar todas as cópias de um grupo, ignora links físicos (apagar um não liberaria espaço) e não lê arquivos que só existem na nuvem. A biblioteca do app Fotos fica de fora.
 - Tudo vai para a Lixeira, depois de uma confirmação.
+
+### Atualizações de apps
+
+- Mostra quais apps instalados têm versão nova, consultando o feed Sparkle do próprio app, o Homebrew (`brew outdated`) e a Mac App Store.
+- O FileDiet só informa: copia o comando `brew upgrade --cask …` ou abre a página do app. Nada é instalado sozinho.
+
+### Segurança
+
+- Painel só de leitura: FileVault, firewall, Gatekeeper, SIP, versão do macOS e do XProtect, login automático, SSH e compartilhamento de tela, cada um com a explicação e o atalho para o ajuste certo.
+- Permissões de apps (câmera, microfone, tela, acessibilidade, disco, fotos…), quando o FileDiet tem Acesso Total ao Disco; e programas em segundo plano cujo app já não existe.
+
+### Barra de menus e avisos
+
+- Ícone opcional com espaço livre, memória e processador, e atalho para o Escaneamento rápido.
+- Avisos que só notificam (pouco espaço, Lixeira grande, memória sob pressão, crescimento desde a última medição); nada é limpo sozinho. Tudo configurável em Ajustes (⌘,), inclusive abrir ao iniciar a sessão.
 
 ### Mapa do disco
 
@@ -166,6 +181,10 @@ Sources/
 ├── LargeFiles/    varredura de arquivos grandes, filtros e agrupamento
 ├── DiskMap/       árvore de pastas e gráfico radial
 ├── Duplicates/    comparação por SHA-256, fotos semelhantes (Vision) e agrupamento
+├── Monitor/       barra de menus, leitura de CPU/RAM/disco e avisos
+├── History/       medições anteriores e relatório de crescimento
+├── AppUpdates/    versões novas de apps (Sparkle, Homebrew, App Store)
+├── Security/      estado de proteção e permissões (só leitura)
 ├── Startup/       leitura dos itens de início e ações (desativar, remover)
 ├── Maintenance/   catálogo de tarefas, execução e leituras do sistema
 ├── Privacy/       navegadores conhecidos, varredura de rastros e limpeza
@@ -180,7 +199,7 @@ build.sh           compila e assina · install.sh instala em /Applications · re
 - [x] v0.2: os cinco módulos, ícone novo, README com capturas de tela.
 - [x] v0.3: Itens de início, Manutenção e Privacidade; limpeza de pastas do sistema com senha de administrador; atualizações automáticas; assinatura com certificado próprio e `install.sh`.
 - [x] v0.4: módulo Duplicados (arquivos idênticos e fotos semelhantes) e novos alvos na Limpeza (instaladores, downloads antigos, anexos do Mail, dependências de projetos).
-- [ ] Relatório periódico comparando com o anterior.
-- [ ] Alerta quando algo crescer além de um limite.
+- [x] v0.5: barra de menus e avisos, histórico de medições, atualizações de apps, módulo Segurança, extensões/resetar/histórico no Desinstalador, apps pesados, mais tarefas de Manutenção e prévia dos arquivos antes de limpar.
+- [ ] Próximos: exportar relatório em Markdown pelo menu e prévia também no Escaneamento rápido.
 
 Detalhes e decisões de projeto no [PLANO.md](PLANO.md).
