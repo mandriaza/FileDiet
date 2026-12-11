@@ -158,18 +158,22 @@ private struct DiskMapResultView: View {
                 .padding(.horizontal, 12).padding(.vertical, 8)
                 .background(Theme.green.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
             }
-            // Lado a lado quando cabe; senão a lista fica embaixo do mapa.
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top, spacing: 18) {
-                    mapColumn.frame(minWidth: 300, maxWidth: .infinity)
-                    DiskMapListView(model: model, chart: model.chart)
-                        .frame(minWidth: 300, idealWidth: 420, maxWidth: 560)
-                }
-                .frame(minWidth: 640)
-                VStack(spacing: 12) {
-                    mapColumn.frame(maxWidth: .infinity, minHeight: 200, maxHeight: .infinity)
-                    DiskMapListView(model: model, chart: model.chart)
-                        .frame(maxWidth: .infinity, minHeight: 160, maxHeight: .infinity)
+            // Lado a lado quando cabe; senão a lista fica embaixo do mapa. Decide pela largura medida:
+            // o ViewThatFits usa o tamanho ideal do gráfico e escolhia empilhar mesmo com espaço sobrando.
+            GeometryReader { geo in
+                if geo.size.width >= 640 {
+                    HStack(alignment: .top, spacing: 18) {
+                        mapColumn.frame(minWidth: 300, maxWidth: .infinity, maxHeight: .infinity)
+                        DiskMapListView(model: model, chart: model.chart)
+                            .frame(width: min(max(geo.size.width * 0.42, 300), 520))
+                            .frame(maxHeight: .infinity)
+                    }
+                } else {
+                    VStack(spacing: 12) {
+                        mapColumn.frame(maxWidth: .infinity, minHeight: 200, maxHeight: .infinity)
+                        DiskMapListView(model: model, chart: model.chart)
+                            .frame(maxWidth: .infinity, minHeight: 160, maxHeight: .infinity)
+                    }
                 }
             }
             actionBar
