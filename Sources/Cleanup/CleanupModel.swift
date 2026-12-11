@@ -21,9 +21,36 @@ final class CleanupModel: ObservableObject {
     /// Categorias abertas na lista.
     @Published var expanded: Set<String> = []
 
-    private var scanTask: Task<Void, Never>?
+    @Published private(set) var growth: GrowthReport?
+    @Published private(set) var snapshotCount = 0
 
-    init() {}
+    private var scanTask: Task<Void, Never>?
+    private let history: HistoryStore
+
+    init(history: HistoryStore = .standard) {
+        self.history = history
+        refreshGrowth(history.load())
+    }
+
+    private func refreshGrowth(_ list: [ScanSnapshot]) {
+        snapshotCount = list.count
+        let names = Dictionary(CleanupCatalog.all.map { ($0.id, $0.name) }, uniquingKeysWith: { a, _ in a })
+        growth = GrowthReport.make(from: list) { names[$0] ?? $0 }
+    }
+
+    /// Grava o retrato da varredura concluída e avisa se o crescimento passou do limite.
+    private func recordSnapshot(_ cats: [CleanupCategory], disk: (total: Int64, free: Int64)?) {
+        let snap = ScanSnapshot(date: Date(), total: cats.reduce(0) { $0 + $1.bytes }, free: disk?.free ?? 0,
+                                categories: Dictionary(cats.map { ($0.id, $0.bytes) }, uniquingKeysWith: { a, _ in a }))
+        let store = history
+        let list = store.append(snap)
+        refreshGrowth(list)
+        if let g = growth, GrowthAlert.shouldNotify(g) {
+            GrowthAlert.markNotified()
+            let body = "O total medido cresceu \(formatBytes(g.totalDelta)) desde a última varredura."
+            Task { await Notifier.post(id: "growth", title: "Seu Mac cresceu", body: body) }
+        }
+    }
 
     var hasResults: Bool { scannedAt != nil }
     var isBusy: Bool { isScanning || isCleaning }
@@ -86,6 +113,7 @@ final class CleanupModel: ObservableObject {
         scannedAt = Date()
         status = ""
         isScanning = false
+        recordSnapshot(found, disk: d)
     }
 
     private func defaultSelection(_ cats: [CleanupCategory]) -> Set<String> {
@@ -185,8 +213,9 @@ final class CleanupModel: ObservableObject {
 
     // MARK: Limpar
 
-    func cleanSelected() {
-        perform(CleanupPlanner.plan(for: categories.filter(\.selectable), only: selection))
+    /// `confirmed`: o usuário já viu e aprovou a lista na folha de prévia (não pergunta de novo).
+    func cleanSelected(confirmed: Bool = false) {
+        perform(CleanupPlanner.plan(for: categories.filter(\.selectable), only: selection), confirmed: confirmed)
     }
 
     /// Limpa todos os itens "Seguro" do usuário (usado pelo Escaneamento rápido). Nunca inclui itens de sistema.
@@ -194,10 +223,12 @@ final class CleanupModel: ObservableObject {
         perform(CleanupPlanner.plan(for: quickCleanCategories, only: nil))
     }
 
-    private func perform(_ plan: CleanupPlan) {
+    private func perform(_ plan: CleanupPlan, confirmed: Bool = false) {
         guard !isBusy, !plan.isEmpty else { return }
-        let c = CleanupPlanner.confirmation(for: plan)
-        guard FileOps.confirm(title: c.title, message: c.message, button: c.button) else { return }
+        if !confirmed {
+            let c = CleanupPlanner.confirmation(for: plan)
+            guard FileOps.confirm(title: c.title, message: c.message, button: c.button) else { return }
+        }
         isCleaning = true
         status = plan.removeAsAdmin.isEmpty ? "Limpando…" : "Aguardando a senha de administrador…"
         Task {

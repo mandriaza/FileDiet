@@ -12,6 +12,7 @@ struct SmartScanView: View {
                 if model.hasResults && !model.isScanning {
                     if let r = model.report { CleanupReportBanner(report: r, dismiss: model.dismissReport) }
                     CleanupResultCards(model: model, navigate: navigate)
+                    GrowthCard(report: model.growth, snapshotCount: model.snapshotCount)
                     CleanupExploreCard(navigate: navigate)
                 }
             }
