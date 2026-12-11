@@ -18,7 +18,7 @@
 
 ## Recursos
 
-O FileDiet reúne oito ferramentas numa só janela. Nada é apagado nem alterado sem você ver e confirmar.
+O FileDiet reúne nove ferramentas numa só janela. Nada é apagado nem alterado sem você ver e confirmar.
 
 ### Escaneamento rápido
 
@@ -32,6 +32,7 @@ O FileDiet reúne oito ferramentas numa só janela. Nada é apagado nem alterado
 ### Limpeza do sistema
 
 - Categorias detalhadas: caches e logs de apps, Xcode (DerivedData, Archives, simuladores, suporte a aparelhos), caches de npm, Cargo, Gradle e Maven, backups e atualizações de iPhone/iPad, Lixeira.
+- Também acha **instaladores esquecidos** (.dmg, .pkg, .xip, .iso em Downloads e na Mesa), **downloads com mais de 90 dias**, **anexos do Mail** e **dependências de projetos parados** (node_modules, target, .build, venv… só de projetos sem mudanças há 7+ dias e com o arquivo do projeto ao lado). Todos aparecem com o selo *Cuidado* e nunca entram no Escaneamento rápido.
 - Cada item recebe um selo **Seguro**, **Cuidado** ou **Não mexer**; só os seguros vêm marcados.
 - Abra uma categoria para escolher subpasta por subpasta, ou mostre qualquer uma no Finder.
 - **Itens de sistema** (caches do sistema, logs do sistema e atualizações baixadas, em `/Library` e `/private/var/log`) aparecem com o selo **Administrador** e vêm sempre desmarcados. Se você marcar, o macOS pede a sua senha e eles são apagados de vez, sem passar pela Lixeira (são do sistema). Só o conteúdo de uma lista fechada de pastas pode ser apagado assim; caches do próprio macOS (`com.apple.*`) aparecem bloqueados.
@@ -56,6 +57,13 @@ O FileDiet reúne oito ferramentas numa só janela. Nada é apagado nem alterado
 - Pré-visualização com Quick Look antes de decidir.
 
 <p align="center"><img src="docs/screenshots/grandes-e-antigos.png" width="900" alt="Grandes e antigos"></p>
+
+### Duplicados
+
+- **Arquivos idênticos:** compara o conteúdo (tamanho, primeiros 64 KB e SHA-256 completo), então acha cópias com nomes diferentes. Mostra os grupos pelo espaço que dá para liberar e já deixa marcado tudo menos a cópia mais antiga.
+- **Fotos semelhantes:** usa o reconhecimento de imagem do macOS para achar cópias, versões redimensionadas e fotos em sequência, em três níveis de semelhança. Nada vem marcado; a foto de maior resolução é sugerida para ficar.
+- Nunca deixa apagar todas as cópias de um grupo, ignora links físicos (apagar um não liberaria espaço) e não lê arquivos que só existem na nuvem. A biblioteca do app Fotos fica de fora.
+- Tudo vai para a Lixeira, depois de uma confirmação.
 
 ### Mapa do disco
 
@@ -157,6 +165,7 @@ Sources/
 ├── Uninstaller/   lista de apps, busca de sobras e órfãs
 ├── LargeFiles/    varredura de arquivos grandes, filtros e agrupamento
 ├── DiskMap/       árvore de pastas e gráfico radial
+├── Duplicates/    comparação por SHA-256, fotos semelhantes (Vision) e agrupamento
 ├── Startup/       leitura dos itens de início e ações (desativar, remover)
 ├── Maintenance/   catálogo de tarefas, execução e leituras do sistema
 ├── Privacy/       navegadores conhecidos, varredura de rastros e limpeza
@@ -170,6 +179,7 @@ build.sh           compila e assina · install.sh instala em /Applications · re
 - [x] v0.1: análise só leitura, lista por tamanho, Finder e exportação em Markdown.
 - [x] v0.2: os cinco módulos, ícone novo, README com capturas de tela.
 - [x] v0.3: Itens de início, Manutenção e Privacidade; limpeza de pastas do sistema com senha de administrador; atualizações automáticas; assinatura com certificado próprio e `install.sh`.
+- [x] v0.4: módulo Duplicados (arquivos idênticos e fotos semelhantes) e novos alvos na Limpeza (instaladores, downloads antigos, anexos do Mail, dependências de projetos).
 - [ ] Relatório periódico comparando com o anterior.
 - [ ] Alerta quando algo crescer além de um limite.
 

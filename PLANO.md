@@ -106,16 +106,18 @@ Levantamento completo (10 concorrentes, matriz de recursos, fichas e fontes) em
 combina com o FileDiet (grátis, seguro, tudo para a Lixeira com confirmação, foco em espaço) e dá para
 fazer bem só com as APIs do macOS.
 
-- [ ] **v0.4 — Mais espaço:** módulo Duplicados (arquivos idênticos por SHA-256 e fotos semelhantes pelo
-      Vision); novos alvos na Limpeza: instaladores esquecidos, downloads antigos, anexos do Mail,
-      artefatos de projetos (node_modules, target, venv…).
+- [x] **v0.4 — Mais espaço (2026-12-11):** módulo Duplicados (arquivos idênticos por SHA-256 e fotos
+      semelhantes pelo Vision, 3 níveis, nunca apaga todas as cópias); novos alvos na Limpeza: instaladores
+      esquecidos, downloads com 90+ dias, anexos do Mail, dependências de projetos parados há 7+ dias.
+      Fora do que foi planejado: o link "Ver em Duplicados" em Grandes e antigos (a marca de duplicado
+      por nome+tamanho continua lá).
 - [ ] **v0.5 — Vigiar o Mac:** ícone na barra de menus (espaço, RAM, CPU), alertas (pouco espaço, Lixeira
       grande, "Dados do Sistema" crescendo), lembrete agendado que só avisa, apps pesados.
 - [ ] **v0.6 — Apps:** atualizador de apps de terceiros (Sparkle e Homebrew), extensões e plugins no
       Desinstalador, resetar app, histórico de remoções com "colocar de volta".
 - [ ] **v0.7 — Privacidade e sistema:** permissões de apps (leitura), status de segurança (Gatekeeper, SIP,
       firewall, FileVault, XProtect), manutenção extra (scripts periódicos, reindexar Mail, purgável).
-- [ ] Prévia da lista de arquivos antes de limpar (pendência antiga; entra junto da v0.4).
+- [ ] Prévia da lista de arquivos antes de limpar (pendência antiga; a Limpeza já lista os itens por categoria, falta o nível de arquivo).
 
 **Fica de fora:** antivírus e tempo real, VPN e bloqueio de anúncios, remover idiomas e binários universais
 (mexe em apps assinados), trituradora (sem garantia em SSD/APFS), recursos de disco do DiskGeeker (NTFS,
