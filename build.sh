@@ -12,7 +12,7 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
 swiftc -O -parse-as-library -swift-version 6 \
     -target "$(uname -m)-apple-macosx14.0" \
-    -framework AppKit -framework SwiftUI \
+    -framework AppKit -framework SwiftUI -framework Vision \
     $(find Sources -name "*.swift") \
     -o "$BIN"
 

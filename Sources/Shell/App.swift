@@ -6,6 +6,7 @@ struct FileDietApp: App {
     @StateObject private var cleanup = CleanupModel()
     @StateObject private var uninstaller = UninstallerModel()
     @StateObject private var largeFiles = LargeFilesModel()
+    @StateObject private var duplicates = DuplicatesModel()
     @StateObject private var diskMap = DiskMapModel()
     @StateObject private var startup = StartupModel()
     @StateObject private var maintenance = MaintenanceModel()
@@ -20,7 +21,7 @@ struct FileDietApp: App {
 
     var body: some Scene {
         Window("FileDiet", id: "main") {
-            RootView(cleanup: cleanup, uninstaller: uninstaller, largeFiles: largeFiles, diskMap: diskMap,
+            RootView(cleanup: cleanup, uninstaller: uninstaller, largeFiles: largeFiles, duplicates: duplicates, diskMap: diskMap,
                      startup: startup, maintenance: maintenance, privacy: privacy, nav: nav)
                 .frame(minWidth: 900, minHeight: 600)
                 .preferredColorScheme(.dark)
@@ -28,7 +29,7 @@ struct FileDietApp: App {
         }
         .windowResizability(.contentMinSize)
         .commands {
-            AppCommands(nav: nav, cleanup: cleanup, largeFiles: largeFiles, diskMap: diskMap, privacy: privacy,
+            AppCommands(nav: nav, cleanup: cleanup, largeFiles: largeFiles, duplicates: duplicates, diskMap: diskMap, privacy: privacy,
                         uninstaller: uninstaller, startup: startup)
             UpdaterCommands(model: updater)
         }
@@ -41,6 +42,7 @@ struct RootView: View {
     @ObservedObject var cleanup: CleanupModel
     @ObservedObject var uninstaller: UninstallerModel
     @ObservedObject var largeFiles: LargeFilesModel
+    @ObservedObject var duplicates: DuplicatesModel
     @ObservedObject var diskMap: DiskMapModel
     @ObservedObject var startup: StartupModel
     @ObservedObject var maintenance: MaintenanceModel
@@ -61,6 +63,7 @@ struct RootView: View {
                 case .cleanup: CleanupView(model: cleanup)
                 case .uninstaller: UninstallerView(model: uninstaller)
                 case .largeFiles: LargeFilesView(model: largeFiles)
+                case .duplicates: DuplicatesView(model: duplicates)
                 case .diskMap: DiskMapView(model: diskMap)
                 case .startup: StartupView(model: startup)
                 case .maintenance: MaintenanceView(model: maintenance)
@@ -102,12 +105,13 @@ struct AppCommands: Commands {
     let nav: Navigation
     let cleanup: CleanupModel
     let largeFiles: LargeFilesModel
+    let duplicates: DuplicatesModel
     let diskMap: DiskMapModel
     let privacy: PrivacyModel
     let uninstaller: UninstallerModel
     let startup: StartupModel
 
-    private static let keys: [Character] = ["1", "2", "3", "4", "5", "6", "7", "8"]
+    private static let keys: [Character] = ["1", "2", "3", "4", "5", "6", "7", "8", "9"]
     static let repo = URL(string: "https://github.com/mandriaza/FileDiet")!
 
     var body: some Commands {
@@ -167,6 +171,7 @@ struct AppCommands: Commands {
         case .smartScan, .cleanup: cleanup.scan()
         case .uninstaller: Task { await uninstaller.reload() }
         case .largeFiles: largeFiles.startScan()
+        case .duplicates: duplicates.startScan()
         case .diskMap: diskMap.startScan()
         case .startup: Task { await startup.reload() }
         case .maintenance: break
