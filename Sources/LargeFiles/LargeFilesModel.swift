@@ -69,17 +69,17 @@ final class LargeFilesModel: ObservableObject {
     @Published private(set) var currentFolder = ""
     @Published private(set) var denied = 0
     @Published private(set) var seconds: Double = 0
-    @Published private(set) var items: [LargeFilesItem] = [] { didSet { recomputeDuplicates() } }
+    @Published private(set) var items: [LargeFilesItem] = [] { didSet { invalidate(duplicates: true) } }
     /// Opções da última varredura concluída, para avisar quando mudaram.
     @Published private(set) var scannedMinSize: Int64 = 0
 
     // Lista
-    @Published var sort: LargeFilesSort = .size
-    @Published var ascending = false
+    @Published var sort: LargeFilesSort = .size { didSet { invalidate() } }
+    @Published var ascending = false { didSet { invalidate() } }
     @Published var grouped = true
-    @Published var kindFilter: LargeFilesKind?
-    @Published var age: LargeFilesAge = .any
-    @Published var onlyCandidates = false
+    @Published var kindFilter: LargeFilesKind? { didSet { invalidate() } }
+    @Published var age: LargeFilesAge = .any { didSet { invalidate() } }
+    @Published var onlyCandidates = false { didSet { invalidate() } }
     @Published var selection: Set<String> = []
 
     // Remoção
@@ -88,6 +88,18 @@ final class LargeFilesModel: ObservableObject {
     @Published var resultIsWarning = false
 
     private var duplicateKeys: Set<String> = []
+    private var duplicatesDirty = true
+    /// Resultado filtrado e ordenado, guardado até itens, filtros ou ordenação mudarem.
+    private struct ListCache {
+        var base: [LargeFilesItem]
+        var visible: [LargeFilesItem]
+        var groups: [LargeFilesGroup]
+        var summary: [LargeFilesKind: (count: Int, bytes: Int64)]
+    }
+    private var cache: ListCache?
+    /// Achados que chegaram e ainda não entraram em `items` (entram em lote, no máximo a cada 0,25 s).
+    private var pending: [LargeFilesItem] = []
+    private var lastFlush = Date.distantPast
     private var scanTask: Task<Void, Never>?
     /// Muda a cada varredura: eventos de uma varredura antiga (já cancelada) são ignorados.
     private var scanGeneration = 0
@@ -112,6 +124,7 @@ final class LargeFilesModel: ObservableObject {
         scanTask?.cancel()
         scanGeneration += 1
         let gen = scanGeneration
+        pending = []
         items = []
         selection = []
         resultMessage = nil
@@ -131,8 +144,10 @@ final class LargeFilesModel: ObservableObject {
                 case let .progress(checked, folder, found):
                     self.checked = checked
                     self.currentFolder = folder
-                    if !found.isEmpty { self.items.append(contentsOf: found) }
+                    self.pending.append(contentsOf: found)
+                    if !self.pending.isEmpty, Date().timeIntervalSince(self.lastFlush) >= 0.25 { self.flushPending() }
                 case let .finished(checked, denied, cancelled, seconds):
+                    self.flushPending()
                     self.checked = checked
                     self.denied = denied
                     self.seconds = seconds
@@ -144,10 +159,19 @@ final class LargeFilesModel: ObservableObject {
         }
     }
 
+    private func flushPending() {
+        lastFlush = Date()
+        guard !pending.isEmpty else { return }
+        let batch = pending
+        pending = []
+        items.append(contentsOf: batch)
+    }
+
     func cancelScan() {
         scanTask?.cancel()
         scanTask = nil
         scanGeneration += 1
+        flushPending()
         if phase == .scanning { phase = .cancelled }
     }
 
@@ -168,52 +192,59 @@ final class LargeFilesModel: ObservableObject {
 
     // MARK: Lista
 
+    private func invalidate(duplicates: Bool = false) {
+        cache = nil
+        if duplicates { duplicatesDirty = true }
+    }
+
     private func recomputeDuplicates() {
         var counts: [String: Int] = [:]
         for i in items { counts[i.duplicateKey, default: 0] += 1 }
         duplicateKeys = Set(counts.filter { $0.value > 1 }.keys)
+        duplicatesDirty = false
     }
 
     func badges(for item: LargeFilesItem) -> LargeFilesBadges {
+        if duplicatesDirty { recomputeDuplicates() }
         var b: LargeFilesBadges = []
         if item.kind == .installer, item.path.hasPrefix(downloads) { b.insert(.installerInDownloads) }
         if duplicateKeys.contains(item.duplicateKey) { b.insert(.duplicate) }
         return b
     }
 
-    /// Itens que passam pelos filtros de idade e "só candidatos" (sem o filtro de tipo).
-    private var baseFiltered: [LargeFilesItem] {
+    /// Calcula uma vez por mudança de itens/filtros/ordenação; os corpos das views só leem o resultado.
+    private var lists: ListCache {
+        if let cache { return cache }
         let cutoff = age.cutoff
-        return items.filter { item in
+        let base = items.filter { item in
             if let cutoff {
                 guard let used = item.lastUsed, used < cutoff else { return false }
             }
             if onlyCandidates, badges(for: item).isEmpty { return false }
             return true
         }
-    }
-
-    var visibleItems: [LargeFilesItem] {
-        var list = baseFiltered
+        var list = base
         if let k = kindFilter { list = list.filter { $0.kind == k } }
-        return sorted(list)
-    }
-
-    var visibleGroups: [LargeFilesGroup] {
-        Dictionary(grouping: visibleItems, by: \.kind)
+        let visible = sorted(list)
+        let groups = Dictionary(grouping: visible, by: \.kind)
             .map { LargeFilesGroup(kind: $0.key, items: $0.value) }
             .sorted { $0.kind < $1.kind }
+        var summary: [LargeFilesKind: (count: Int, bytes: Int64)] = [:]
+        for i in base {
+            let cur = summary[i.kind] ?? (0, 0)
+            summary[i.kind] = (cur.count + 1, cur.bytes + i.size)
+        }
+        let built = ListCache(base: base, visible: visible, groups: groups, summary: summary)
+        cache = built
+        return built
     }
 
+    var visibleItems: [LargeFilesItem] { lists.visible }
+
+    var visibleGroups: [LargeFilesGroup] { lists.groups }
+
     /// Quantidade e tamanho por tipo, respeitando os outros filtros.
-    func kindSummary() -> [LargeFilesKind: (count: Int, bytes: Int64)] {
-        var r: [LargeFilesKind: (count: Int, bytes: Int64)] = [:]
-        for i in baseFiltered {
-            let cur = r[i.kind] ?? (0, 0)
-            r[i.kind] = (cur.count + 1, cur.bytes + i.size)
-        }
-        return r
-    }
+    func kindSummary() -> [LargeFilesKind: (count: Int, bytes: Int64)] { lists.summary }
 
     private func sorted(_ list: [LargeFilesItem]) -> [LargeFilesItem] {
         let asc = ascending
