@@ -11,7 +11,8 @@ let slogan = "Libere espaço no seu Mac, sem mistério."
 let modules: [(String, UInt32)] = [("Limpeza do sistema", 0x34C77B), ("Desinstalador", 0x3FA7A0),
                                    ("Grandes e antigos", 0x8A93A8), ("Mapa do disco", 0x34C77B),
                                    ("Itens de início", 0x3FA7A0), ("Manutenção", 0x8A93A8),
-                                   ("Privacidade", 0x34C77B)]
+                                   ("Privacidade", 0x34C77B), ("Duplicados", 0x3FA7A0),
+                                   ("Segurança", 0x8A93A8), ("Atualizações de apps", 0x34C77B)]
 
 func nsColor(_ hex: UInt32, _ alpha: CGFloat = 1) -> NSColor { NSColor(cgColor: color(hex, alpha))! }
 
@@ -59,15 +60,15 @@ cg.restoreGState()
 // Textos à direita.
 let tx: CGFloat = 540
 let caption = text("PARA macOS", size: 18, weight: .bold, hex: 0x3FA7A0, kern: 3)
-caption.draw(at: CGPoint(x: tx, y: 478))
+caption.draw(at: CGPoint(x: tx, y: 530))
 let title = NSMutableAttributedString(attributedString: text("File", size: 128, weight: .heavy, hex: 0xFFFFFF, kern: -2))
 title.append(text("Diet", size: 128, weight: .heavy, hex: 0x34C77B, kern: -2))
-title.draw(at: CGPoint(x: tx - 6, y: 318))
+title.draw(at: CGPoint(x: tx - 6, y: 370))
 let sub = text(slogan, size: 33, weight: .medium, hex: 0xC4CBD8)
-sub.draw(at: CGPoint(x: tx, y: 266))
+sub.draw(at: CGPoint(x: tx, y: 318))
 
 // Pílulas com os módulos, quebrando a linha quando não cabem.
-var px = tx, py: CGFloat = 186
+var px = tx, py: CGFloat = 238
 for m in modules {
     let label = text(m.0, size: 19, weight: .semibold, hex: 0xE6EAF0)
     let sz = label.size()
