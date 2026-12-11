@@ -433,6 +433,7 @@ func cleanupFilesText(_ n: Int) -> String {
 
 struct CleanupFooter: View {
     @ObservedObject var model: CleanupModel
+    @StateObject private var preview = CleanupPreviewPresenter()
 
     var body: some View {
         let empty = model.selectedCount == 0
@@ -454,6 +455,11 @@ struct CleanupFooter: View {
                      : "Itens de sistema são apagados de vez e pedem a senha; os demais vão para a Lixeira.")
                     .font(.caption).foregroundStyle(.secondary)
                     .multilineTextAlignment(.trailing)
+                Button { preview.show(plan: model.selectedPlan()) } label: {
+                    Label("Ver arquivos…", systemImage: "list.bullet.rectangle")
+                }
+                .disabled(empty || model.isBusy)
+                .help("Mostra quais arquivos vão sair, antes de confirmar.")
                 Button { model.cleanSelected() } label: { Label("Limpar", systemImage: "sparkles") }
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(empty || model.isBusy)
@@ -461,6 +467,11 @@ struct CleanupFooter: View {
             }
             .padding(.horizontal, 24).padding(.vertical, 12)
             .background(Theme.panel.opacity(0.6))
+        }
+        .sheet(item: $preview.current) { m in
+            CleanupPreviewSheet(model: m,
+                                confirm: { preview.close(); model.cleanSelected(confirmed: true) },
+                                cancel: { preview.close() })
         }
     }
 }

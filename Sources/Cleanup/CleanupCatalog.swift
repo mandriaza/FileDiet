@@ -366,6 +366,8 @@ struct CleanupPlan: Sendable {
     var emptyTrashLines: [String] = []
     var adminLines: [String] = []
     var otherLines: [String] = []
+    /// Um registro por item de primeiro nível, para a prévia da limpeza.
+    var entries: [CleanupPlanEntry] = []
 
     var isEmpty: Bool { moveToTrash.isEmpty && removeFromTrash.isEmpty && removeAsAdmin.isEmpty && !runSimctl }
     var count: Int { moveToTrash.count + removeFromTrash.count + removeAsAdmin.count }
@@ -390,6 +392,12 @@ enum CleanupPlanner {
             p.bytes += bytes
             let line = "• \(c.target.name): \(formatBytes(bytes)) em "
                 + (chosen.count == 1 ? "1 item" : "\(chosen.count) itens")
+            let destination: CleanupDestination = c.needsAdmin ? .admin
+                : (c.target.action == .emptyTrash ? .deleteForever : .trash)
+            p.entries += chosen.map {
+                CleanupPlanEntry(path: $0.path, name: $0.name, categoryID: c.id, categoryName: c.target.name,
+                                 symbol: c.target.symbol, bytes: $0.bytes, files: $0.files, destination: destination)
+            }
             if c.needsAdmin {
                 p.removeAsAdmin += chosen.map(\.path)
                 p.adminBytes += bytes
