@@ -98,6 +98,7 @@ SwiftUI, então **`@State` e `#Preview` não compilam**: o estado das telas fica
 - [x] v0.3.1 (2026-12-11): atualização automática também para cópias ad-hoc; `release.sh` assina ad-hoc.
 - [x] v0.3.2 (2026-12-11): menus em português, janela única, menus Módulos e Ações com atalhos, Ajustes (⌘,), Sobre e Ajuda.
 - [x] v0.5.1 (2026-12-11): corrige o fechamento logo ao abrir (laço App ↔ MenuBarExtra causado pelas medições do monitor; preferência da barra em `MenuBarSetting`). Testado abrindo pelo `open`: 0% CPU, ~116 MB, todos os módulos abrem.
+- [x] v0.5.2 (2026-12-11): desempenho e ajustes. Modelos dos módulos fora da observação do App (`AppModels`), disco do rodapé e menus com views próprias; Grandes e antigos com lista em cache e achados em lote (0,25 s). Duplicados: clones APFS (getattrlist `ATTR_CMNEXT_CLONEID`) não contam como espaço liberável e ganham selo "Clone"; reconfere tamanho/data antes de apagar; leituras que falham são contadas. Telas que se ajustam à largura (Mapa do disco, Manutenção, Duplicados, Grandes e antigos, Escaneamento rápido). Testado: render da tela com clone real (`cp -c`) e abertura pelo `open` (0% CPU, ~115 MB).
 - [ ] Testar a atualização automática de ponta a ponta (0.3.1 → 0.3.2) e exportar relatório em Markdown pelo menu.
 
 ## Concorrentes e próximos recursos
