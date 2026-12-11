@@ -70,6 +70,8 @@ struct UninstallerOutcome: Sendable {
     var hint: String?
     /// O pacote do app foi para a Lixeira.
     var appRemoved = false
+    /// Caminhos originais de tudo o que foi para a Lixeira (alimenta o histórico).
+    var movedPaths: [String] = []
 }
 
 enum UninstallerScanner {
@@ -368,6 +370,7 @@ enum UninstallerScanner {
             let r = FileOps.trash([appPath])
             outcome.freed += r.freed
             outcome.movedCount += r.moved.count
+            outcome.movedPaths += r.moved
             if r.moved.isEmpty {
                 for f in r.failed { outcome.failures.append((name(f.path), f.reason)) }
                 outcome.hint = appOwnedByRoot
@@ -384,6 +387,7 @@ enum UninstallerScanner {
         let r = FileOps.trash(leftovers)
         outcome.freed += r.freed
         outcome.movedCount += r.moved.count
+        outcome.movedPaths += r.moved
         for f in r.failed { outcome.failures.append((name(f.path), f.reason)) }
         if !r.failed.isEmpty, outcome.hint == nil {
             outcome.hint = "Algumas pastas (como as de Containers) podem exigir Acesso Total ao Disco para o FileDiet."

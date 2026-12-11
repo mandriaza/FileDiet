@@ -47,12 +47,20 @@ final class UninstallerModel: ObservableObject {
     @Published var busy = false
     @Published var outcome: UninstallerOutcome?
 
+    @Published var section: UninstallerSection = .apps
+    let history: RemovalLogModel
+    let extensions: ExtensionsModel
+
     let paths: UninstallerPaths
     private var icons: [String: NSImage] = [:]
     private var leftoverGeneration = 0
     private var listGeneration = 0
 
-    init() { paths = .standard }
+    init(history: RemovalLogModel = RemovalLogModel()) {
+        paths = .standard
+        self.history = history
+        extensions = ExtensionsModel(history: history)
+    }
 
     // MARK: - Carregamento
 
@@ -289,6 +297,8 @@ final class UninstallerModel: ObservableObject {
         }.value
         busy = false
         outcome = result
+        history.record(app: app.name, action: includeApp ? .uninstall : .leftovers,
+                       paths: result.movedPaths, bytes: result.freed)
 
         if result.appRemoved {
             apps.removeAll { $0.path == app.path }
@@ -309,6 +319,70 @@ final class UninstallerModel: ObservableObject {
         }
     }
 
+    // MARK: - Resetar
+
+    /// Tipos de sobra que `reset` não mexe (não são dados do app: agendadores e scripts instalados).
+    private static let resetSkippedKinds: Set<String> = ["LaunchAgents", "Application Scripts"]
+
+    /// Move para a Lixeira só os dados do usuário (preferências, caches, dados, containers), mantendo o .app.
+    func reset(_ app: UninstallerApp) async {
+        guard !busy, app.protectionReason == nil else { return }
+
+        if !runningInstances(of: app).isEmpty {
+            let a = NSAlert()
+            a.messageText = "\(app.name) está aberto"
+            a.informativeText = "Não dá para resetar um app em uso: ele recriaria os dados na hora. "
+                + "Encerre o app primeiro. Trabalhos não salvos nele podem ser perdidos."
+            a.alertStyle = .warning
+            a.addButton(withTitle: "Encerrar o app primeiro")
+            a.addButton(withTitle: "Cancelar")
+            guard a.runModal() == .alertFirstButtonReturn else { return }
+            busy = true
+            let closed = await quit(app)
+            busy = false
+            if !closed {
+                outcome = UninstallerOutcome(title: "\(app.name) não foi encerrado",
+                                             hint: "Feche o app manualmente (ou force o encerramento) e tente de novo.")
+                return
+            }
+        }
+
+        busy = true
+        let paths = self.paths
+        let found = await Task.detached(priority: .userInitiated) {
+            UninstallerScanner.leftovers(for: app, paths: paths)
+        }.value
+        busy = false
+        let items = found.filter { $0.checkedByDefault && !Self.resetSkippedKinds.contains($0.kind) }
+        guard !items.isEmpty else {
+            outcome = UninstallerOutcome(title: "Nada para resetar em \(app.name)",
+                                         hint: "O app não guardou preferências nem dados em ~/Library que o FileDiet reconheça com segurança.")
+            return
+        }
+
+        let total = items.reduce(0) { $0 + $1.size }
+        var msg = "O app \(app.name) é mantido, mas estes dados do usuário vão para a Lixeira:\n\n"
+            + Self.summaryLines(items, limit: 12).joined(separator: "\n")
+            + "\n\nTotal: \(formatBytes(total))."
+            + "\n\nAtenção: o app perde as configurações, contas conectadas e dados locais, e volta como se fosse a primeira vez que você o abre. "
+            + "Dá para recuperar pela Lixeira ou pela aba Histórico enquanto ela não for esvaziada."
+        if apps.contains(where: { $0.path != app.path && $0.bundleID.lowercased() == app.bundleID.lowercased() }) {
+            msg += "\n\nHá outra cópia deste app instalada: ela usa os mesmos dados e também será resetada."
+        }
+        guard FileOps.confirm(title: "Resetar \(app.name)?", message: msg, button: "Resetar") else { return }
+
+        busy = true
+        let paths2 = items.map(\.path)
+        let result = await Task.detached(priority: .userInitiated) {
+            UninstallerScanner.remove(appPath: nil, appOwnedByRoot: false, leftovers: paths2,
+                                      title: "\(app.name) foi resetado")
+        }.value
+        busy = false
+        outcome = result
+        history.record(app: app.name, action: .reset, paths: result.movedPaths, bytes: result.freed)
+        if selectedApp?.path == app.path { await loadLeftovers() }
+    }
+
     func removeOrphans() async {
         guard !busy else { return }
         let items = orphans.filter { checked.contains($0.path) }
@@ -327,6 +401,7 @@ final class UninstallerModel: ObservableObject {
         }.value
         busy = false
         outcome = result
+        history.record(app: "Sobras órfãs", action: .leftovers, paths: result.movedPaths, bytes: result.freed)
         orphansLoaded = false
         await loadOrphans()
     }

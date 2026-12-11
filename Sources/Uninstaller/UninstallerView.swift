@@ -8,16 +8,39 @@ struct UninstallerView: View {
         VStack(alignment: .leading, spacing: 16) {
             ModuleHeader(module: .uninstaller,
                          subtitle: "Remova apps por completo, junto com o que eles deixam em ~/Library.")
-            UninstallerToolbar(model: model)
-            HStack(alignment: .top, spacing: 14) {
-                UninstallerAppList(model: model)
-                    .frame(width: 340)
-                UninstallerDetail(model: model)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            HStack {
+                Picker(selection: $model.section) {
+                    ForEach(UninstallerSection.allCases) { Text($0.title).tag($0) }
+                } label: { EmptyView() }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .fixedSize()
+                Spacer()
+            }
+            switch model.section {
+            case .apps:
+                UninstallerToolbar(model: model)
+                HStack(alignment: .top, spacing: 14) {
+                    UninstallerAppList(model: model)
+                        .frame(width: 340)
+                    UninstallerDetail(model: model)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            case .extensions:
+                ExtensionsPane(model: model.extensions)
+            case .history:
+                RemovalHistoryPane(model: model.history)
             }
         }
         .padding(24)
         .task { await model.loadIfNeeded() }
+        .task(id: model.section) {
+            switch model.section {
+            case .apps: break
+            case .extensions: await model.extensions.loadIfNeeded()
+            case .history: await model.history.reload()
+            }
+        }
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didLaunchApplicationNotification)) { _ in
             model.objectWillChange.send()
         }
@@ -350,6 +373,7 @@ struct UninstallerAppPane: View {
                                           + "remoção, apague-o pelo Finder e use “Remover só as sobras”.")
                 }
                 leftoverSection
+                resetCard
                 actionBar
             }
             if protected != nil { Spacer() }
@@ -431,6 +455,25 @@ struct UninstallerAppPane: View {
             }
         }
         .frame(maxHeight: .infinity)
+    }
+
+    private var resetCard: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "arrow.counterclockwise.circle.fill")
+                .font(.title2).foregroundStyle(Theme.teal)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Resetar \(app.name)").font(.callout.weight(.semibold))
+                Text("Move para a Lixeira só as configurações e os dados do app, mantendo o app instalado. "
+                     + "Ele perde as configurações e volta ao estado de primeira abertura.")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 8)
+            Button("Resetar…") { Task { await model.reset(app) } }
+                .disabled(model.busy || model.leftoversLoading)
+        }
+        .padding(10)
+        .background(Theme.teal.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
     }
 
     private var actionBar: some View {
