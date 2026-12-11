@@ -20,6 +20,8 @@
 
 O FileDiet reúne onze ferramentas numa só janela. Nada é apagado nem alterado sem você ver e confirmar.
 
+<sub>As capturas são da versão 0.5.2. Grandes e antigos, Duplicados, Mapa do disco, Atualizações de apps e a barra de menus usam dados de demonstração.</sub>
+
 ### Escaneamento rápido
 
 - Um clique mede caches, logs, temporários e restos de desenvolvimento em poucos segundos.
@@ -62,23 +64,32 @@ O FileDiet reúne onze ferramentas numa só janela. Nada é apagado nem alterado
 
 - **Arquivos idênticos:** compara o conteúdo (tamanho, primeiros 64 KB e SHA-256 completo), então acha cópias com nomes diferentes. Mostra os grupos pelo espaço que dá para liberar e já deixa marcado tudo menos a cópia mais antiga.
 - **Fotos semelhantes:** usa o reconhecimento de imagem do macOS para achar cópias, versões redimensionadas e fotos em sequência, em três níveis de semelhança. Nada vem marcado; a foto de maior resolução é sugerida para ficar.
+- **Clones APFS:** cópias feitas pelo Finder em discos APFS dividem o mesmo espaço com o original. O FileDiet reconhece esses clones, marca com o selo *Clone* e não conta como espaço liberável o que não seria liberado de verdade.
 - Nunca deixa apagar todas as cópias de um grupo, ignora links físicos (apagar um não liberaria espaço) e não lê arquivos que só existem na nuvem. A biblioteca do app Fotos fica de fora.
-- Tudo vai para a Lixeira, depois de uma confirmação.
+- Antes de mover, confere de novo se cada arquivo continua igual ao da busca; o que mudou sai da seleção. Tudo vai para a Lixeira, depois de uma confirmação.
+
+<p align="center"><img src="docs/screenshots/duplicados.png" width="900" alt="Duplicados"></p>
 
 ### Atualizações de apps
 
 - Mostra quais apps instalados têm versão nova, consultando o feed Sparkle do próprio app, o Homebrew (`brew outdated`) e a Mac App Store.
 - O FileDiet só informa: copia o comando `brew upgrade --cask …` ou abre a página do app. Nada é instalado sozinho.
 
+<p align="center"><img src="docs/screenshots/atualizacoes-de-apps.png" width="900" alt="Atualizações de apps"></p>
+
 ### Segurança
 
 - Painel só de leitura: FileVault, firewall, Gatekeeper, SIP, versão do macOS e do XProtect, login automático, SSH e compartilhamento de tela, cada um com a explicação e o atalho para o ajuste certo.
 - Permissões de apps (câmera, microfone, tela, acessibilidade, disco, fotos…), quando o FileDiet tem Acesso Total ao Disco; e programas em segundo plano cujo app já não existe.
 
+<p align="center"><img src="docs/screenshots/seguranca.png" width="900" alt="Segurança"></p>
+
 ### Barra de menus e avisos
 
 - Ícone opcional com espaço livre, memória e processador, e atalho para o Escaneamento rápido.
 - Avisos que só notificam (pouco espaço, Lixeira grande, memória sob pressão, crescimento desde a última medição); nada é limpo sozinho. Tudo configurável em Ajustes (⌘,), inclusive abrir ao iniciar a sessão.
+
+<p align="center"><img src="docs/screenshots/barra-de-menus.png" width="340" alt="Janela da barra de menus"></p>
 
 ### Mapa do disco
 
@@ -132,10 +143,10 @@ A partir da versão 0.3, o FileDiet procura versões novas sozinho: ao abrir (no
 Antes de instalar, tudo precisa passar:
 
 - o pacote vem só da página de releases deste repositório, e o **SHA-256** dele confere com o publicado junto (sem o arquivo de verificação, o app só oferece abrir a página da release);
-- o app novo tem a **mesma assinatura** do app em uso (mesmo certificado), o mesmo identificador e a versão anunciada;
+- o app novo tem uma **assinatura válida** (e o mesmo certificado do app em uso, quando ele tem um), o mesmo identificador e a versão anunciada;
 - a versão antiga **vai para a Lixeira**, nunca é apagada; se algo falhar no meio, ela volta para o lugar.
 
-Cópias compiladas sem o certificado do projeto (assinadas ad-hoc) não se atualizam sozinhas. O registro fica em `~/Library/Logs/FileDiet/updater.log`.
+As versões publicadas desde a 0.3.1 são assinadas ad-hoc (sem certificado). Nesse caso não há certificado para comparar, e o atualizador confere a integridade da assinatura, o identificador, a versão e o SHA-256 do pacote. O registro fica em `~/Library/Logs/FileDiet/updater.log`.
 
 ## Instalação
 
@@ -200,6 +211,8 @@ build.sh           compila e assina · install.sh instala em /Applications · re
 - [x] v0.3: Itens de início, Manutenção e Privacidade; limpeza de pastas do sistema com senha de administrador; atualizações automáticas; assinatura com certificado próprio e `install.sh`.
 - [x] v0.4: módulo Duplicados (arquivos idênticos e fotos semelhantes) e novos alvos na Limpeza (instaladores, downloads antigos, anexos do Mail, dependências de projetos).
 - [x] v0.5: barra de menus e avisos, histórico de medições, atualizações de apps, módulo Segurança, extensões/resetar/histórico no Desinstalador, apps pesados, mais tarefas de Manutenção e prévia dos arquivos antes de limpar.
+- [x] v0.5.1: corrige o app que fechava logo ao abrir.
+- [x] v0.5.2: clones APFS nos Duplicados, conferência dos arquivos antes de apagar, app mais leve e telas que se ajustam à largura da janela.
 - [ ] Próximos: exportar relatório em Markdown pelo menu e prévia também no Escaneamento rápido.
 
 Detalhes e decisões de projeto no [PLANO.md](PLANO.md).
