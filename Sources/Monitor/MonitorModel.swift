@@ -17,7 +17,16 @@ final class MonitorModel: ObservableObject {
     @Published private(set) var cpu: Double?
     @Published private(set) var trashBytes: Int64?
 
-    @Published var showInMenuBar: Bool { didSet { defaults.set(showInMenuBar, forKey: Key.showInMenuBar) } }
+    /// Fica fora deste modelo (em `MenuBarSetting`): o `App` observa só a preferência, não as medições que
+    /// mudam a cada poucos segundos. Ver o comentário de `MenuBarSetting`.
+    var showInMenuBar: Bool {
+        get { menuBar.isShown }
+        set {
+            guard newValue != menuBar.isShown else { return }
+            objectWillChange.send()
+            menuBar.isShown = newValue
+        }
+    }
     @Published var alertsEnabled: Bool { didSet { defaults.set(alertsEnabled, forKey: Key.alertsEnabled) } }
     @Published var lowSpaceGB: Double { didSet { defaults.set(lowSpaceGB, forKey: Key.lowSpaceGB) } }
     @Published var trashGB: Double { didSet { defaults.set(trashGB, forKey: Key.trashGB) } }
@@ -26,6 +35,7 @@ final class MonitorModel: ObservableObject {
     @Published private(set) var loginError: String?
 
     private let defaults: UserDefaults
+    private let menuBar: MenuBarSetting
     private let live: Bool
     private var loop: Task<Void, Never>?
     private var previousTicks: CPUTicks?
@@ -33,12 +43,12 @@ final class MonitorModel: ObservableObject {
     private var lastTrashCheck: Date?
     private var menuVisible = false
 
-    init(live: Bool = true, defaults: UserDefaults = .standard) {
+    init(live: Bool = true, defaults: UserDefaults = .standard, menuBar: MenuBarSetting? = nil) {
         self.defaults = defaults
         self.live = live
         defaults.register(defaults: [Key.showInMenuBar: true, Key.alertsEnabled: true,
                                      Key.lowSpaceGB: 15.0, Key.trashGB: 2.0])
-        showInMenuBar = defaults.bool(forKey: Key.showInMenuBar)
+        self.menuBar = menuBar ?? MenuBarSetting(defaults: defaults)
         alertsEnabled = defaults.bool(forKey: Key.alertsEnabled)
         lowSpaceGB = defaults.double(forKey: Key.lowSpaceGB)
         trashGB = defaults.double(forKey: Key.trashGB)
@@ -152,5 +162,34 @@ final class MonitorModel: ObservableObject {
         memory = MemoryStats(used: 11_300_000_000, compressed: 1_900_000_000, total: 17_179_869_184, pressure: .normal)
         cpu = 0.23
         trashBytes = 3_400_000_000
+    }
+}
+
+/// Preferência "mostrar o ícone na barra de menus", observada pelo `App` no `MenuBarExtra(isInserted:)`.
+///
+/// Fica separada do `MonitorModel` de propósito: se o `App` observasse o monitor, cada medição (a cada
+/// poucos segundos) refaria o corpo do App; o `MenuBarExtra` então grava de novo o binding e, com
+/// `@Published`, isso dispara outra mudança mesmo com o mesmo valor. O laço não parava, a memória subia
+/// a vários GB e o app caía por estouro de pilha logo depois de abrir (v0.5.0). Aqui a mudança só é
+/// anunciada quando o valor muda de verdade.
+@MainActor
+final class MenuBarSetting: ObservableObject {
+    private let defaults: UserDefaults
+    private var stored: Bool
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        defaults.register(defaults: [MonitorModel.Key.showInMenuBar: true])
+        stored = defaults.bool(forKey: MonitorModel.Key.showInMenuBar)
+    }
+
+    var isShown: Bool {
+        get { stored }
+        set {
+            guard newValue != stored else { return }
+            objectWillChange.send()
+            stored = newValue
+            defaults.set(newValue, forKey: MonitorModel.Key.showInMenuBar)
+        }
     }
 }

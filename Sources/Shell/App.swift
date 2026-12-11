@@ -15,10 +15,16 @@ struct FileDietApp: App {
     @StateObject private var appUpdates = AppUpdatesModel()
     @StateObject private var updater = UpdaterModel()
     @StateObject private var nav = Navigation()
-    @StateObject private var monitor = MonitorModel()
+    @StateObject private var menuBar: MenuBarSetting
+    /// Não observado aqui: as medições mudam a cada poucos segundos e refariam o App inteiro.
+    /// Quem mostra as medições (rótulo e janela da barra, Ajustes) observa o monitor por conta própria.
+    private let monitor: MonitorModel
 
     init() {
         SelfTest.runIfRequested()
+        let setting = MenuBarSetting()
+        _menuBar = StateObject(wrappedValue: setting)
+        monitor = MonitorModel(menuBar: setting)
         // Janela única: sem abas (e sem os itens de abas nos menus Visualizar e Janela).
         NSWindow.allowsAutomaticWindowTabbing = false
     }
@@ -39,7 +45,7 @@ struct FileDietApp: App {
             UpdaterCommands(model: updater)
         }
 
-        MenuBarExtra(isInserted: $monitor.showInMenuBar) {
+        MenuBarExtra(isInserted: $menuBar.isShown) {
             MenuBarContent(model: monitor, nav: nav, cleanup: cleanup)
         } label: {
             MenuBarLabel(model: monitor)

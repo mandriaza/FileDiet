@@ -97,6 +97,7 @@ SwiftUI, então **`@State` e `#Preview` não compilam**: o estado das telas fica
 - [x] Prévia de cada limpeza (lista de arquivos) antes de confirmar (v0.5).
 - [x] v0.3.1 (2026-12-11): atualização automática também para cópias ad-hoc; `release.sh` assina ad-hoc.
 - [x] v0.3.2 (2026-12-11): menus em português, janela única, menus Módulos e Ações com atalhos, Ajustes (⌘,), Sobre e Ajuda.
+- [x] v0.5.1 (2026-12-11): corrige o fechamento logo ao abrir (laço App ↔ MenuBarExtra causado pelas medições do monitor; preferência da barra em `MenuBarSetting`). Testado abrindo pelo `open`: 0% CPU, ~116 MB, todos os módulos abrem.
 - [ ] Testar a atualização automática de ponta a ponta (0.3.1 → 0.3.2) e exportar relatório em Markdown pelo menu.
 
 ## Concorrentes e próximos recursos
