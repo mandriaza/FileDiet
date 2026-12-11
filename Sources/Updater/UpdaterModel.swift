@@ -280,14 +280,23 @@ final class UpdaterWindowDelegate: NSObject, NSWindowDelegate {
     }
 }
 
-/// Itens do menu do app.
+/// Itens do menu do app. O modelo não é observado aqui (o progresso do download refaria os menus a cada
+/// passo): quem observa é o botão, uma view pequena.
 struct UpdaterCommands: Commands {
-    @ObservedObject var model: UpdaterModel
+    let model: UpdaterModel
 
     var body: some Commands {
         CommandGroup(after: .appInfo) {
-            Button("Verificar atualizações…") { model.checkManually() }
-                .disabled(model.isBusy)
+            CheckForUpdatesButton(model: model)
         }
+    }
+}
+
+private struct CheckForUpdatesButton: View {
+    @ObservedObject var model: UpdaterModel
+
+    var body: some View {
+        Button("Verificar atualizações…") { model.checkManually() }
+            .disabled(model.isBusy)
     }
 }

@@ -3,18 +3,10 @@ import SwiftUI
 
 @main
 struct FileDietApp: App {
-    @StateObject private var cleanup = CleanupModel()
-    @StateObject private var uninstaller = UninstallerModel()
-    @StateObject private var largeFiles = LargeFilesModel()
-    @StateObject private var duplicates = DuplicatesModel()
-    @StateObject private var diskMap = DiskMapModel()
-    @StateObject private var startup = StartupModel()
-    @StateObject private var maintenance = MaintenanceModel()
-    @StateObject private var privacy = PrivacyModel()
-    @StateObject private var security = SecurityModel()
-    @StateObject private var appUpdates = AppUpdatesModel()
-    @StateObject private var updater = UpdaterModel()
-    @StateObject private var nav = Navigation()
+    /// Modelos dos módulos: criados uma vez e NÃO observados aqui. Cada view de módulo observa o seu;
+    /// se o App observasse, qualquer progresso refaria cena, menus e janela inteiros.
+    private let models: AppModels
+    private let nav: Navigation
     @StateObject private var menuBar: MenuBarSetting
     /// Não observado aqui: as medições mudam a cada poucos segundos e refariam o App inteiro.
     /// Quem mostra as medições (rótulo e janela da barra, Ajustes) observa o monitor por conta própria.
@@ -22,6 +14,8 @@ struct FileDietApp: App {
 
     init() {
         SelfTest.runIfRequested()
+        models = AppModels()
+        nav = Navigation()
         let setting = MenuBarSetting()
         _menuBar = StateObject(wrappedValue: setting)
         monitor = MonitorModel(menuBar: setting)
@@ -31,42 +25,31 @@ struct FileDietApp: App {
 
     var body: some Scene {
         Window("FileDiet", id: "main") {
-            RootView(cleanup: cleanup, uninstaller: uninstaller, largeFiles: largeFiles, duplicates: duplicates, diskMap: diskMap,
-                     startup: startup, maintenance: maintenance, privacy: privacy, security: security,
-                     appUpdates: appUpdates, nav: nav)
+            RootView(models: models, nav: nav)
                 .frame(minWidth: 900, minHeight: 600)
                 .preferredColorScheme(.dark)
-                .task { updater.checkOnLaunch() }
+                .task { models.updater.checkOnLaunch() }
         }
         .windowResizability(.contentMinSize)
         .commands {
-            AppCommands(nav: nav, cleanup: cleanup, largeFiles: largeFiles, duplicates: duplicates, diskMap: diskMap, privacy: privacy,
-                        uninstaller: uninstaller, startup: startup, security: security, appUpdates: appUpdates)
-            UpdaterCommands(model: updater)
+            AppCommands(nav: nav, models: models)
+            UpdaterCommands(model: models.updater)
         }
 
         MenuBarExtra(isInserted: $menuBar.isShown) {
-            MenuBarContent(model: monitor, nav: nav, cleanup: cleanup)
+            MenuBarContent(model: monitor, nav: nav, cleanup: models.cleanup)
         } label: {
             MenuBarLabel(model: monitor)
         }
         .menuBarExtraStyle(.window)
 
-        Settings { SettingsView(model: updater, monitor: monitor) }
+        Settings { SettingsView(model: models.updater, monitor: monitor) }
     }
 }
 
 struct RootView: View {
-    @ObservedObject var cleanup: CleanupModel
-    @ObservedObject var uninstaller: UninstallerModel
-    @ObservedObject var largeFiles: LargeFilesModel
-    @ObservedObject var duplicates: DuplicatesModel
-    @ObservedObject var diskMap: DiskMapModel
-    @ObservedObject var startup: StartupModel
-    @ObservedObject var maintenance: MaintenanceModel
-    @ObservedObject var privacy: PrivacyModel
-    @ObservedObject var security: SecurityModel
-    @ObservedObject var appUpdates: AppUpdatesModel
+    let models: AppModels
+    /// Só a seleção da barra lateral: muda pouco. O disco do rodapé fica em `DiskFooter`.
     @ObservedObject var nav: Navigation
 
     var body: some View {
@@ -75,34 +58,41 @@ struct RootView: View {
                 Label(m.title, systemImage: m.symbol).tag(m)
             }
             .navigationSplitViewColumnWidth(min: 200, ideal: 220)
-            .safeAreaInset(edge: .bottom) { diskFooter }
+            .safeAreaInset(edge: .bottom) { DiskFooter() }
         } detail: {
             Group {
                 switch nav.selection ?? .smartScan {
-                case .smartScan: SmartScanView(model: cleanup, navigate: { nav.selection = $0 })
-                case .cleanup: CleanupView(model: cleanup)
-                case .uninstaller: UninstallerView(model: uninstaller)
-                case .largeFiles: LargeFilesView(model: largeFiles)
-                case .duplicates: DuplicatesView(model: duplicates)
-                case .diskMap: DiskMapView(model: diskMap)
-                case .startup: StartupView(model: startup)
-                case .maintenance: MaintenanceView(model: maintenance)
-                case .privacy: PrivacyView(model: privacy)
-                case .security: SecurityView(model: security)
-                case .appUpdates: AppUpdatesView(model: appUpdates)
+                case .smartScan: SmartScanView(model: models.cleanup, navigate: { nav.selection = $0 })
+                case .cleanup: CleanupView(model: models.cleanup)
+                case .uninstaller: UninstallerView(model: models.uninstaller)
+                case .largeFiles: LargeFilesView(model: models.largeFiles)
+                case .duplicates: DuplicatesView(model: models.duplicates)
+                case .diskMap: DiskMapView(model: models.diskMap)
+                case .startup: StartupView(model: models.startup)
+                case .maintenance: MaintenanceView(model: models.maintenance)
+                case .privacy: PrivacyView(model: models.privacy)
+                case .security: SecurityView(model: models.security)
+                case .appUpdates: AppUpdatesView(model: models.appUpdates)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Theme.background)
         }
-        .onReceive(Timer.publish(every: 5, on: .main, in: .common).autoconnect()) { _ in
-            nav.disk = DiskUsage.disk()
-        }
+    }
+}
+
+/// Rodapé da barra lateral com o espaço em disco. Tem modelo próprio para que a leitura periódica
+/// refaça só este trecho, não a janela inteira.
+private struct DiskFooter: View {
+    @StateObject private var status = DiskStatus()
+
+    var body: some View {
+        content.onReceive(Timer.publish(every: 5, on: .main, in: .common).autoconnect()) { _ in status.refresh() }
     }
 
     @ViewBuilder
-    private var diskFooter: some View {
-        if let d = nav.disk {
+    private var content: some View {
+        if let d = status.disk {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Macintosh HD").font(.caption.bold())
                 ProgressView(value: Double(d.total - d.free), total: Double(d.total))
@@ -115,25 +105,43 @@ struct RootView: View {
     }
 }
 
+@MainActor
+final class DiskStatus: ObservableObject {
+    @Published private(set) var disk = DiskUsage.disk()
+
+    /// Só publica quando o valor muda, para não refazer a view à toa.
+    func refresh() {
+        let new = DiskUsage.disk()
+        if new?.total != disk?.total || new?.free != disk?.free { disk = new }
+    }
+}
+
+/// Contêiner dos modelos dos módulos, criado uma vez no `init` do App. Não é observável de propósito.
+@MainActor
+final class AppModels {
+    let cleanup = CleanupModel()
+    let uninstaller = UninstallerModel()
+    let largeFiles = LargeFilesModel()
+    let duplicates = DuplicatesModel()
+    let diskMap = DiskMapModel()
+    let startup = StartupModel()
+    let maintenance = MaintenanceModel()
+    let privacy = PrivacyModel()
+    let security = SecurityModel()
+    let appUpdates = AppUpdatesModel()
+    let updater = UpdaterModel()
+}
+
 /// Estado da janela. (Sem Xcode, o @State do SwiftUI não compila: o estado fica em ObservableObject.)
 @MainActor
 final class Navigation: ObservableObject {
     @Published var selection: Module? = .smartScan
-    @Published var disk = DiskUsage.disk()
 }
 
 /// Menus do app: Módulos (⌘1…⌘8), Ações, Editar enxuto, Ajuda com links do projeto.
 struct AppCommands: Commands {
     let nav: Navigation
-    let cleanup: CleanupModel
-    let largeFiles: LargeFilesModel
-    let duplicates: DuplicatesModel
-    let diskMap: DiskMapModel
-    let privacy: PrivacyModel
-    let uninstaller: UninstallerModel
-    let startup: StartupModel
-    let security: SecurityModel
-    let appUpdates: AppUpdatesModel
+    let models: AppModels
 
     private static let keys: [Character] = ["1", "2", "3", "4", "5", "6", "7", "8", "9"]
     static let repo = URL(string: "https://github.com/mandriaza/FileDiet")!
@@ -174,9 +182,7 @@ struct AppCommands: Commands {
         CommandMenu("Ações") {
             Button("Analisar") { analyze() }
                 .keyboardShortcut("r")
-            Button("Limpar Selecionados") { cleanSelected() }
-                .keyboardShortcut(.delete, modifiers: [.command, .shift])
-                .disabled(![.cleanup, .privacy].contains(nav.selection ?? .smartScan))
+            CleanSelectedButton(nav: nav) { cleanSelected() }
         }
 
         CommandGroup(replacing: .help) {
@@ -196,25 +202,37 @@ struct AppCommands: Commands {
 
     private func analyze() {
         switch nav.selection ?? .smartScan {
-        case .smartScan, .cleanup: cleanup.scan()
-        case .uninstaller: Task { await uninstaller.reload() }
-        case .largeFiles: largeFiles.startScan()
-        case .duplicates: duplicates.startScan()
-        case .diskMap: diskMap.startScan()
-        case .startup: Task { await startup.reload() }
+        case .smartScan, .cleanup: models.cleanup.scan()
+        case .uninstaller: Task { await models.uninstaller.reload() }
+        case .largeFiles: models.largeFiles.startScan()
+        case .duplicates: models.duplicates.startScan()
+        case .diskMap: models.diskMap.startScan()
+        case .startup: Task { await models.startup.reload() }
         case .maintenance: break
-        case .privacy: privacy.scan()
-        case .security: security.refresh()
-        case .appUpdates: appUpdates.refresh()
+        case .privacy: models.privacy.scan()
+        case .security: models.security.refresh()
+        case .appUpdates: models.appUpdates.refresh()
         }
     }
 
     private func cleanSelected() {
         switch nav.selection ?? .smartScan {
-        case .cleanup: cleanup.cleanSelected()
-        case .privacy: privacy.cleanSelected()
+        case .cleanup: models.cleanup.cleanSelected()
+        case .privacy: models.privacy.cleanSelected()
         default: break
         }
+    }
+}
+
+/// Botão do menu Ações: observa só a navegação (muda pouco) para habilitar/desabilitar.
+private struct CleanSelectedButton: View {
+    @ObservedObject var nav: Navigation
+    let action: () -> Void
+
+    var body: some View {
+        Button("Limpar Selecionados", action: action)
+            .keyboardShortcut(.delete, modifiers: [.command, .shift])
+            .disabled(![.cleanup, .privacy].contains(nav.selection ?? .smartScan))
     }
 }
 
