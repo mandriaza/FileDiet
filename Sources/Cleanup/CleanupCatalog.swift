@@ -15,6 +15,27 @@ enum CleanupAction: Sendable {
     case info
 }
 
+/// Restringe quais itens do primeiro nível de uma pasta entram no alvo.
+struct CleanupFilter: Sendable {
+    /// Só itens sem modificação há pelo menos este número de dias.
+    var minAgeDays: Int? = nil
+    /// Só itens com uma destas extensões (minúsculas, sem ponto).
+    var onlyExtensions: Set<String>? = nil
+    /// Nunca itens com uma destas extensões.
+    var excludeExtensions: Set<String> = []
+
+    func accepts(name: String, modified: Date?) -> Bool {
+        let ext = (name as NSString).pathExtension.lowercased()
+        if let only = onlyExtensions, !only.contains(ext) { return false }
+        if excludeExtensions.contains(ext) { return false }
+        if let days = minAgeDays {
+            guard let modified, let cutoff = Calendar.current.date(byAdding: .day, value: -days, to: Date()),
+                  modified < cutoff else { return false }
+        }
+        return true
+    }
+}
+
 struct CleanupTarget: Sendable, Identifiable {
     let id: String
     let name: String
@@ -28,9 +49,15 @@ struct CleanupTarget: Sendable, Identifiable {
     /// Fica em pastas do sistema (/Library, /private/var): só pode ser apagado como administrador,
     /// item a item conforme `AdminRunner.refusal(for:)`, e de vez (não vai para a Lixeira).
     var needsAdmin = false
+    /// Só itens que passam no filtro (primeiro nível de cada pasta).
+    var filter: CleanupFilter? = nil
+    /// Procura artefatos de projetos de desenvolvimento (node_modules, target…) em vez de listar `paths`.
+    var projectScan = false
 }
 
 enum CleanupCatalog {
+    static let installerExtensions: Set<String> = ["dmg", "pkg", "mpkg", "xip", "iso"]
+
     static let home = FileManager.default.homeDirectoryForCurrentUser.path
 
     static func h(_ p: String) -> String { home + "/" + p }
@@ -91,6 +118,24 @@ enum CleanupCatalog {
                           detail: "Confira se há cópia no iCloud antes de apagar.",
                           symbol: "externaldrive.badge.timemachine", safety: .careful,
                           paths: [h("Library/Application Support/MobileSync/Backup")]),
+            CleanupTarget(id: "installers", name: "Instaladores esquecidos",
+                          detail: "Arquivos .dmg, .pkg, .xip e .iso soltos em Downloads e na Mesa; o app já está instalado.",
+                          symbol: "opticaldiscdrive", safety: .careful,
+                          paths: [h("Downloads"), h("Desktop")],
+                          filter: CleanupFilter(onlyExtensions: installerExtensions)),
+            CleanupTarget(id: "olddownloads", name: "Downloads antigos",
+                          detail: "Itens da pasta Downloads sem modificação há mais de 90 dias (instaladores ficam no item acima).",
+                          symbol: "tray.and.arrow.down", safety: .careful,
+                          paths: [h("Downloads")],
+                          filter: CleanupFilter(minAgeDays: 90, excludeExtensions: installerExtensions)),
+            CleanupTarget(id: "mailattach", name: "Anexos do Mail",
+                          detail: "Cópias de anexos abertos pelo Mail; os originais continuam nas mensagens. Pode exigir Acesso Total ao Disco.",
+                          symbol: "paperclip", safety: .careful,
+                          paths: [h("Library/Containers/com.apple.mail/Data/Library/Mail Downloads")]),
+            CleanupTarget(id: "projects", name: "Projetos: dependências e builds",
+                          detail: "node_modules, target, .build, venv… de projetos parados há mais de 7 dias; são recriados ao compilar ou instalar.",
+                          symbol: "shippingbox.and.arrow.backward", safety: .careful,
+                          paths: ProjectArtifacts.roots, projectScan: true),
             CleanupTarget(id: "trash", name: "Lixeira",
                           detail: "Itens que você já mandou para a Lixeira. Esvaziar apaga de vez.",
                           symbol: "trash", safety: .careful, paths: [trashRoot], action: .emptyTrash),
@@ -171,6 +216,7 @@ struct CleanupCategory: Sendable, Identifiable {
 enum CleanupScanner {
     /// Mede um alvo item a item. Interrompe cedo se a tarefa for cancelada.
     static func measure(_ t: CleanupTarget, simctl: Bool = false) -> CleanupCategory {
+        if t.projectScan { return measureProjects(t) }
         let fm = FileManager.default
         let excluded = Set(t.excluding)
         let existing = t.paths.filter { fm.fileExists(atPath: $0) }
@@ -197,6 +243,11 @@ enum CleanupScanner {
                 if Task.isCancelled { break }
                 let child = root + "/" + name
                 if excluded.contains(child) { continue }
+                if let f = t.filter {
+                    let modified = (try? URL(fileURLWithPath: child).resourceValues(forKeys: [.contentModificationDateKey]))?
+                        .contentModificationDate
+                    if !f.accepts(name: name, modified: modified) { continue }
+                }
                 let r = DiskUsage.size(of: child, excluding: excluded)
                 bytes += r.bytes; files += r.files; partial = partial || r.partial
                 items.append(CleanupItem(path: child, name: label(child, root: root, multi: existing.count > 1),
@@ -207,6 +258,23 @@ enum CleanupScanner {
         items.sort { $0.bytes != $1.bytes ? $0.bytes > $1.bytes : $0.name < $1.name }
         return CleanupCategory(target: t, items: items, bytes: bytes, files: files, partial: partial,
                                existing: existing, usesSimctl: t.action == .simulators && simctl)
+    }
+
+    /// Alvo de projetos: cada artefato encontrado vira um item ("projeto › node_modules").
+    static func measureProjects(_ t: CleanupTarget) -> CleanupCategory {
+        let fm = FileManager.default
+        let existing = t.paths.filter { fm.fileExists(atPath: $0) }
+        var items: [CleanupItem] = []
+        var bytes: Int64 = 0, files = 0
+        for a in ProjectArtifacts.find(in: existing) {
+            if Task.isCancelled { break }
+            let r = DiskUsage.size(of: a.path)
+            guard r.bytes > 0 else { continue }
+            bytes += r.bytes; files += r.files
+            items.append(CleanupItem(path: a.path, name: a.label, bytes: r.bytes, files: r.files))
+        }
+        items.sort { $0.bytes != $1.bytes ? $0.bytes > $1.bytes : $0.name < $1.name }
+        return CleanupCategory(target: t, items: items, bytes: bytes, files: files, partial: false, existing: existing)
     }
 
     /// Mesma medição, garantidamente fora da main actor.
@@ -474,5 +542,95 @@ enum CleanupEngine {
             r.failures.append(CleanupFailure(path: "xcrun simctl delete unavailable",
                                              reason: msg.isEmpty ? "falhou (código \(result.status))" : msg))
         }
+    }
+}
+
+// MARK: - Projetos de desenvolvimento
+
+/// Acha dependências e builds recriáveis de projetos (node_modules, target, .build, venv…).
+/// Só considera uma pasta como artefato se houver o arquivo que a explica ao lado (package.json,
+/// Cargo.toml…) e só em projetos sem mudanças há 7 dias ou mais. Nunca entra em links simbólicos,
+/// em pastas ocultas (exceto os artefatos .build e .venv), em ~/Library nem dentro de pacotes.
+enum ProjectArtifacts {
+    struct Artifact: Sendable {
+        let path: String
+        let label: String
+    }
+
+    /// Pastas onde costumam ficar projetos.
+    static var roots: [String] {
+        ["Developer", "Projects", "GitHub", "dev", "Documents"].map { CleanupCatalog.h($0) }
+    }
+
+    static let maxDepth = 6
+    static let minAgeDays = 7
+
+    /// Nome do artefato → arquivos de projeto que o justificam.
+    static let rules: [String: [String]] = [
+        "node_modules": ["package.json"],
+        "target": ["Cargo.toml", "pom.xml"],
+        ".build": ["Package.swift"],
+        "build": ["package.json", "build.gradle", "build.gradle.kts", "CMakeLists.txt"],
+        "dist": ["package.json", "pyproject.toml", "setup.py"],
+        "venv": ["pyproject.toml", "requirements.txt", "setup.py", "Pipfile"],
+        ".venv": ["pyproject.toml", "requirements.txt", "setup.py", "Pipfile"],
+    ]
+
+    private static let skipDirs: Set<String> = ["Library", ".git", ".Trash", "Pods", ".svn", ".hg"]
+    private static let packageExtensions: Set<String> = ["app", "photoslibrary", "framework", "bundle", "xcodeproj",
+                                                         "xcworkspace", "playground", "rtfd", "pkg"]
+
+    static func find(in roots: [String]) -> [Artifact] {
+        var found: [Artifact] = []
+        for root in roots {
+            walk(root, depth: 0, into: &found)
+        }
+        return found
+    }
+
+    private static func walk(_ dir: String, depth: Int, into found: inout [Artifact]) {
+        if Task.isCancelled || depth > maxDepth { return }
+        let fm = FileManager.default
+        guard let names = try? fm.contentsOfDirectory(atPath: dir) else { return }
+        let set = Set(names)
+
+        // Artefatos desta pasta de projeto.
+        var artifactNames: Set<String> = []
+        for (art, markers) in rules where set.contains(art) && markers.contains(where: set.contains) {
+            let full = dir + "/" + art
+            guard isRealDirectory(full) else { continue }
+            if isRecentlyTouched(dir: dir, markers: markers.filter(set.contains)) { continue }
+            artifactNames.insert(art)
+            let project = (dir as NSString).lastPathComponent
+            found.append(Artifact(path: full, label: project + " › " + art))
+        }
+
+        for name in names {
+            if Task.isCancelled { return }
+            if artifactNames.contains(name) || rules[name] != nil { continue }
+            if name.hasPrefix(".") || skipDirs.contains(name) { continue }
+            if packageExtensions.contains((name as NSString).pathExtension.lowercased()) { continue }
+            let full = dir + "/" + name
+            guard isRealDirectory(full) else { continue }
+            walk(full, depth: depth + 1, into: &found)
+        }
+    }
+
+    private static func isRealDirectory(_ path: String) -> Bool {
+        guard let v = try? URL(fileURLWithPath: path).resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+        else { return false }
+        return v.isDirectory == true && v.isSymbolicLink != true
+    }
+
+    /// Projeto mexido nos últimos dias: a pasta ou algum arquivo de projeto mudou há menos de `minAgeDays`.
+    private static func isRecentlyTouched(dir: String, markers: [String]) -> Bool {
+        guard let cutoff = Calendar.current.date(byAdding: .day, value: -minAgeDays, to: Date()) else { return true }
+        let paths = [dir] + markers.map { dir + "/" + $0 }
+        for p in paths {
+            let d = (try? URL(fileURLWithPath: p).resourceValues(forKeys: [.contentModificationDateKey]))?
+                .contentModificationDate
+            if let d, d > cutoff { return true }
+        }
+        return false
     }
 }
