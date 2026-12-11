@@ -51,7 +51,7 @@ PLIST_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" R
 ./build.sh
 codesign --verify --deep --strict "$APP" || die "assinatura inválida em $APP"
 SIGN_INFO=$(codesign -dvv "$APP" 2>&1)
-REQ=$(codesign -d -r- "$APP" 2>&1 | sed -n 's/^designated => //p')
+REQ=$(codesign -d -r- "$APP" 2>&1 | sed -n 's/^\(# \)\{0,1\}designated => //p')
 if grep -q "^Signature=adhoc" <<<"$SIGN_INFO"; then
     echo "Assinatura ad-hoc (sem certificado)."
 else
