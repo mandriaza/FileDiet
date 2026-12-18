@@ -3,7 +3,7 @@ import Carbon
 import UserNotifications
 
 /// Primeira abertura: todas as permissões de uma vez, cada uma com o porquê (HIG › Privacy: explicar antes
-/// do pedido do sistema). Depois de "Continuar" a folha não volta, a não ser que o Acesso Total se perca.
+/// do pedido do sistema). O Acesso Total ao Disco é obrigatório: sem ele a folha não fecha (decisão do dono).
 @MainActor
 final class WelcomeState: ObservableObject {
     static let shared = WelcomeState()
@@ -110,7 +110,7 @@ struct WelcomeSheet: View {
             }
             VStack(spacing: 10) {
                 PermissionRow(symbol: "lock.shield.fill", tint: Theme.green, title: "Acesso Total ao Disco",
-                              detail: "Mede Downloads, Documentos, caches de outros apps e anexos do Mail. Ative o FileDiet na lista que vai abrir.",
+                              detail: "Mede Downloads, Documentos, caches de outros apps e anexos do Mail. Um guia mostra os 4 cliques.",
                               status: state.disk, busy: false, action: state.askDisk)
                 PermissionRow(symbol: "bell.badge.fill", tint: .orange, title: "Notificações",
                               detail: "Avisa quando o disco ou a Lixeira enchem. No máximo uma vez por dia.",
@@ -120,13 +120,18 @@ struct WelcomeSheet: View {
                               status: state.automation, busy: state.askingAutomation, action: state.askAutomation)
             }
             HStack {
-                Label("Nada é apagado sem a sua confirmação.", systemImage: "hand.raised.fill")
-                    .font(.caption).foregroundStyle(.secondary)
+                Button("Sair") { NSApp.terminate(nil) }
+                    .controlSize(.large)
                 Spacer()
-                Button(state.allGranted ? "Começar" : "Continuar") { state.finish() }
+                if state.disk != .granted {
+                    Text("O Acesso Total ao Disco é obrigatório.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                Button("Começar") { state.finish() }
                     .primaryActionStyle()
                     .controlSize(.large)
                     .keyboardShortcut(.defaultAction)
+                    .disabled(state.disk != .granted)
             }
         }
         .padding(28)
