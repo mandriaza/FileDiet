@@ -17,7 +17,8 @@ final class UpdaterModel: ObservableObject {
         static let skipped = "updater.skippedVersion"
     }
 
-    static let interval: TimeInterval = 24 * 60 * 60
+    /// Intervalo entre verificações automáticas com o app aberto (ao abrir, verifica sempre).
+    static let interval: TimeInterval = 4 * 60 * 60
 
     @Published var autoCheck: Bool {
         didSet { defaults.set(autoCheck, forKey: Key.autoCheck) }
@@ -83,9 +84,11 @@ final class UpdaterModel: ObservableObject {
         guard !launchChecked else { return }
         launchChecked = true
         scheduler = Task { [weak self] in
+            // Ao abrir: verifica sempre (com a opção ligada), para a faixa de versão nova aparecer logo.
+            if let self, self.autoCheck, !self.isBusy { self.check(manual: false) }
             while !Task.isCancelled {
-                self?.checkIfDue()
                 try? await Task.sleep(for: .seconds(60 * 60))
+                self?.checkIfDue()
             }
         }
     }
@@ -128,7 +131,8 @@ final class UpdaterModel: ObservableObject {
                 release = r
                 bannerHidden = false
                 phase = .available
-                showWindow()
+                // Automática: só a faixa no topo da janela (sem abrir janela sozinha). Manual: abre já.
+                if manual { showWindow() }
             } catch {
                 UpdaterLog.write("falha na verificação: \(error.localizedDescription)")
                 phase = .idle

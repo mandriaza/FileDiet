@@ -16,3 +16,9 @@
   real mostra pastas pessoais do dono.
 - **Como evitar:** o modo de teste serve para conferir telas de módulos isoladas; capturas da janela
   inteira para o README só da janela real, com dados de demonstração.
+
+## 2026-12-18 — Faixa de versão nova não apareceu
+- **O que houve:** publiquei a 0.7.1 pouco depois de o dono instalar a 0.7.0; a faixa não apareceu.
+- **Causa:** a verificação automática só rodava 1 vez a cada 24 h (a última tinha sido na instalação).
+- **Como evitar:** verificar sempre ao abrir e a cada 4 h; ao publicar duas versões seguidas, avisar o
+  dono para usar "Verificar atualizações…" até a nova regra estar instalada.

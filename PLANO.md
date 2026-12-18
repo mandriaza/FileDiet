@@ -297,6 +297,11 @@ quando a pessoa toca no botão que explica o pedido.
 
 ## v0.8 — HIG e Liquid Glass
 
+- [x] **Atualizador (2026-12-18, achado do dono: a faixa não apareceu):** a verificação automática era 1 vez a
+      cada 24 h, então a 0.7.1 publicada logo depois da 0.7.0 só apareceria no dia seguinte. Agora verifica
+      sempre ao abrir e depois a cada 4 h; a automática só mostra a faixa (a janela abre só na verificação
+      manual ou no "Atualizar"). Vale a partir da próxima versão instalada.
+
 - [ ] **Passo 1 — Revisão HIG (decisão do dono, 2026-12-18):** a Apple HIG (`~/Claude/Apple HIG/paginas/`,
       cópia local) é referência fixa do FileDiet. Revisar tela a tela: aparência (hoje força o escuro;
       Dark Mode pede seguir o sistema), Motion (efeitos com propósito), Sidebars (ícones coloridos),
