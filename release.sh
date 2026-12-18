@@ -21,11 +21,11 @@ TAG="v$VERSION"
 APP="build/app.noindex/FileDiet.app"
 ZIP="FileDiet-$VERSION.zip"
 SUM="$ZIP.sha256"
-CERT="FileDiet Signing"
+CERT="FileDiet Signing 2"
 BUNDLE_ID="br.local.filediet"
-# SHA-1 do certificado "FileDiet Signing". Os apps instalados só aceitam versões assinadas por ele:
+# SHA-1 do certificado "FileDiet Signing 2" (desde a v0.9.1; antes, ad-hoc). Os apps instalados só aceitam versões assinadas por ele:
 # um certificado novo com o mesmo nome geraria uma release que ninguém consegue instalar.
-CERT_LEAF="b219f9d7dda90109935d1fa32fb05c7014c1d2ee"
+CERT_LEAF="9eace33091a0dfdbaf0231dc209035fa8e3d929e"
 
 # 1. Árvore limpa (inclusive sem arquivos novos fora do .gitignore), commit já enviado, tag livre e
 #    versão maior que a última publicada (o atualizador recusa versões menores ou iguais).
@@ -53,7 +53,7 @@ codesign --verify --deep --strict "$APP" || die "assinatura inválida em $APP"
 SIGN_INFO=$(codesign -dvv "$APP" 2>&1)
 REQ=$(codesign -d -r- "$APP" 2>&1 | sed -n 's/^\(# \)\{0,1\}designated => //p')
 if grep -q "^Signature=adhoc" <<<"$SIGN_INFO"; then
-    echo "Assinatura ad-hoc (sem certificado)."
+    die "assinatura ad-hoc: sem o chaveiro de assinatura, a release faria o macOS esquecer o Acesso Total ao Disco"
 else
     grep -q "^Authority=$CERT\$" <<<"$SIGN_INFO" || die "$APP não foi assinado com o certificado \"$CERT\""
     [ "$REQ" = "identifier \"$BUNDLE_ID\" and certificate leaf = H\"$CERT_LEAF\"" ] \

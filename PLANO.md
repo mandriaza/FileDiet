@@ -381,10 +381,10 @@ acabamento.
 amarra o Acesso Total ao Disco à assinatura. Assinado ad-hoc, cada versão é outro app para o sistema: o FileDiet
 aparece ligado na lista, mas a liberação não vale para a cópia nova.
 
-- [ ] 1. Criar um certificado novo de assinatura de código no Chaveiro (autoassinado, "FileDiet Signing 2"). Precisa do
+- [x] 1. (feito: chaveiro próprio em ~/.config/filediet-signing, SHA-1 9EACE330…) Criar um certificado novo de assinatura de código no Chaveiro (autoassinado, "FileDiet Signing 2"). Precisa do
       ok do dono: mexe no Chaveiro e pode pedir a senha dele.
-- [ ] 2. `build.sh`, `install.sh` e `release.sh` assinam sempre com ele. O requisito designado passa a ser identificador
+- [x] 2. (feito; release.sh agora recusa ad-hoc) `build.sh`, `install.sh` e `release.sh` assinam sempre com ele. O requisito designado passa a ser identificador
       mais certificado, e as próximas versões mantêm o acesso.
-- [ ] 3. Atualizador: aceitar a troca de ad-hoc para certificado uma vez, e depois exigir o mesmo certificado.
-- [ ] 4. O app detecta "ligado na lista, mas sem acesso" e explica: desligar e ligar de novo o FileDiet na lista.
+- [x] 3. (já funcionava: cópia ad-hoc aceita qualquer assinatura válida) Atualizador: aceitar a troca de ad-hoc para certificado uma vez, e depois exigir o mesmo certificado.
+- [x] 4. (feito no guia: passo 3) O app detecta "ligado na lista, mas sem acesso" e explica: desligar e ligar de novo o FileDiet na lista.
 - [ ] 5. Dono: depois da 0.9.1, liberar o acesso uma última vez. Conferir que a 0.9.2 chega e o acesso continua.

@@ -83,7 +83,8 @@ struct FullDiskAccessSheet: View {
                 VStack(alignment: .leading, spacing: 10) {
                     step(1, "Os Ajustes do Sistema abriram na lista Acesso Total ao Disco.")
                     step(2, "Ligue a chave do FileDiet. Se ele não estiver na lista, clique em + e escolha o FileDiet em Aplicativos.")
-                    step(3, "Se os Ajustes oferecerem \"Sair e Reabrir\", aceite. O FileDiet percebe sozinho quando o acesso chegar.")
+                    step(3, "Já aparece ligado e mesmo assim não funciona? Selecione o FileDiet, clique em − para tirá-lo da lista e adicione de novo com +. Versões antigas tinham outra assinatura, e o macOS não reconhece a cópia nova.")
+                    step(4, "Se os Ajustes oferecerem \"Sair e Reabrir\", aceite. O FileDiet percebe sozinho quando o acesso chegar.")
                 }
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
