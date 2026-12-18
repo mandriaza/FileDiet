@@ -15,7 +15,7 @@ struct LargeFilesView: View {
             }
 
             if model.items.isEmpty {
-                LargeFilesEmptyState(model: model)
+                if !model.isScanning { LargeFilesEmptyState(model: model) } else { Spacer(minLength: 0) }
             } else {
                 LargeFilesResults(model: model)
             }
@@ -41,7 +41,7 @@ private struct LargeFilesOptionsCard: View {
                     Image(systemName: "folder.fill").foregroundStyle(Theme.teal)
                 }
                 .padding(.horizontal, 10).padding(.vertical, 5)
-                .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 7))
+                .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                 .help(model.root.path)
 
                 Button("Escolher pasta…") { model.chooseFolder() }
@@ -52,11 +52,11 @@ private struct LargeFilesOptionsCard: View {
                 if model.isScanning {
                     Button("Cancelar") { model.cancelScan() }
                         .keyboardShortcut(.cancelAction)
-                } else {
+                } else if !model.items.isEmpty {
                     Button { model.startScan() } label: {
-                        Label(model.items.isEmpty ? "Procurar" : "Procurar de novo", systemImage: "magnifyingglass")
+                        Label("Procurar de novo", systemImage: "magnifyingglass")
                     }
-                    .primaryActionStyle()
+                    .finderPrimaryAction()
                     .lineLimit(1).fixedSize()
                     .disabled(model.trashing)
                 }
@@ -82,7 +82,7 @@ private struct LargeFilesOptionsCard: View {
             }
         }
         .padding(16)
-        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12))
+        .heroCard(tint: Module.largeFiles.tint, radius: 20)
     }
 
     private var sizePicker: some View {
@@ -129,22 +129,11 @@ private struct LargeFilesProgressCard: View {
     @ObservedObject var model: LargeFilesModel
 
     var body: some View {
-        HStack(spacing: 14) {
-            ProgressView().controlSize(.small)
-            VStack(alignment: .leading, spacing: 3) {
-                Text("\(LargeFilesModel.count(model.checked)) arquivos verificados · "
-                    + "\(LargeFilesModel.count(model.items.count)) grandes (\(formatBytes(model.totalFound)))")
-                    .font(.callout.weight(.medium))
-                    .monospacedDigit()
-                Text(LargeFilesModel.abbreviate(model.currentFolder))
-                    .font(.caption.monospaced()).foregroundStyle(.secondary)
-                    .lineLimit(1).truncationMode(.middle)
-            }
-            Spacer()
-        }
-        .padding(.horizontal, 16).padding(.vertical, 12)
-        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.green.opacity(0.25)))
+        FinderProgressCard(module: .largeFiles, title: "Procurando arquivos grandes…",
+                           bytes: model.totalFound, bytesCaption: "em arquivos grandes até agora",
+                           detail: "\(LargeFilesModel.count(model.checked)) verificados · "
+                               + "\(LargeFilesModel.count(model.items.count)) grandes",
+                           path: LargeFilesModel.abbreviate(model.currentFolder)) { EmptyView() }
     }
 }
 
@@ -154,19 +143,14 @@ private struct LargeFilesEmptyState: View {
     @ObservedObject var model: LargeFilesModel
 
     var body: some View {
-        VStack(spacing: 12) {
-            Spacer()
-            Image(systemName: icon)
-                .font(.system(size: 46, weight: .light))
-                .foregroundStyle(Theme.gradient)
-            Text(title).font(.title3.bold())
-            Text(message)
-                .font(.callout).foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 460)
-            Spacer()
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        FinderHero(module: .largeFiles,
+                   chips: [("film.fill", Color(red: 0.62, green: 0.45, blue: 0.95)),
+                           ("shippingbox.fill", Color(red: 0.35, green: 0.55, blue: 1.0)),
+                           ("arrow.down.circle.fill", Theme.green)],
+                   title: title, message: message,
+                   buttonTitle: model.isScanning ? nil : (model.phase == .idle ? "Procurar arquivos grandes" : "Procurar de novo"),
+                   buttonDisabled: model.trashing,
+                   action: { model.startScan() })
     }
 
     private var icon: String {
@@ -211,6 +195,22 @@ private struct LargeFilesResults: View {
         let visible = model.visibleItems
         let summary = model.kindSummary()
 
+        VStack(spacing: 14) {
+            FinderStatCard(module: .largeFiles, bytes: model.totalFound,
+                           caption: "\(LargeFilesModel.files(model.items.count)) grandes e esquecidos") {
+                if !model.selection.isEmpty {
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(formatBytes(model.selectedBytes))
+                            .font(.system(size: 22, weight: .bold, design: .rounded).monospacedDigit())
+                        Text("selecionados").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            list(visible: visible, summary: summary)
+        }
+    }
+
+    private func list(visible: [LargeFilesItem], summary: [LargeFilesKind: (count: Int, bytes: Int64)]) -> some View {
         VStack(spacing: 0) {
             filterBar(summary: summary)
                 .padding(12)
@@ -246,8 +246,8 @@ private struct LargeFilesResults: View {
             Divider().opacity(0.4)
             LargeFilesFooter(model: model)
         }
-        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .heroCard(tint: Module.largeFiles.tint, radius: 20)
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     @ViewBuilder
@@ -408,9 +408,7 @@ private struct LargeFilesRow: View {
     var body: some View {
         HStack(spacing: 10) {
             LargeFilesCheckbox(state: selected) { model.toggle(item) }
-            Image(nsImage: model.icon(for: item))
-                .resizable().interpolation(.high)
-                .frame(width: 32, height: 32)
+            FileIconTile(image: model.icon(for: item), tint: Module.largeFiles.tint)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(item.name).font(.callout.weight(.medium)).lineLimit(1).truncationMode(.middle)
@@ -448,7 +446,7 @@ private struct LargeFilesRow: View {
             }
             .frame(width: 52)
         }
-        .padding(.horizontal, 14).padding(.vertical, 7)
+        .padding(.horizontal, 14).padding(.vertical, 10)
         .background(selected ? Theme.green.opacity(0.10) : Color.clear)
         .contentShape(Rectangle())
         .onTapGesture { model.toggle(item) }
@@ -461,7 +459,7 @@ private struct LargeFilesRow: View {
                 NSPasteboard.general.setString(item.path, forType: .string)
             }
         }
-        .overlay(alignment: .bottom) { Divider().opacity(0.25).padding(.leading, 74) }
+        .overlay(alignment: .bottom) { Divider().opacity(0.25).padding(.leading, 84) }
     }
 
     private var isOld: Bool {
@@ -539,7 +537,7 @@ private struct LargeFilesFooter: View {
                         Label("Mover para a Lixeira", systemImage: "trash")
                     }
                 }
-                .primaryActionStyle()
+                .finderPrimaryAction()
                 .fixedSize()
                 .disabled(model.selection.isEmpty || model.trashing || model.isScanning)
                 .opacity(model.selection.isEmpty ? 0.45 : 1)

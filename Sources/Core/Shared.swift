@@ -278,14 +278,15 @@ struct ModuleHeader: View {
     let subtitle: String
 
     var body: some View {
-        HStack(spacing: 14) {
-            ModuleIcon(module: module, size: 44)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(module.title).font(.title2.bold())
-                Text(subtitle).font(.callout).foregroundStyle(.secondary)
+        HStack(spacing: 18) {
+            ModuleIcon(module: module, size: 52)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(module.title).font(.system(size: 26, weight: .bold, design: .rounded))
+                Text(subtitle).font(.callout).foregroundStyle(.secondary).lineLimit(2)
             }
             Spacer()
         }
+        .padding(.vertical, 6)
     }
 }
 

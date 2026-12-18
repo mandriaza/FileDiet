@@ -48,7 +48,7 @@ PLIST_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" R
 
 # 3. Compila e confere a assinatura. Sem certificado no Chaveiro a assinatura é ad-hoc (o atualizador aceita);
 #    se houver o certificado "FileDiet Signing", ele precisa ser o mesmo das versões anteriores.
-./build.sh
+FILEDIET_RELEASE=1 ./build.sh
 codesign --verify --deep --strict "$APP" || die "assinatura inválida em $APP"
 SIGN_INFO=$(codesign -dvv "$APP" 2>&1)
 REQ=$(codesign -d -r- "$APP" 2>&1 | sed -n 's/^\(# \)\{0,1\}designated => //p')

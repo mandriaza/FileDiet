@@ -51,68 +51,106 @@ struct MonitorMenuView: View {
     var openSettings: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
             if let d = model.disk {
-                meter(title: "Disco", value: Double(d.total - d.free) / Double(max(d.total, 1)),
-                      detail: "\(formatBytes(d.free)) livres de \(formatBytes(d.total))",
-                      tint: Double(d.free) / Double(max(d.total, 1)) < 0.1 ? .orange : Theme.green)
+                let frac = Double(d.total - d.free) / Double(max(d.total, 1))
+                let low = Double(d.free) / Double(max(d.total, 1)) < 0.1
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("Disco", systemImage: "internaldrive.fill").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(formatBytes(d.free)).font(.system(size: 34, weight: .bold, design: .rounded)).monospacedDigit()
+                        Text("livres").font(.callout).foregroundStyle(.secondary)
+                    }
+                    bar(frac, low ? [.orange, .red] : [Theme.teal, Theme.green])
+                    Text("\(formatBytes(d.total - d.free)) usados de \(formatBytes(d.total))")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                .block()
             }
-            if let m = model.memory {
-                meter(title: "Memória", value: m.fraction,
-                      detail: "\(formatBytes(m.used)) de \(formatBytes(m.total)) · pressão \(m.pressure.label.lowercased())",
-                      tint: m.pressure.isHigh ? .orange : Theme.teal)
+            HStack(spacing: 12) {
+                if let m = model.memory {
+                    ring("Memória", "memorychip.fill", m.fraction,
+                         m.pressure.isHigh ? [.orange, .red] : [Theme.teal, Theme.green],
+                         "pressão \(m.pressure.label.lowercased())")
+                }
+                if let c = model.cpu {
+                    ring("Processador", "cpu.fill", c, [Color(red: 0.35, green: 0.70, blue: 1.0), Theme.teal], "todos os núcleos")
+                }
             }
-            if let c = model.cpu {
-                meter(title: "Processador", value: c, detail: "Todos os núcleos", tint: Theme.teal)
-            }
-            Divider()
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 0) {
                 item("Abrir o FileDiet", "macwindow", openApp)
                 item("Escaneamento rápido", "sparkles", quickScan)
                 item("Ajustes…", "gearshape", openSettings)
             }
         }
         .padding(14)
-        .frame(width: 290)
+        .frame(width: 300)
     }
 
-    private func meter(title: String, value: Double, detail: String, tint: Color) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text(title).font(.caption.bold())
-                Spacer()
-                Text("\(Int((value * 100).rounded()))% em uso").font(.caption).foregroundStyle(.secondary).monospacedDigit()
+    private func bar(_ v: Double, _ colors: [Color]) -> some View {
+        GeometryReader { g in
+            ZStack(alignment: .leading) {
+                Capsule().fill(.primary.opacity(0.1))
+                Capsule().fill(LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing))
+                    .frame(width: max(8, g.size.width * min(1, max(0, v))))
             }
-            ProgressView(value: min(1, max(0, value))).tint(tint)
+        }
+        .frame(height: 10)
+    }
+
+    private func ring(_ title: String, _ symbol: String, _ v: Double, _ colors: [Color], _ detail: String) -> some View {
+        VStack(spacing: 8) {
+            Label(title, systemImage: symbol).font(.caption.weight(.semibold)).foregroundStyle(.secondary).lineLimit(1)
+            ZStack {
+                Circle().stroke(.primary.opacity(0.1), lineWidth: 9)
+                Circle().trim(from: 0, to: min(1, max(0.01, v)))
+                    .stroke(LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing),
+                            style: StrokeStyle(lineWidth: 9, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                Text("\(Int((v * 100).rounded()))%")
+                    .font(.system(size: 20, weight: .bold, design: .rounded)).monospacedDigit()
+            }
+            .frame(width: 78, height: 78)
             Text(detail).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
         }
+        .frame(maxWidth: .infinity)
+        .block()
     }
 
     private func item(_ title: String, _ symbol: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 8) {
-                Image(systemName: symbol).frame(width: 18)
+            HStack(spacing: 10) {
+                Image(systemName: symbol).frame(width: 20).foregroundStyle(Theme.green)
                 Text(title)
                 Spacer(minLength: 0)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
+            .padding(.vertical, 7).padding(.horizontal, 8)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.vertical, 4)
     }
 }
 
-/// Seções de Ajustes ligadas ao monitor.
+private extension View {
+    func block() -> some View {
+        self.padding(14).frame(maxWidth: .infinity, alignment: .leading)
+            .background(.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+}
+
+/// Cartões de Ajustes ligados ao monitor.
 struct MonitorSettingsSections: View {
     @ObservedObject var model: MonitorModel
 
     var body: some View {
-        Section("Barra de menus") {
-            Toggle("Mostrar o ícone com o espaço livre", isOn: $model.showInMenuBar)
+        SettingsCard(symbol: "menubar.rectangle", tint: Theme.teal, title: "Barra de menus") {
+            SettingsToggleRow(title: "Mostrar espaço livre", detail: "Ícone com o espaço livre na barra.",
+                              isOn: $model.showInMenuBar)
         }
-        Section("Avisos") {
-            Toggle("Avisar sobre disco cheio, Lixeira grande e memória", isOn: $model.alertsEnabled)
+        SettingsCard(symbol: "bell.badge.fill", tint: Color(red: 0.96, green: 0.62, blue: 0.27), title: "Avisos") {
+            SettingsToggleRow(title: "Avisar sobre disco, Lixeira e memória",
+                              detail: "No máximo uma vez por dia. Nunca apaga nada.", isOn: $model.alertsEnabled)
             Stepper(value: $model.lowSpaceGB, in: 1...200, step: 1) {
                 Text("Pouco espaço: abaixo de \(Int(model.lowSpaceGB)) GB (ou 10%)")
             }
@@ -121,13 +159,10 @@ struct MonitorSettingsSections: View {
                 Text("Lixeira grande: acima de \(String(format: "%.1f", model.trashGB).replacingOccurrences(of: ".", with: ",")) GB")
             }
             .disabled(!model.alertsEnabled)
-            Text("Cada tipo de aviso aparece no máximo uma vez por dia. Os avisos nunca apagam nada.")
-                .font(.caption).foregroundStyle(.secondary)
         }
-        Section("Início") {
-            Toggle("Abrir o FileDiet ao iniciar a sessão",
-                   isOn: Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) }))
-            Text(model.loginStatusText).font(.caption).foregroundStyle(.secondary)
+        SettingsCard(symbol: "power", tint: Theme.green, title: "Início") {
+            SettingsToggleRow(title: "Abrir ao iniciar a sessão", detail: model.loginStatusText,
+                              isOn: Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) }))
             if let e = model.loginError {
                 Text("Erro: \(e)").font(.caption).foregroundStyle(.red)
             }

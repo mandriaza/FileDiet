@@ -13,9 +13,7 @@ struct StartupView: View {
                 StartupOutcomeBanner(outcome: o) { model.outcome = nil }
             }
             if !model.loaded {
-                Spacer()
-                HStack { Spacer(); ProgressView("Lendo itens de início…"); Spacer() }
-                Spacer()
+                StartupLoadingHero()
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
@@ -54,24 +52,26 @@ struct StartupSummaryBar: View {
     @ObservedObject var model: StartupModel
 
     var body: some View {
-        HStack(spacing: 10) {
-            StartupStat(value: model.allItems.count, label: "itens", symbol: "power", color: Theme.teal)
+        HStack(spacing: 14) {
+            StartupStat(value: model.allItems.count, label: "itens de início", symbol: "power", color: Module.startup.tint)
             StartupStat(value: model.runningCount, label: "rodando agora", symbol: "bolt.fill", color: Theme.green)
             StartupStat(value: model.brokenCount, label: "quebrados", symbol: "bandage.fill",
                         color: model.brokenCount > 0 ? .orange : Theme.slate)
-            Spacer()
-            if model.loading && model.loaded {
-                ProgressView().controlSize(.small)
+            VStack(spacing: 8) {
+                if model.loading && model.loaded {
+                    ProgressView().controlSize(.small)
+                }
+                Button { Task { await model.reload() } } label: {
+                    Label("Atualizar", systemImage: "arrow.clockwise")
+                }
+                .disabled(model.loading || model.busy)
+                .help("Ler os itens de início de novo")
             }
-            Button { Task { await model.reload() } } label: {
-                Label("Atualizar", systemImage: "arrow.clockwise")
-            }
-            .disabled(model.loading || model.busy)
-            .help("Ler os itens de início de novo")
         }
     }
 }
 
+/// Cartão estilo widget: ícone em quadrado colorido e número grande.
 struct StartupStat: View {
     let value: Int
     let label: String
@@ -79,14 +79,78 @@ struct StartupStat: View {
     let color: Color
 
     var body: some View {
-        HStack(spacing: 7) {
-            Image(systemName: symbol).font(.caption.bold()).foregroundStyle(color)
-            Text("\(value)").font(.headline.monospacedDigit())
-            Text(label).font(.callout).foregroundStyle(.secondary)
+        HStack(spacing: 14) {
+            Image(systemName: symbol)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 38, height: 38)
+                .background(color.gradient, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            VStack(alignment: .leading, spacing: 0) {
+                Text("\(value)")
+                    .font(.system(size: 40, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+                Text(label).font(.callout).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
         }
-        .padding(.horizontal, 12).padding(.vertical, 6)
-        .background(Theme.panel, in: Capsule())
-        .overlay(Capsule().stroke(color.opacity(0.35)))
+        .padding(16)
+        .frame(maxWidth: .infinity)
+        .startupCard(tint: color)
+    }
+}
+
+@MainActor
+final class StartupFlag: ObservableObject {
+    @Published var on = false
+}
+
+extension View {
+    func startupCard(radius: CGFloat = 20, tint: Color = Theme.green) -> some View {
+        background(
+            ZStack {
+                RoundedRectangle(cornerRadius: radius, style: .continuous).fill(Theme.panel)
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .fill(LinearGradient(colors: [tint.opacity(0.12), .clear], startPoint: .topLeading, endPoint: .bottomTrailing))
+            })
+        .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Color.primary.opacity(0.08)))
+    }
+}
+
+struct StartupLoadingHero: View {
+    @StateObject private var flag = StartupFlag()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        VStack(spacing: 20) {
+            ZStack {
+                Circle()
+                    .fill(RadialGradient(colors: [Module.startup.tint.opacity(0.4), .clear],
+                                         center: .center, startRadius: 5, endRadius: 130))
+                    .frame(width: 260, height: 260)
+                    .scaleEffect(flag.on && !reduceMotion ? 1.1 : 0.9)
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 1.8).repeatForever(autoreverses: true), value: flag.on)
+                Image(systemName: "bolt.fill")
+                    .font(.system(size: 64, weight: .bold))
+                    .foregroundStyle(Module.startup.tint.opacity(0.25))
+                    .offset(x: 52, y: -44).rotationEffect(.degrees(14))
+                Image(systemName: "gearshape.fill")
+                    .font(.system(size: 46, weight: .bold))
+                    .foregroundStyle(Module.startup.tint.opacity(0.35))
+                    .offset(x: -58, y: 40)
+                    .rotationEffect(.degrees(flag.on && !reduceMotion ? 360 : 0))
+                    .animation(reduceMotion ? nil : .linear(duration: 12).repeatForever(autoreverses: false), value: flag.on)
+                ModuleIcon(module: .startup, size: 92)
+                    .scaleEffect(flag.on && !reduceMotion ? 1.04 : 1)
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 1.8).repeatForever(autoreverses: true), value: flag.on)
+            }
+            .frame(height: 240)
+            Text("Lendo itens de início…")
+                .font(.system(size: 24, weight: .bold, design: .rounded))
+            ProgressView().progressViewStyle(.linear).tint(Module.startup.tint).frame(maxWidth: 280)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onAppear { flag.on = true }
     }
 }
 
@@ -104,7 +168,7 @@ struct StartupOutcomeBanner: View {
                 .buttonStyle(.borderless).foregroundStyle(.secondary)
         }
         .padding(12)
-        .background((outcome.ok ? Theme.green : Color.orange).opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
+        .background((outcome.ok ? Theme.green : Color.orange).opacity(0.12), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }
 
@@ -128,8 +192,8 @@ struct StartupSettingsTip: View {
             Button("Abrir Ajustes") { model.openLoginItemsSettings() }
         }
         .padding(12)
-        .background(Theme.teal.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.teal.opacity(0.25)))
+        .background(Theme.teal.opacity(0.08), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.primary.opacity(0.08)))
     }
 }
 
@@ -147,7 +211,7 @@ struct StartupBrokenNotice: View {
             Spacer()
         }
         .padding(12)
-        .background(Color.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
+        .background(Color.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }
 
@@ -163,16 +227,16 @@ struct StartupSectionHeader: View {
         HStack(spacing: 10) {
             Image(systemName: symbol)
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(Theme.gradient)
-                .frame(width: 30, height: 30)
-                .background(Theme.green.opacity(0.1), in: Circle())
+                .foregroundStyle(.white)
+                .frame(width: 32, height: 32)
+                .background(Module.startup.tint.gradient, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 6) {
                     Text(title).font(.headline)
                     if let count {
                         Text("\(count)").font(.caption.bold().monospacedDigit())
                             .padding(.horizontal, 7).padding(.vertical, 1)
-                            .background(Theme.slate.opacity(0.5), in: Capsule())
+                            .background(Color.primary.opacity(0.1), in: Capsule())
                     }
                 }
                 Text(subtitle).font(.caption).foregroundStyle(.secondary)
@@ -187,13 +251,10 @@ struct StartupCard<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        HStack(spacing: 0) {
-            Rectangle().fill(Theme.gradient).frame(width: 3)
-            VStack(spacing: 0) { content }
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .background(Theme.panel)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        VStack(spacing: 0) { content }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .startupCard(tint: Module.startup.tint)
     }
 }
 
@@ -301,7 +362,7 @@ struct StartupRows: View {
 
     var body: some View {
         ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-            if index > 0 { Divider().opacity(0.35).padding(.leading, 62) }
+            if index > 0 { Divider().opacity(0.4).padding(.leading, 66) }
             StartupRow(model: model, item: item)
         }
     }
@@ -330,7 +391,7 @@ struct StartupRow: View {
             Spacer(minLength: 8)
             actions
         }
-        .padding(.horizontal, 14).padding(.vertical, 10)
+        .padding(.horizontal, 16).padding(.vertical, 14)
         .background(item.broken ? Color.orange.opacity(0.06) : .clear)
         .opacity(model.busyID == item.id ? 0.55 : 1)
     }
@@ -342,12 +403,13 @@ struct StartupRow: View {
             } else {
                 Image(systemName: item.broken ? "questionmark.app.dashed" : fallbackSymbol)
                     .font(.system(size: 17, weight: .medium))
-                    .foregroundStyle(item.broken ? AnyShapeStyle(Color.orange) : AnyShapeStyle(Theme.teal))
-                    .frame(width: 36, height: 36)
-                    .background(Theme.slate.opacity(0.3), in: RoundedRectangle(cornerRadius: 8))
+                    .foregroundStyle(.white)
+                    .frame(width: 38, height: 38)
+                    .background((item.broken ? Color.orange : Module.startup.tint).gradient,
+                                in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
         }
-        .frame(width: 36, height: 36)
+        .frame(width: 38, height: 38)
     }
 
     private var fallbackSymbol: String {
@@ -455,7 +517,7 @@ struct StartupTag: View {
         Text(text)
             .font(.caption2.bold())
             .padding(.horizontal, 6).padding(.vertical, 2)
-            .background(color.opacity(0.2), in: Capsule())
+            .background(color == Theme.slate ? Color.primary.opacity(0.08) : color.opacity(0.18), in: Capsule())
             .foregroundStyle(color == Theme.slate ? AnyShapeStyle(.secondary) : AnyShapeStyle(color))
             .lineLimit(1)
             .fixedSize()

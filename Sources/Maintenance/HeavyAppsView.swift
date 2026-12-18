@@ -7,13 +7,9 @@ struct HeavyAppsCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
-                Image(systemName: "gauge.with.dots.needle.67percent")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(Theme.gradient)
-                    .frame(width: 38, height: 38)
-                    .background(Theme.green.opacity(0.14), in: RoundedRectangle(cornerRadius: 9))
+                MxTile(symbol: "gauge.with.dots.needle.67percent", tint: Module.maintenance.tint, size: 44)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Apps pesados").font(.headline)
+                    Text("Apps pesados").font(.system(size: 18, weight: .bold, design: .rounded))
                     Text("Quem mais usa o processador e a memória agora. Atualiza sozinho a cada 3 segundos.")
                         .font(.callout).foregroundStyle(.secondary)
                 }
@@ -48,9 +44,8 @@ struct HeavyAppsCard: View {
                 Text(m).font(.caption).foregroundStyle(.secondary)
             }
         }
-        .padding(14)
-        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.white.opacity(0.05)))
+        .padding(18)
+        .mxCard(tint: Module.maintenance.tint)
         .onAppear { model.start() }
         .onDisappear { model.stop() }
     }
@@ -69,7 +64,7 @@ struct HeavyAppRowView: View {
                 if let icon = row.icon { Image(nsImage: icon).resizable() }
                 else { Image(systemName: "terminal").resizable().scaledToFit().padding(4).foregroundStyle(.secondary) }
             }
-            .frame(width: 26, height: 26)
+            .frame(width: 32, height: 32)
             VStack(alignment: .leading, spacing: 1) {
                 Text(row.displayName).font(.callout).lineLimit(1)
                 if g.processCount > 1 {
@@ -88,7 +83,7 @@ struct HeavyAppRowView: View {
             actions(asked: asked)
                 .frame(width: 150, alignment: .trailing)
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, 8)
     }
 
     @ViewBuilder private func actions(asked: Bool) -> some View {

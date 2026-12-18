@@ -4,7 +4,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-./build.sh
+FILEDIET_RELEASE=1 ./build.sh
 pkill -x FileDiet 2>/dev/null || true
 rm -rf /Applications/FileDiet.app
 ditto build/app.noindex/FileDiet.app /Applications/FileDiet.app

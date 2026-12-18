@@ -10,10 +10,29 @@ BIN="$APP/Contents/MacOS/FileDiet"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
-swiftc -O -parse-as-library -swift-version 6 \
+# Compilação de teste (padrão): sem otimização e em paralelo, bem mais rápida. A de versão
+# (FILEDIET_RELEASE=1, usada pelo release.sh e pelo install.sh) otimiza, também usando todos os núcleos.
+NCPU=$(sysctl -n hw.ncpu)
+if [ "${FILEDIET_RELEASE:-0}" = 1 ]; then
+    OPT=(-O -num-threads "$NCPU")
+else
+    # Incremental: recompila só o que mudou (objetos e dependências em build/obj, mapa gerado a cada build).
+    mkdir -p build/obj
+    python3 - <<'PY'
+import json, glob, os
+files = sorted(glob.glob("Sources/**/*.swift", recursive=True))
+m = {"": {"swift-dependencies": "build/obj/master.swiftdeps"}}
+for f in files:
+    b = "build/obj/" + f.replace("/", "_")[:-6]
+    m[f] = {"object": b + ".o", "swift-dependencies": b + ".swiftdeps"}
+json.dump(m, open("build/obj/map.json", "w"))
+PY
+    OPT=(-Onone -j "$NCPU" -incremental -output-file-map build/obj/map.json)
+fi
+swiftc "${OPT[@]}" -parse-as-library -swift-version 6 \
     -target "$(uname -m)-apple-macosx14.0" \
     -framework AppKit -framework SwiftUI -framework Vision \
-    $(find Sources -name "*.swift") \
+    $(find Sources -name "*.swift" | sort) \
     -o "$BIN"
 
 cp Resources/Info.plist "$APP/Contents/Info.plist"

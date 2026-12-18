@@ -42,8 +42,8 @@ struct DiskMapLayout: Sendable {
     static func color(depth: Int, hue: Int, sibling: Int, kind: DiskMapNode.Kind) -> Color {
         if kind == .group { return Color(red: 0.42, green: 0.45, blue: 0.53) }
         let p = palette[hue % palette.count]
-        var s = p.s
-        var b = p.b
+        var s = min(1, p.s * 1.18)
+        var b = min(1, p.b * 1.06)
         switch depth {
         case 2: s *= 0.80; b *= 0.86
         case 3: s *= 0.64; b *= 0.74
@@ -164,9 +164,16 @@ struct DiskMapRingGeometry {
 
 // MARK: - Gráfico
 
+@MainActor
+final class DiskMapReveal: ObservableObject {
+    @Published var on = false
+}
+
 struct DiskMapSunburstView: View {
     @ObservedObject var model: DiskMapModel
     @ObservedObject var chart: DiskMapChartState
+    @StateObject private var reveal = DiskMapReveal()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         GeometryReader { geo in
@@ -174,12 +181,21 @@ struct DiskMapSunburstView: View {
             let layout = model.layout
             let hovered = chart.hovered
             ZStack {
+                Circle()
+                    .fill(RadialGradient(colors: [Module.diskMap.tint.opacity(0.28), .clear],
+                                         center: .center, startRadius: g.hole, endRadius: g.radius * 1.12))
+                    .frame(width: g.radius * 2.3, height: g.radius * 2.3)
+                    .position(g.center)
                 Canvas { ctx, _ in
                     Self.draw(&ctx, layout: layout, geometry: g, hovered: hovered)
                 }
+                .rotationEffect(.degrees(reveal.on || reduceMotion ? 0 : -50))
+                .scaleEffect(reveal.on || reduceMotion ? 1 : 0.82)
+                .opacity(reveal.on || reduceMotion ? 1 : 0)
                 centerLabel(g: g, layout: layout, hovered: hovered)
             }
             .id(model.current?.id)
+            .onAppear { withAnimation(.spring(response: 0.9, dampingFraction: 0.78)) { reveal.on = true } }
             .transition(model.zoomingIn
                 ? .asymmetric(insertion: .scale(scale: 0.55).combined(with: .opacity),
                               removal: .scale(scale: 1.35).combined(with: .opacity))
@@ -225,7 +241,7 @@ struct DiskMapSunburstView: View {
         // Trilhas de fundo de cada anel.
         for d in 1...DiskMapLayout.rings {
             let track = g.sector(start: 0, end: 2 * .pi, inner: g.inner(d), outer: g.outer(d))
-            ctx.fill(track, with: .color(Color.white.opacity(0.025)))
+            ctx.fill(track, with: .color(Color.primary.opacity(0.04)))
         }
 
         let edge = GraphicsContext.Shading.color(Theme.background)

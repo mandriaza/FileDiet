@@ -205,13 +205,15 @@ private struct InlineSettings: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 12) {
+            HStack(spacing: 18) {
                 Image(systemName: "gearshape.fill")
-                    .font(.system(size: 22, weight: .semibold)).foregroundStyle(.white)
-                    .frame(width: 44, height: 44)
-                    .background(Color.gray.gradient, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Ajustes").font(.title2.bold())
+                    .font(.system(size: 26, weight: .semibold)).foregroundStyle(.white)
+                    .frame(width: 52, height: 52)
+                    .background(LinearGradient(colors: [Color(white: 0.62), Color(white: 0.40)], startPoint: .top, endPoint: .bottom),
+                                in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .shadow(color: .black.opacity(0.25), radius: 8, y: 4)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Ajustes").font(.system(size: 26, weight: .bold, design: .rounded))
                     Text("Atualizações, barra de menus e efeitos. Tudo vale na hora.")
                         .font(.callout).foregroundStyle(.secondary)
                 }
@@ -393,6 +395,53 @@ private struct CleanSelectedButton: View {
     }
 }
 
+/// Cartão de Ajustes: ícone colorido, título e conteúdo, estilo Central de Controle.
+struct SettingsCard<Content: View>: View {
+    let symbol: String
+    let tint: Color
+    let title: String
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 10) {
+                Image(systemName: symbol)
+                    .font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
+                    .frame(width: 28, height: 28)
+                    .background(LinearGradient(colors: [tint.opacity(0.9), tint], startPoint: .top, endPoint: .bottom),
+                                in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .shadow(color: tint.opacity(0.35), radius: 4, y: 2)
+                Text(title).font(.system(size: 16, weight: .semibold, design: .rounded))
+            }
+            content
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(18)
+        .background(Theme.panel.opacity(0.85), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(.primary.opacity(0.07)))
+        .shadow(color: .black.opacity(0.08), radius: 10, y: 4)
+    }
+}
+
+/// Linha com interruptor grande e texto curto.
+struct SettingsToggleRow: View {
+    let title: String
+    var detail: String? = nil
+    @Binding var isOn: Bool
+
+    var body: some View {
+        // Interruptor sempre na borda direita do cartão, como na Central de Controle.
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.body.weight(.medium))
+                if let detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
+            }
+            Spacer(minLength: 12)
+            Toggle(title, isOn: $isOn).labelsHidden().toggleStyle(.switch).controlSize(.large)
+        }
+    }
+}
+
 /// Janela de Ajustes (⌘,).
 struct SettingsView: View {
     @ObservedObject var model: UpdaterModel
@@ -400,24 +449,28 @@ struct SettingsView: View {
     @ObservedObject private var sounds = EffectSounds.shared
 
     var body: some View {
-        Form {
-            Section("Atualizações") {
-                Toggle("Verificar atualizações automaticamente", isOn: $model.autoCheck)
-                Text("O FileDiet consulta o GitHub ao abrir, ao voltar para ele e a cada 15 minutos. Quando houver versão nova, você escolhe se quer atualizar.")
-                    .font(.caption).foregroundStyle(.secondary)
-                Button("Verificar agora") { model.checkManually() }
-                    .disabled(model.isBusy)
+        ScrollView {
+            VStack(spacing: 14) {
+                SettingsCard(symbol: "arrow.triangle.2.circlepath", tint: Color(red: 0.35, green: 0.70, blue: 1.0),
+                             title: "Atualizações") {
+                    SettingsToggleRow(title: "Verificar automaticamente",
+                                      detail: "Consulta o GitHub ao abrir e a cada 15 minutos. Você decide se atualiza.",
+                                      isOn: $model.autoCheck)
+                    Button("Verificar agora") { model.checkManually() }
+                        .disabled(model.isBusy)
+                }
+                MonitorSettingsSections(model: monitor)
+                SettingsCard(symbol: "speaker.wave.2.fill", tint: Color(red: 0.93, green: 0.36, blue: 0.45),
+                             title: "Efeitos") {
+                    SettingsToggleRow(title: "Sons ao terminar",
+                                      detail: "Sons curtos, em volume baixo. Animações seguem \"Reduzir movimento\".",
+                                      isOn: $sounds.enabled)
+                }
             }
-            MonitorSettingsSections(model: monitor)
-            Section("Efeitos") {
-                Toggle("Sons ao terminar escaneamento e limpeza", isOn: $sounds.enabled)
-                Text("Sons curtos do macOS, em volume baixo. As animações seguem a opção \"Reduzir movimento\" de Acessibilidade.")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
+            .padding(.horizontal, 28).padding(.vertical, 16)
         }
-        .formStyle(.grouped)
-        .frame(minWidth: 480, maxWidth: 640)
-        .fixedSize(horizontal: false, vertical: true)
+        .scrollContentBackground(.hidden)
+        .frame(minWidth: 480, maxWidth: 640, idealHeight: 720)
         .onAppear { monitor.refreshLoginStatus() }
     }
 }

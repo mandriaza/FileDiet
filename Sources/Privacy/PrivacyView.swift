@@ -9,9 +9,9 @@ struct PrivacyView: View {
             VStack(alignment: .leading, spacing: 16) {
                 ModuleHeader(module: .privacy,
                              subtitle: "Rastros de navegação e de uso que ficam guardados no Mac.")
-                PrivacyControlBar(model: model)
+                if model.hasResults { PrivacyControlBar(model: model) }
             }
-            .padding(.horizontal, 24).padding(.top, 22).padding(.bottom, 14)
+            .padding(.horizontal, 24).padding(.top, 22).padding(.bottom, model.hasResults ? 14 : 0)
 
             if !model.hasResults {
                 PrivacyEmptyState(model: model)
@@ -64,7 +64,7 @@ struct PrivacyControlBar: View {
                 Button { model.scan() } label: {
                     Label(model.hasResults ? "Verificar de novo" : "Verificar", systemImage: "arrow.clockwise")
                 }
-                .primaryActionStyle()
+                .heroPrimary()
                 .keyboardShortcut("r")
             }
         }
@@ -76,20 +76,11 @@ struct PrivacyEmptyState: View {
     @ObservedObject var model: PrivacyModel
 
     var body: some View {
-        VStack(spacing: 14) {
-            Spacer()
-            Image(systemName: "hand.raised")
-                .font(.system(size: 56, weight: .light))
-                .foregroundStyle(Theme.gradient)
-                .symbolEffect(.pulse, isActive: model.isScanning)
-            Text(model.isScanning ? "Procurando rastros…" : "Nenhuma verificação ainda").font(.title3.bold())
-            Text("Cache, histórico e cookies dos navegadores, além de listas de itens recentes. "
-                 + "Senhas, favoritos e extensões nunca são tocados.")
-                .font(.callout).foregroundStyle(.secondary)
-                .multilineTextAlignment(.center).frame(maxWidth: 420)
-            Spacer()
-        }
-        .frame(maxWidth: .infinity)
+        ModuleHeroState(module: .privacy, left: "globe", right: "clock.arrow.circlepath",
+                        title: model.isScanning ? "Procurando rastros…" : "Seu histórico, sob controle",
+                        text: "Cache, histórico e cookies dos navegadores e listas de itens recentes. Senhas, favoritos e extensões nunca são tocados.",
+                        loading: model.isScanning,
+                        buttonTitle: "Verificar agora") { model.scan() }
     }
 }
 
@@ -140,9 +131,8 @@ struct PrivacyReportBanner: View {
                 .font(.callout)
             }
         }
-        .padding(14)
-        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder((ok ? Theme.green : Color.orange).opacity(0.35)))
+        .padding(16)
+        .widgetCard(ok ? Theme.green : .orange)
     }
 }
 
@@ -163,8 +153,8 @@ struct PrivacyAccessBanner: View {
             Button("Abrir Ajustes") { model.openFullDiskAccessSettings() }
         }
         .padding(14)
-        .background(Color.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.orange.opacity(0.3)))
+        .background(Color.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.orange.opacity(0.3)))
     }
 }
 
@@ -197,7 +187,7 @@ struct PrivacyBrowserCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            header.padding(14)
+            header.padding(18)
             if isRunning { runningStrip }
             VStack(alignment: .leading, spacing: 0) {
                 let groups = model.groups(result.items)
@@ -215,11 +205,11 @@ struct PrivacyBrowserCard: View {
                         .font(.caption).foregroundStyle(.secondary).padding(.vertical, 10)
                 }
             }
-            .padding(.horizontal, 14).padding(.bottom, 6)
+            .padding(.horizontal, 18).padding(.bottom, 8)
         }
-        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14)
-            .strokeBorder(isRunning ? Color.orange.opacity(0.35) : Color.white.opacity(0.05)))
+        .widgetCard(Module.privacy.tint)
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .strokeBorder(isRunning ? Color.orange.opacity(0.45) : .clear))
     }
 
     private var header: some View {
@@ -228,17 +218,17 @@ struct PrivacyBrowserCard: View {
                 if let icon = model.icon(for: result) {
                     Image(nsImage: icon).resizable().interpolation(.high)
                 } else {
-                    Image(systemName: "globe").font(.system(size: 22)).foregroundStyle(Theme.gradient)
+                    TintTile(symbol: "globe", tint: Module.privacy.tint, size: 36)
                 }
             }
             .frame(width: 36, height: 36)
             VStack(alignment: .leading, spacing: 2) {
-                Text(result.browser.name).font(.title3.bold())
+                Text(result.browser.name).font(.system(size: 19, weight: .bold, design: .rounded))
                 Text(subtitle).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
             let total = result.items.reduce(0) { $0 + $1.bytes }
-            Text(formatBytes(total)).font(.headline.monospacedDigit()).foregroundStyle(.secondary)
+            Text(formatBytes(total)).font(.system(size: 26, weight: .bold, design: .rounded).monospacedDigit())
         }
     }
 
@@ -296,12 +286,7 @@ struct PrivacyKindRow: View {
             HStack(alignment: .top, spacing: 12) {
                 PrivacyCheckbox(state: model.state(items), enabled: !blocked) { model.toggle(items) }
                     .padding(.top, 1)
-                Image(systemName: kind.symbol)
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(kind.safety == .safe ? Theme.green : Color.orange)
-                    .frame(width: 28, height: 28)
-                    .background((kind.safety == .safe ? Theme.green : Color.orange).opacity(0.12),
-                                in: RoundedRectangle(cornerRadius: 7))
+                TintTile(symbol: kind.symbol, tint: kind.safety == .safe ? Theme.green : Color.orange, size: 34)
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 8) {
                         Text(kind.title).font(.headline)
@@ -324,11 +309,11 @@ struct PrivacyKindRow: View {
                 }
                 Spacer(minLength: 12)
                 Text(kind == .quickLook && bytes == 0 ? "—" : formatBytes(bytes) + (partial ? "+" : ""))
-                    .font(.callout.monospacedDigit()).frame(minWidth: 70, alignment: .trailing)
+                    .font(.system(size: 16, weight: .semibold, design: .rounded).monospacedDigit()).frame(minWidth: 70, alignment: .trailing)
                 let paths = items.flatMap(\.paths)
                 if !paths.isEmpty { FinderButton(paths: Array(paths.prefix(20))) }
             }
-            .padding(.vertical, 10)
+            .padding(.vertical, 14)
             .opacity(blocked ? 0.55 : 1)
 
             if showProfiles && isOpen {
@@ -345,7 +330,7 @@ struct PrivacyKindRow: View {
                         .padding(.vertical, 4)
                     }
                 }
-                .padding(.leading, 74).padding(.bottom, 8)
+                .padding(.leading, 80).padding(.bottom, 8)
                 .opacity(blocked ? 0.55 : 1)
             }
         }
@@ -360,16 +345,14 @@ struct PrivacySystemCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 12) {
-                Image(systemName: "macwindow")
-                    .font(.system(size: 20, weight: .semibold)).foregroundStyle(Theme.gradient)
-                    .frame(width: 36, height: 36)
+                TintTile(symbol: "macwindow", tint: Module.privacy.tint, size: 36)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Sistema").font(.title3.bold())
+                    Text("Sistema").font(.system(size: 19, weight: .bold, design: .rounded))
                     Text("Rastros do macOS fora dos navegadores").font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
             }
-            .padding(14)
+            .padding(18)
             VStack(alignment: .leading, spacing: 0) {
                 if !system.items.contains(where: { $0.kind == .recents }) {
                     Text(system.needsAccess ? "Itens recentes: sem acesso (precisa de Acesso Total ao Disco)."
@@ -382,10 +365,9 @@ struct PrivacySystemCard: View {
                 }
                 wifi
             }
-            .padding(.horizontal, 14).padding(.bottom, 10)
+            .padding(.horizontal, 18).padding(.bottom, 12)
         }
-        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.white.opacity(0.05)))
+        .widgetCard(Module.privacy.tint)
     }
 
     private var wifi: some View {
@@ -407,10 +389,7 @@ struct PrivacySystemCard: View {
                 .padding(.leading, 40).padding(.top, 6)
             } label: {
                 HStack(spacing: 12) {
-                    Image(systemName: "wifi")
-                        .font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.teal)
-                        .frame(width: 28, height: 28)
-                        .background(Theme.teal.opacity(0.12), in: RoundedRectangle(cornerRadius: 7))
+                    TintTile(symbol: "wifi", tint: Theme.teal, size: 34)
                     Text("Redes Wi‑Fi conhecidas").font(.headline)
                     Text("Informativo").font(.caption.bold())
                         .padding(.horizontal, 7).padding(.vertical, 2)
@@ -439,10 +418,14 @@ struct PrivacyFooter: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Selecionado").font(.caption).foregroundStyle(.secondary)
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(formatBytes(model.selectedBytes))
-                            .font(.title2.bold().monospacedDigit()).foregroundStyle(Theme.gradient)
-                        Text(model.selectedCount == 1 ? "em 1 item" : "em \(model.selectedCount) itens")
-                            .font(.callout).foregroundStyle(.secondary)
+                        if model.selectedBytes > 0 {
+                            Text(formatBytes(model.selectedBytes))
+                                .font(.system(size: 30, weight: .bold, design: .rounded).monospacedDigit()).foregroundStyle(Theme.gradient)
+                            Text(model.selectedCount == 1 ? "em 1 item" : "em \(model.selectedCount) itens")
+                                .font(.callout).foregroundStyle(.secondary)
+                        } else {
+                            Text("Nada marcado").font(.system(size: 20, weight: .semibold, design: .rounded)).foregroundStyle(.secondary)
+                        }
                     }
                 }
                 if model.blockedSelectedCount > 0 {
@@ -452,7 +435,7 @@ struct PrivacyFooter: View {
                 Spacer()
                 Text("Os arquivos vão para a Lixeira.").font(.caption).foregroundStyle(.secondary)
                 Button { model.cleanSelected() } label: { Label("Limpar", systemImage: "hand.raised.fill") }
-                    .primaryActionStyle()
+                    .heroPrimary()
                     .disabled(empty || model.isBusy)
                     .opacity(empty || model.isBusy ? 0.4 : 1)
             }

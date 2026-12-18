@@ -25,7 +25,7 @@ struct DuplicatesView: View {
             }
 
             if model.groups.isEmpty {
-                DuplicatesEmptyState(model: model)
+                if !model.isScanning { DuplicatesEmptyState(model: model) } else { Spacer(minLength: 0) }
             } else {
                 DuplicatesResults(model: model)
             }
@@ -75,7 +75,7 @@ private struct DuplicatesOptionsCard: View {
             }
         }
         .padding(16)
-        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12))
+        .heroCard(tint: Module.duplicates.tint, radius: 20)
     }
 
     private var folders: some View {
@@ -96,7 +96,7 @@ private struct DuplicatesOptionsCard: View {
                             .help("Remover esta pasta da busca")
                         }
                         .padding(.horizontal, 10).padding(.vertical, 5)
-                        .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 7))
+                        .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                         .help(url.path)
                     }
                     if model.roots.isEmpty {
@@ -116,12 +116,12 @@ private struct DuplicatesOptionsCard: View {
         if model.isScanning {
             Button("Cancelar") { model.cancelScan() }
                 .keyboardShortcut(.cancelAction)
-        } else {
+        } else if !model.groups.isEmpty {
             Button { model.startScan() } label: {
-                Label(model.hasScannedCurrentMode || !model.groups.isEmpty ? "Procurar de novo" : "Procurar",
+                Label("Procurar de novo",
                       systemImage: "magnifyingglass")
             }
-            .primaryActionStyle()
+            .finderPrimaryAction()
             .disabled(model.roots.isEmpty || model.trashing)
         }
     }
@@ -173,31 +173,13 @@ private struct DuplicatesProgressCard: View {
     @ObservedObject var model: DuplicatesModel
 
     var body: some View {
-        HStack(spacing: 14) {
-            VStack(alignment: .leading, spacing: 6) {
-                if model.total > 0 {
-                    ProgressView(value: Double(min(model.done, model.total)), total: Double(model.total))
-                } else {
-                    ProgressView().progressViewStyle(.linear)
-                }
-                HStack(spacing: 8) {
-                    Text(model.stage).font(.callout.weight(.medium))
-                    if model.total > 0 {
-                        Text("\(DuplicatesModel.count(model.done)) de \(DuplicatesModel.count(model.total))")
-                            .font(.callout).foregroundStyle(.secondary).monospacedDigit()
-                    }
-                }
-                if !model.current.isEmpty {
-                    Text(DuplicatesModel.abbreviate(model.current))
-                        .font(.caption.monospaced()).foregroundStyle(.secondary)
-                        .lineLimit(1).truncationMode(.middle)
-                }
-            }
-        }
-        .padding(.horizontal, 16).padding(.vertical, 12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.green.opacity(0.25)))
+        FinderProgressCard(module: .duplicates, title: model.stage.isEmpty ? "Procurando cópias…" : model.stage,
+                           bytes: 0, bytesCaption: "",
+                           fraction: model.total > 0 ? Double(min(model.done, model.total)) / Double(model.total) : nil,
+                           detail: model.total > 0
+                               ? "\(model.stage) · \(DuplicatesModel.count(model.done)) de \(DuplicatesModel.count(model.total))"
+                               : model.stage,
+                           path: model.current.isEmpty ? "" : DuplicatesModel.abbreviate(model.current)) { EmptyView() }
     }
 }
 
@@ -221,19 +203,29 @@ private struct DuplicatesEmptyState: View {
     }
 
     var body: some View {
-        VStack(spacing: 12) {
-            Spacer()
-            Image(systemName: icon)
-                .font(.system(size: 46, weight: .light))
-                .foregroundStyle(Theme.gradient)
-            Text(title).font(.title3.bold())
-            Text(message)
-                .font(.callout).foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 480)
-            Spacer()
+        FinderHero(module: .duplicates, chips: chips, title: title, message: message,
+                   buttonTitle: situation == .idle ? idleButton : "Procurar de novo",
+                   buttonDisabled: model.roots.isEmpty || model.trashing,
+                   action: { model.startScan() })
+    }
+
+    private var idleButton: String {
+        switch model.mode {
+        case .files: "Procurar duplicados"
+        case .versions: "Procurar versões"
+        case .photos: "Procurar fotos parecidas"
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var chips: [(symbol: String, tint: Color)] {
+        switch model.mode {
+        case .photos: [("photo.fill", Color(red: 1.0, green: 0.62, blue: 0.2)),
+                       ("camera.fill", Color(red: 0.35, green: 0.55, blue: 1.0)), ("sparkles", Theme.green)]
+        case .versions: [("doc.fill", Color(red: 0.35, green: 0.55, blue: 1.0)),
+                         ("clock.arrow.circlepath", Color(red: 1.0, green: 0.62, blue: 0.2)), ("film.fill", Theme.green)]
+        case .files: [("doc.fill", Color(red: 0.35, green: 0.55, blue: 1.0)),
+                      ("music.note", Color(red: 1.0, green: 0.62, blue: 0.2)), ("film.fill", Theme.green)]
+        }
     }
 
     private var icon: String {
@@ -298,7 +290,15 @@ private struct DuplicatesResults: View {
     @ObservedObject var model: DuplicatesModel
 
     var body: some View {
-        let groups = model.groups
+        VStack(spacing: 14) {
+            FinderStatCard(module: .duplicates, bytes: model.totalReclaimable,
+                           caption: "liberáveis · \(DuplicatesModel.count(model.groups.count)) grupos, "
+                               + "\(DuplicatesModel.count(model.totalCopies)) cópias") { EmptyView() }
+            list(groups: model.groups)
+        }
+    }
+
+    private func list(groups: [DupGroup]) -> some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 6) {
                 summaryBar
@@ -331,8 +331,8 @@ private struct DuplicatesResults: View {
             Divider().opacity(0.4)
             DuplicatesFooter(model: model)
         }
-        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .heroCard(tint: Module.duplicates.tint, radius: 20)
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     private var summaryBar: some View {
@@ -349,8 +349,7 @@ private struct DuplicatesResults: View {
         let g = model.groups.count
         let c = model.totalCopies
         return Text("\(DuplicatesModel.count(g)) \(g == 1 ? "grupo" : "grupos") · "
-            + "\(DuplicatesModel.count(c)) \(c == 1 ? "cópia" : "cópias") · "
-            + "\(formatBytes(model.totalReclaimable)) liberáveis")
+            + "\(DuplicatesModel.count(c)) \(c == 1 ? "cópia" : "cópias")")
             .font(.callout.weight(.semibold)).monospacedDigit()
             .lineLimit(1)
     }
@@ -427,10 +426,7 @@ private struct DuplicatesRow: View {
             if photos {
                 ThumbnailView(path: file.path, side: 52)
             } else {
-                Image(nsImage: model.icon(for: file))
-                    .resizable().interpolation(.high)
-                    .frame(width: 32, height: 32)
-                    .frame(width: 36)
+                FileIconTile(image: model.icon(for: file), tint: Module.duplicates.tint)
             }
 
             VStack(alignment: .leading, spacing: 2) {
@@ -471,7 +467,7 @@ private struct DuplicatesRow: View {
             }
             .frame(width: 52)
         }
-        .padding(.horizontal, 14).padding(.vertical, 6)
+        .padding(.horizontal, 14).padding(.vertical, 9)
         .background(selected ? Theme.green.opacity(0.10) : Color.clear)
         .contentShape(Rectangle())
         .onTapGesture(count: 2) { model.quickLook(file) }
@@ -550,7 +546,7 @@ private struct DuplicatesFooter: View {
                     Label("Mover para a Lixeira", systemImage: "trash")
                 }
             }
-            .primaryActionStyle()
+            .finderPrimaryAction()
             .fixedSize()
             .disabled(chosen.isEmpty || model.trashing)
             .opacity(chosen.isEmpty ? 0.45 : 1)

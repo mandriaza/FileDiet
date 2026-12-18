@@ -5,21 +5,26 @@ struct MaintenanceView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 16) {
-                ModuleHeader(module: .maintenance,
-                             subtitle: "Rotinas do macOS para quando algo não vai bem. Rode só o que fizer sentido.")
-                MaintenanceSummaryStrip(model: model)
-            }
-            .padding(.horizontal, 24).padding(.top, 22).padding(.bottom, 14)
-
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 10) {
+                LazyVStack(alignment: .leading, spacing: 14) {
+                    MxHero(module: .maintenance, satellites: ["memorychip", "internaldrive", "clock.arrow.circlepath"])
+                        .frame(maxWidth: .infinity)
+                    VStack(spacing: 6) {
+                        Text("Manutenção").font(.system(size: 32, weight: .bold, design: .rounded))
+                        Text("Rotinas do macOS para quando algo não vai bem. Rode só o que fizer sentido.")
+                            .font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                            .frame(maxWidth: 520)
+                    }
+                    .frame(maxWidth: .infinity).padding(.bottom, 6)
+                    MaintenanceSummaryStrip(model: model)
                     HeavyAppsCard()
+                    Text("Rotinas").font(.system(size: 20, weight: .bold, design: .rounded)).padding(.top, 10)
                     ForEach(model.tasks) { t in
                         MaintenanceTaskCard(model: model, task: t)
                     }
                 }
-                .padding(.horizontal, 24).padding(.bottom, 18)
+                .padding(28)
+                .frame(maxWidth: 980).frame(maxWidth: .infinity)
             }
             MaintenanceFooter(model: model)
         }
@@ -34,7 +39,7 @@ struct MaintenanceSummaryStrip: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 10, alignment: .top)], spacing: 10) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12, alignment: .top)], spacing: 14) {
             MaintenanceStat(title: "Memória livre", symbol: "memorychip",
                             value: model.memory.map { formatBytes($0.free) } ?? "—",
                             detail: model.memory.map { "de \(formatBytes($0.total))" }, tint: Theme.green)
@@ -43,14 +48,14 @@ struct MaintenanceSummaryStrip: View {
                             detail: model.memory.map { "\(formatBytes($0.compressed)) comprimida" }, tint: Theme.teal)
             MaintenanceStat(title: "Espaço livre", symbol: "internaldrive",
                             value: model.diskFree.map(formatBytes) ?? "—",
-                            detail: model.diskTotal.map { "de \(formatBytes($0))" }, tint: Theme.slate)
+                            detail: model.diskTotal.map { "de \(formatBytes($0))" }, tint: Module.maintenance.tint)
             MaintenanceStat(title: "Ligado há", symbol: "clock",
                             value: model.bootDate.map(Self.uptime) ?? "—",
-                            detail: model.bootDate.map { "desde \($0.formatted(date: .abbreviated, time: .shortened))" },
-                            tint: Theme.slate)
-            MaintenanceStat(title: "Snapshots locais", symbol: "clock.arrow.circlepath",
+                            detail: model.bootDate.map { "desde \($0.formatted(.dateTime.day().month(.abbreviated).hour().minute()))" },
+                            tint: Module.maintenance.tint)
+            MaintenanceStat(title: "Snapshots", symbol: "clock.arrow.circlepath",
                             value: model.snapshots.map { "\($0)" } ?? "—",
-                            detail: "do Time Machine", tint: Theme.slate)
+                            detail: "do Time Machine", tint: Module.maintenance.tint)
                 .help("Cópias locais do Time Machine no disco de inicialização.")
             }
             .frame(maxWidth: .infinity) // sem isto o HStack dava à grade só metade da largura
@@ -85,18 +90,19 @@ struct MaintenanceStat: View {
     let tint: Color
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Label(title, systemImage: symbol)
-                .font(.caption).foregroundStyle(.secondary).lineLimit(1)
-            Text(value).font(.title3.bold().monospacedDigit()).lineLimit(1).minimumScaleFactor(0.7)
-            Text(detail ?? " ").font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                MxTile(symbol: symbol, tint: tint, size: 28)
+                Text(title).font(.callout.weight(.medium)).foregroundStyle(.secondary).lineLimit(1)
+            }
+            Text(value)
+                .font(.system(size: 30, weight: .bold, design: .rounded).monospacedDigit())
+                .lineLimit(1).minimumScaleFactor(0.6)
+            Text(detail ?? " ").font(.caption).foregroundStyle(.secondary).lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 12).padding(.vertical, 9)
-        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 10))
-        .overlay(alignment: .leading) {
-            RoundedRectangle(cornerRadius: 2).fill(tint).frame(width: 3).padding(.vertical, 10)
-        }
+        .padding(16)
+        .mxCard(tint: tint)
     }
 }
 
@@ -116,11 +122,7 @@ struct MaintenanceTaskCard: View {
                     .toggleStyle(.checkbox).labelsHidden()
                     .padding(.top, 10)
                     .disabled(model.isRunning)
-                Image(systemName: task.symbol)
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(isOn ? AnyShapeStyle(Theme.gradient) : AnyShapeStyle(Color.secondary))
-                    .frame(width: 38, height: 38)
-                    .background(Theme.green.opacity(isOn ? 0.14 : 0.05), in: RoundedRectangle(cornerRadius: 9))
+                MxTile(symbol: task.symbol, tint: Module.maintenance.tint, size: 44, active: isOn)
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 8) {
                         Text(task.title).font(.headline)
@@ -156,19 +158,19 @@ struct MaintenanceTaskCard: View {
                     output: o.output,
                     isExpanded: Binding(get: { model.expanded.contains(task.id) },
                                         set: { _ in model.toggleExpanded(task.id) }))
-                    .padding(.leading, 76)
+                    .padding(.leading, 90)
             }
         }
-        .padding(14)
-        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(borderColor(state)))
+        .padding(18)
+        .mxCard(tint: Module.maintenance.tint, emphasized: isOn)
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(stateBorder(state), lineWidth: 1.5))
     }
 
-    private func borderColor(_ s: MaintenanceModel.TaskState) -> Color {
+    private func stateBorder(_ s: MaintenanceModel.TaskState) -> Color {
         switch s {
-        case .done(let o): (o.ok ? Theme.green : Color.red).opacity(0.4)
-        case .running: Theme.teal.opacity(0.6)
-        default: isOn ? Theme.green.opacity(0.3) : Color.white.opacity(0.05)
+        case .done(let o): (o.ok ? Theme.green : Color.red).opacity(0.5)
+        case .running: Theme.teal.opacity(0.7)
+        default: .clear
         }
     }
 }
@@ -267,11 +269,11 @@ struct MaintenanceFooter: View {
             Button { model.runSelected() } label: {
                 Label("Executar selecionadas", systemImage: "play.fill")
             }
-            .primaryActionStyle()
+            .heroPrimary()
             .disabled(model.isRunning || model.selected.isEmpty)
             .opacity(model.isRunning || model.selected.isEmpty ? 0.5 : 1)
         }
-        .padding(.horizontal, 24).padding(.vertical, 12)
-        .background(Theme.panel.opacity(0.6))
+        .padding(.horizontal, 28).padding(.vertical, 14)
+        .background(.bar)
     }
 }

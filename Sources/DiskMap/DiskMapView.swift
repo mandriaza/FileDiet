@@ -26,11 +26,10 @@ private struct DiskMapStartView: View {
     var body: some View {
         VStack(spacing: 26) {
             Spacer(minLength: 0)
-            DiskMapDecorRings()
-                .frame(width: 150, height: 150)
-            VStack(spacing: 6) {
+            DiskMapDecorRings().frame(width: 150, height: 150)
+            VStack(spacing: 8) {
                 Text("Descubra para onde foi o seu espaço")
-                    .font(.title3.bold())
+                    .font(.system(size: 28, weight: .bold, design: .rounded))
                 Text("O FileDiet lê as pastas, soma o tamanho de tudo e desenha um mapa que você pode explorar.")
                     .font(.callout).foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -46,7 +45,10 @@ private struct DiskMapStartView: View {
                 model.startScan()
             } label: {
                 Label("Mapear", systemImage: "chart.pie.fill")
+                    .font(.title3.weight(.semibold))
+                    .padding(.horizontal, 18).padding(.vertical, 4)
             }
+            .controlSize(.large)
             .primaryActionStyle()
             .keyboardShortcut(.defaultAction)
             Spacer(minLength: 0)
@@ -59,23 +61,25 @@ private struct DiskMapStartView: View {
         return Button {
             if c == .custom { model.chooseFolder() } else { model.choice = c }
         } label: {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 12) {
                 Image(systemName: symbol)
-                    .font(.system(size: 22, weight: .semibold))
-                    .foregroundStyle(on ? AnyShapeStyle(Theme.gradient) : AnyShapeStyle(Color.secondary))
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(on ? AnyShapeStyle(Color.white) : AnyShapeStyle(Color.secondary))
+                    .frame(width: 40, height: 40)
+                    .background(on ? AnyShapeStyle(Module.diskMap.tint.gradient) : AnyShapeStyle(Color.primary.opacity(0.08)),
+                                in: RoundedRectangle(cornerRadius: 11, style: .continuous))
                 Text(model.title(for: c)).font(.headline)
                 Text(detail)
                     .font(.caption).foregroundStyle(.secondary)
                     .lineLimit(1).truncationMode(.middle)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16)
-            .background(Theme.panel, in: RoundedRectangle(cornerRadius: 14))
+            .padding(18)
+            .diskMapCard(20, tint: on ? Module.diskMap.tint : .clear)
             .overlay(
-                RoundedRectangle(cornerRadius: 14)
-                    .strokeBorder(on ? AnyShapeStyle(Theme.gradient) : AnyShapeStyle(Color.white.opacity(0.06)),
-                                  lineWidth: on ? 2 : 1))
-            .contentShape(RoundedRectangle(cornerRadius: 14))
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .strokeBorder(on ? AnyShapeStyle(Module.diskMap.tint) : AnyShapeStyle(Color.clear), lineWidth: 2))
+            .contentShape(RoundedRectangle(cornerRadius: 20))
         }
         .buttonStyle(.plain)
     }
@@ -111,17 +115,12 @@ private struct DiskMapScanningView: View {
     var body: some View {
         VStack(spacing: 22) {
             Spacer(minLength: 0)
-            TimelineView(.animation) { t in
-                DiskMapDecorRings()
-                    .rotationEffect(.degrees(t.date.timeIntervalSinceReferenceDate * 40))
-                    .frame(width: 150, height: 150)
-            }
+            DiskMapHero(spinning: true)
             VStack(spacing: 6) {
                 Text("Mapeando…").font(.title3.bold())
-                Text(formatBytes(model.scannedBytes))
-                    .font(.system(size: 34, weight: .bold, design: .rounded))
-                    .foregroundStyle(Theme.gradient)
-                    .contentTransition(.numericText())
+                CountingBytes(bytes: model.scannedBytes)
+                    .font(.system(size: 48, weight: .bold, design: .rounded))
+                    .foregroundStyle(Module.diskMap.tint.gradient)
                 Text("\(model.scannedFiles.formatted()) arquivos lidos")
                     .font(.callout).foregroundStyle(.secondary)
                     .monospacedDigit()
@@ -131,6 +130,7 @@ private struct DiskMapScanningView: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(1).truncationMode(.middle)
                 .frame(maxWidth: 560)
+            ProgressView().progressViewStyle(.linear).tint(Module.diskMap.tint).frame(maxWidth: 320)
             Button("Cancelar") { model.cancelScan() }
                 .controlSize(.large)
             Spacer(minLength: 0)
@@ -247,8 +247,8 @@ private struct DiskMapResultView: View {
             .disabled(model.selectedCount == 0 || model.isTrashing)
             .opacity(model.selectedCount == 0 ? 0.45 : 1)
         }
-        .padding(.horizontal, 16).padding(.vertical, 10)
-        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 14))
+        .padding(.horizontal, 18).padding(.vertical, 12)
+        .diskMapCard(20, tint: Module.diskMap.tint)
     }
 }
 
@@ -318,7 +318,7 @@ private struct DiskMapListView: View {
                     Text("\(cur.children.count.formatted()) \(cur.children.count == 1 ? "item" : "itens")")
                         .font(.headline)
                     Spacer()
-                    Text(formatBytes(cur.size)).font(.headline).foregroundStyle(Theme.green)
+                    Text(formatBytes(cur.size)).font(.system(size: 20, weight: .bold, design: .rounded)).foregroundStyle(Module.diskMap.tint)
                 }
                 .padding(.horizontal, 14).padding(.vertical, 12)
                 Divider().opacity(0.4)
@@ -349,8 +349,7 @@ private struct DiskMapListView: View {
                 }
             }
         }
-        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.white.opacity(0.05)))
+        .diskMapCard(20, tint: Module.diskMap.tint)
     }
 
     private var hoveredNode: DiskMapNode? {
@@ -379,7 +378,7 @@ private struct DiskMapRow: View {
                 .help(selectable ? "Selecionar" : (node.kind == .group ? "Grupo de arquivos pequenos" : "Item protegido"))
             Image(nsImage: model.icon(for: node))
                 .resizable()
-                .frame(width: 24, height: 24)
+                .frame(width: 28, height: 28)
             VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 4) {
                     Text(node.name)
@@ -392,7 +391,7 @@ private struct DiskMapRow: View {
                 }
                 GeometryReader { g in
                     ZStack(alignment: .leading) {
-                        Capsule().fill(Color.white.opacity(0.06))
+                        Capsule().fill(Color.primary.opacity(0.08))
                         Capsule().fill(color.gradient)
                             .frame(width: max(3, g.size.width * CGFloat(Double(node.size) / Double(max(1, largest)))))
                     }
@@ -409,8 +408,8 @@ private struct DiskMapRow: View {
                 .font(.caption.bold())
                 .foregroundStyle(node.isFolder ? Color.secondary : Color.clear)
         }
-        .padding(.horizontal, 8).padding(.vertical, 6)
-        .background(hovered ? Color.white.opacity(0.07) : Color.clear, in: RoundedRectangle(cornerRadius: 8))
+        .padding(.horizontal, 10).padding(.vertical, 8)
+        .background(hovered ? Color.primary.opacity(0.08) : Color.clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .contentShape(Rectangle())
         .onTapGesture {
             if node.isFolder { model.open(node) }
@@ -428,4 +427,52 @@ private struct DiskMapRow: View {
 
 private func abbreviate(_ path: String) -> String {
     (path as NSString).abbreviatingWithTildeInPath
+}
+
+
+// MARK: - Apoio visual
+
+/// Liga uma animação declarativa contínua depois que a tela aparece.
+@MainActor
+private final class DiskMapFlag: ObservableObject {
+    @Published var on = false
+}
+
+private extension View {
+    func diskMapCard(_ radius: CGFloat = 20, tint: Color = Theme.green) -> some View {
+        background(
+            ZStack {
+                RoundedRectangle(cornerRadius: radius, style: .continuous).fill(Theme.panel)
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .fill(LinearGradient(colors: [tint.opacity(0.10), .clear], startPoint: .topLeading, endPoint: .bottomTrailing))
+            })
+        .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous)
+            .strokeBorder(Color.primary.opacity(0.08)))
+    }
+}
+
+/// Anéis decorativos com brilho atrás e respiração suave.
+private struct DiskMapHero: View {
+    var spinning = false
+    @StateObject private var flag = DiskMapFlag()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(RadialGradient(colors: [Module.diskMap.tint.opacity(0.35), .clear],
+                                     center: .center, startRadius: 10, endRadius: 150))
+                .frame(width: 300, height: 300)
+                .scaleEffect(flag.on && !reduceMotion ? 1.08 : 0.94)
+                .animation(reduceMotion ? nil : .easeInOut(duration: 2.6).repeatForever(autoreverses: true), value: flag.on)
+            DiskMapDecorRings()
+                .frame(width: 180, height: 180)
+                .rotationEffect(.degrees(spinning && flag.on && !reduceMotion ? 360 : 0))
+                .animation(spinning && !reduceMotion ? .linear(duration: 9).repeatForever(autoreverses: false) : nil, value: flag.on)
+            ModuleIcon(module: .diskMap, size: 54)
+                .shadow(color: .black.opacity(0.25), radius: 10, y: 4)
+        }
+        .frame(height: 220)
+        .onAppear { flag.on = true }
+    }
 }

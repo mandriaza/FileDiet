@@ -66,6 +66,9 @@ private struct ModuleGlow: View {
                                startRadius: 0, endRadius: r * 0.75)
                 RadialGradient(colors: [tint.opacity(0.09), .clear], center: UnitPoint(x: 1.0, y: 1.0),
                                startRadius: 0, endRadius: r * 0.6)
+                RadialGradient(colors: [Theme.teal.opacity(0.06), .clear], center: UnitPoint(x: 0.9, y: 0.05),
+                               startRadius: 0, endRadius: r * 0.4)
+                LinearGradient(colors: [.clear, .black.opacity(0.10)], startPoint: .center, endPoint: .bottom)
             }
         }
         .allowsHitTesting(false)

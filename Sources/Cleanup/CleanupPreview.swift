@@ -337,11 +337,11 @@ struct CleanupPreviewSheet: View {
     private var summaryStrip: some View {
         let s = model.summary
         return HStack(spacing: 10) {
-            CleanupStat(title: "Itens", value: s.items.formatted(), tint: Theme.teal)
-            CleanupStat(title: "Arquivos", value: s.files.formatted(), tint: Theme.slate)
-            CleanupStat(title: "Tamanho", value: formatBytes(s.bytes), tint: Theme.green)
+            CleanupStat(title: "Itens", value: s.items.formatted(), symbol: "square.stack.3d.up.fill", tint: Theme.teal)
+            CleanupStat(title: "Arquivos", value: s.files.formatted(), symbol: "doc.fill", tint: Theme.slate)
+            CleanupStat(title: "Tamanho", value: formatBytes(s.bytes), symbol: "internaldrive.fill", tint: Theme.green)
             CleanupStat(title: "Destino", value: s.destinationText.isEmpty ? "—" : s.destinationText,
-                        tint: s.byDestination.contains { $0.destination.isPermanent } ? .orange : Theme.slate)
+                        symbol: "trash.fill", tint: s.byDestination.contains { $0.destination.isPermanent } ? .orange : Theme.slate)
         }
     }
 

@@ -26,7 +26,8 @@ extension View {
     /// Botão de ação principal: vidro com destaque verde no macOS 26, gradiente verde antes.
     @ViewBuilder
     func primaryActionStyle() -> some View {
-        if #available(macOS 26, *) {
+        // O render sem janela (testes) sai todo em branco com vidro: lá usa o botão antigo.
+        if #available(macOS 26, *), ProcessInfo.processInfo.environment["FILEDIET_RENDER_SIZE"] == nil {
             self.buttonStyle(GlassPrimaryButtonStyle())
         } else {
             self.buttonStyle(LegacyPrimaryButtonStyle())

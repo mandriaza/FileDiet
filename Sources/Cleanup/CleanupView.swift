@@ -8,7 +8,7 @@ struct CleanupView: View {
             VStack(alignment: .leading, spacing: 16) {
                 ModuleHeader(module: .cleanup,
                              subtitle: "Caches, logs e restos que ocupam espaço sem necessidade.")
-                CleanupControlBar(model: model)
+                if model.hasResults || model.isCleaning { CleanupControlBar(model: model) }
             }
             .padding(.horizontal, 24).padding(.top, 22).padding(.bottom, 14)
 
@@ -16,7 +16,7 @@ struct CleanupView: View {
                 CleanupEmptyState(model: model)
             } else {
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 10) {
+                    LazyVStack(alignment: .leading, spacing: 14) {
                         if let r = model.report { CleanupReportBanner(report: r, dismiss: model.dismissReport) }
                         if model.needsFullDiskAccess { CleanupAccessBanner(model: model) }
                         CleanupSummaryStrip(model: model)
@@ -73,20 +73,48 @@ struct CleanupEmptyState: View {
     @ObservedObject var model: CleanupModel
 
     var body: some View {
-        VStack(spacing: 14) {
-            Spacer()
-            Image(systemName: model.isScanning ? "magnifyingglass" : "trash.circle")
-                .font(.system(size: 56, weight: .light))
-                .foregroundStyle(Theme.gradient)
-                .symbolEffect(.pulse, isActive: model.isScanning)
-            Text(model.isScanning ? "Procurando o que pode ser limpo…" : "Nenhum escaneamento ainda")
-                .font(.title3.bold())
-            Text("O FileDiet mede caches, logs, temporários e restos do Xcode. Nada é apagado sem a sua confirmação.")
-                .font(.callout).foregroundStyle(.secondary)
-                .multilineTextAlignment(.center).frame(maxWidth: 420)
-            Spacer()
+        VStack(spacing: 18) {
+            Spacer(minLength: 0)
+            LayeredHeroIllustration(module: .cleanup, satellites: [
+                ("doc.text.fill", Color(red: 0.35, green: 0.55, blue: 1.0)),
+                ("archivebox.fill", Color(red: 1.0, green: 0.62, blue: 0.2)),
+                ("trash.fill", Theme.green),
+                ("hammer.fill", Color(red: 0.7, green: 0.45, blue: 0.95)),
+            ])
+            if model.isScanning {
+                VStack(spacing: 12) {
+                    Text("Procurando o que pode ser limpo…")
+                        .font(.system(size: 28, weight: .bold, design: .rounded))
+                    ProgressView(value: model.progress).tint(Theme.green).frame(width: 320)
+                    Text(model.status).font(.callout).foregroundStyle(.secondary)
+                        .lineLimit(1).truncationMode(.middle).frame(maxWidth: 460)
+                    Button("Cancelar") { model.cancelScan() }
+                        .buttonStyle(.borderless).foregroundStyle(.secondary)
+                }
+            } else {
+                VStack(spacing: 8) {
+                    Text("Libere espaço sem medo")
+                        .font(.system(size: 32, weight: .bold, design: .rounded))
+                    Text("Caches, logs, temporários e restos do Xcode. Nada é apagado sem a sua confirmação.")
+                        .font(.title3).foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center).frame(maxWidth: 480)
+                    if !model.status.isEmpty {
+                        Text(model.status).font(.callout).foregroundStyle(.secondary)
+                    }
+                }
+                Button { model.scan() } label: {
+                    Label("Escanear", systemImage: "magnifyingglass")
+                        .font(.system(size: 17, weight: .semibold, design: .rounded))
+                        .padding(.horizontal, 22).padding(.vertical, 6)
+                }
+                .primaryActionStyle()
+                .keyboardShortcut("r")
+                .padding(.top, 4)
+            }
+            Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity)
+        .padding(.bottom, 24)
     }
 }
 
@@ -132,10 +160,8 @@ struct CleanupReportBanner: View {
                 .font(.callout)
             }
         }
-        .padding(14)
-        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12)
-            .strokeBorder((report.failures.isEmpty ? Theme.green : Color.orange).opacity(0.35)))
+        .padding(18)
+        .widgetCard(tint: report.failures.isEmpty ? Theme.green : .orange, tintOpacity: 0.18)
     }
 
     static func lines(_ r: CleanupReport) -> [String] {
@@ -178,9 +204,8 @@ struct CleanupAccessBanner: View {
             Spacer()
             Button("Abrir Ajustes") { model.openFullDiskAccessSettings() }
         }
-        .padding(14)
-        .background(Color.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.orange.opacity(0.3)))
+        .padding(16)
+        .widgetCard(tint: .orange, tintOpacity: 0.18)
     }
 }
 
@@ -188,38 +213,44 @@ struct CleanupSummaryStrip: View {
     @ObservedObject var model: CleanupModel
 
     var body: some View {
-        HStack(spacing: 10) {
-            CleanupStat(title: "Pode ser limpo", value: formatBytes(model.junkBytes), tint: Theme.teal)
-            CleanupStat(title: "Seguro de apagar", value: formatBytes(model.safeBytes), tint: Theme.green)
+        HStack(spacing: 12) {
+            CleanupStat(title: "Pode ser limpo", value: formatBytes(model.junkBytes),
+                        symbol: "sparkles", tint: Theme.teal)
+            CleanupStat(title: "Seguro de apagar", value: formatBytes(model.safeBytes),
+                        symbol: "checkmark.shield.fill", tint: Theme.green)
             if let d = model.disk {
-                CleanupStat(title: "Espaço livre", value: formatBytes(d.free), tint: Theme.slate)
+                CleanupStat(title: "Espaço livre", value: formatBytes(d.free),
+                            symbol: "internaldrive.fill", tint: Color(red: 0.35, green: 0.55, blue: 1.0))
             }
-            CleanupStat(title: "Snapshots locais",
-                        value: model.snapshots.map { "\($0.count)" } ?? "—", tint: Theme.slate)
+            CleanupStat(title: "Snapshots locais", value: model.snapshots.map { "\($0.count)" } ?? "—",
+                        symbol: "clock.arrow.circlepath", tint: Color(red: 0.7, green: 0.45, blue: 0.95))
                 .help("Cópias locais do Time Machine. O macOS as apaga sozinho quando precisa de espaço; "
                       + "aqui é só informativo.")
         }
-        .padding(.bottom, 4)
+        .padding(.bottom, 6)
     }
 }
 
 struct CleanupStat: View {
     let title: String
     let value: String
+    let symbol: String
     let tint: Color
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.75)
-                .help(title)
-            Text(value).font(.title3.bold().monospacedDigit()).foregroundStyle(tint == Theme.slate ? .primary : tint)
+        VStack(alignment: .leading, spacing: 10) {
+            TintedSquareIcon(symbol: symbol, tint: tint, size: 34)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(value)
+                    .font(.system(size: 28, weight: .bold, design: .rounded).monospacedDigit())
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                Text(title).font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.75)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 10))
-        .overlay(alignment: .leading) {
-            RoundedRectangle(cornerRadius: 2).fill(tint).frame(width: 3).padding(.vertical, 10)
-        }
+        .padding(16)
+        .widgetCard(tint: tint)
+        .help(title)
     }
 }
 
@@ -260,12 +291,12 @@ struct CleanupCategoryCard: View {
 
     var body: some View {
         DisclosureGroup(isExpanded: model.expandedBinding(category.id)) {
-            details.padding(.top, 8)
+            details.padding(.top, 12)
         } label: {
             header
         }
-        .padding(.vertical, 12).padding(.horizontal, 14)
-        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12))
+        .padding(.vertical, 16).padding(.horizontal, 18)
+        .widgetCard(tint: category.selectable ? Theme.teal : Theme.slate, tintOpacity: 0.08)
         .opacity(category.selectable ? 1 : 0.78)
     }
 
@@ -274,11 +305,8 @@ struct CleanupCategoryCard: View {
             CleanupCheckbox(state: category.selectable ? model.state(of: category) : .off,
                             enabled: category.selectable) { model.toggle(category) }
                 .help(category.selectable ? (category.needsAdmin ? Self.adminHelp : "Marcar para limpar") : hint)
-            Image(systemName: category.target.symbol)
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(category.selectable ? AnyShapeStyle(Theme.gradient) : AnyShapeStyle(Color.secondary))
-                .frame(width: 34, height: 34)
-                .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 8))
+            TintedSquareIcon(symbol: category.target.symbol,
+                             tint: category.selectable ? Theme.teal : Theme.slate, size: 40)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
                     Text(category.target.name).font(.headline)
@@ -295,7 +323,7 @@ struct CleanupCategoryCard: View {
             Spacer(minLength: 12)
             VStack(alignment: .trailing, spacing: 2) {
                 Text(formatBytes(category.bytes) + (category.partial ? "+" : ""))
-                    .font(.headline.monospacedDigit())
+                    .font(.system(size: 20, weight: .bold, design: .rounded).monospacedDigit())
                 Text(cleanupFilesText(category.files)).font(.caption).foregroundStyle(.secondary)
             }
             FinderButton(paths: category.existing)
@@ -422,8 +450,8 @@ struct CleanupItemRow: View {
             Text(formatBytes(bytes)).font(.callout.monospacedDigit()).frame(minWidth: 70, alignment: .trailing)
             FinderButton(paths: paths)
         }
-        .padding(.vertical, 5)
-        .overlay(alignment: .bottom) { Divider().opacity(0.4) }
+        .padding(.vertical, 8)
+        .overlay(alignment: .bottom) { Divider().opacity(0.3) }
     }
 }
 

@@ -400,3 +400,13 @@ aparece ligado na lista, mas a liberação não vale para a cópia nova.
 - [ ] Conferência minha na janela real ativa, tela a tela, nos modos claro e escuro, corrigindo o que destoar.
 - [ ] Release com as duas coisas juntas (visual e assinatura fixa). Depois, o dono reinstala uma vez e libera o
       Acesso Total ao Disco pela última vez.
+
+- Estado em 2026-12-18 16:45:
+  - Feito: correções de Ajustes (interruptores à direita), Manutenção (grade de 5 e rótulos curtos), Privacidade ("Nada marcado") e Duplicados e Grandes (herói compacto com `ViewThatFits`).
+  - Conferido na janela real: tamanho médio e tela cheia, nas 13 telas.
+  - Falta:
+    - Janela pequena: o arrasto falhou, então conferir pelo render em 780x520 (`Tools/selftest.sh --render`).
+    - Modo claro.
+    - Agente do Mapa do disco e dos Itens de início ainda rodando.
+    - Release 0.10.0, já assinada com o certificado fixo.
+    - O dono instala do zero (o app antigo está na Lixeira e o acesso foi zerado) e libera o Acesso Total ao Disco.
