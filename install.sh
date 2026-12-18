@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 ./build.sh
 pkill -x FileDiet 2>/dev/null || true
 rm -rf /Applications/FileDiet.app
-ditto build/FileDiet.app /Applications/FileDiet.app
+ditto build/app.noindex/FileDiet.app /Applications/FileDiet.app
 codesign -v /Applications/FileDiet.app
 open /Applications/FileDiet.app
 

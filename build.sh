@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Compila o FileDiet e monta build/FileDiet.app (assinado ad-hoc).
+# Compila o FileDiet e monta build/app.noindex/FileDiet.app (assinado ad-hoc).
 set -euo pipefail
 
 cd "$(dirname "$0")"
 
-APP="build/FileDiet.app"
+APP="build/app.noindex/FileDiet.app"
 BIN="$APP/Contents/MacOS/FileDiet"
 
 rm -rf "$APP"
@@ -32,7 +32,8 @@ else
     codesign --force -s - "$APP"
 fi
 
-# A cópia em build/ não deve aparecer no Launchpad ao lado da instalada.
+# A cópia de teste não deve aparecer no Launchpad ao lado da instalada. Ela fica numa pasta .noindex:
+# sem isso o Spotlight a indexa e a registra de novo sozinho em segundos (achado em 2026-12-18).
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u "$APP" >/dev/null 2>&1 || true
 
 echo "OK: $APP"

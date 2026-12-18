@@ -18,7 +18,7 @@ NOTES="$(cd "$(dirname "$NOTES")" && pwd)/$(basename "$NOTES")"
 cd "$(dirname "$0")"
 
 TAG="v$VERSION"
-APP="build/FileDiet.app"
+APP="build/app.noindex/FileDiet.app"
 ZIP="FileDiet-$VERSION.zip"
 SUM="$ZIP.sha256"
 CERT="FileDiet Signing"

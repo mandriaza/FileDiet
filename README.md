@@ -166,7 +166,7 @@ As versões publicadas desde a 0.3.1 são assinadas ad-hoc (sem certificado). Ne
 Precisa só das **Command Line Tools** (`xcode-select --install`), sem Xcode.
 
 ```sh
-./build.sh        # compila e monta build/FileDiet.app
+./build.sh        # compila e monta build/app.noindex/FileDiet.app
 ./install.sh      # compila, fecha o app aberto, instala em /Applications e abre
 ```
 
