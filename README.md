@@ -26,6 +26,7 @@ O FileDiet reúne onze ferramentas numa só janela. Nada é apagado nem alterado
 
 - Um clique mede caches, logs, temporários e restos de desenvolvimento em poucos segundos.
 - Resume o lixo encontrado, a maior categoria e o espaço livre no disco.
+- **Onde está o espaço:** as maiores pastas da sua pasta pessoal, descendo até a subpasta culpada (ex.: Filmes › CapCut › Projects); um clique abre o Mapa do disco já nela.
 - **Limpar agora** leva para a Lixeira só o que é marcado como *Seguro*.
 - Atalhos para os outros módulos quando você quiser ir além.
 
@@ -38,6 +39,7 @@ O FileDiet reúne onze ferramentas numa só janela. Nada é apagado nem alterado
 - Cada item recebe um selo **Seguro**, **Cuidado** ou **Não mexer**; só os seguros vêm marcados.
 - Abra uma categoria para escolher subpasta por subpasta, ou mostre qualquer uma no Finder.
 - **Itens de sistema** (caches do sistema, logs do sistema e atualizações baixadas, em `/Library` e `/private/var/log`) aparecem com o selo **Administrador** e vêm sempre desmarcados. Se você marcar, o macOS pede a sua senha e eles são apagados de vez, sem passar pela Lixeira (são do sistema). Só o conteúdo de uma lista fechada de pastas pode ser apagado assim; caches do próprio macOS (`com.apple.*`) aparecem bloqueados.
+- **Caches fora do lugar de costume:** o cache do CapCut e do Adobe Premiere e qualquer pasta de cache de 100 MB+ em Application Support, Filmes, Música, Imagens e Documentos. Se o app dono do cache estiver aberto, o item fica bloqueado até você fechá-lo.
 - Mostra também o que fica fora do alcance (swap, dados de apps) e os snapshots locais do Time Machine, só para informar.
 
 <p align="center"><img src="docs/screenshots/limpeza.png" width="900" alt="Limpeza do sistema"></p>
@@ -63,6 +65,7 @@ O FileDiet reúne onze ferramentas numa só janela. Nada é apagado nem alterado
 ### Duplicados
 
 - **Arquivos idênticos:** compara o conteúdo (tamanho, primeiros 64 KB e SHA-256 completo), então acha cópias com nomes diferentes. Mostra os grupos pelo espaço que dá para liberar e já deixa marcado tudo menos a cópia mais antiga.
+- **Versões repetidas:** o mesmo arquivo salvo ou exportado várias vezes na mesma pasta ("Video(1).mov", "Video(2).mov", "Video copy.mov"). Nada vem marcado; a versão mais recente é sugerida para ficar.
 - **Fotos semelhantes:** usa o reconhecimento de imagem do macOS para achar cópias, versões redimensionadas e fotos em sequência, em três níveis de semelhança. Nada vem marcado; a foto de maior resolução é sugerida para ficar.
 - **Clones APFS:** cópias feitas pelo Finder em discos APFS dividem o mesmo espaço com o original. O FileDiet reconhece esses clones, marca com o selo *Clone* e não conta como espaço liberável o que não seria liberado de verdade.
 - Nunca deixa apagar todas as cópias de um grupo, ignora links físicos (apagar um não liberaria espaço) e não lê arquivos que só existem na nuvem. A biblioteca do app Fotos fica de fora.
@@ -158,7 +161,7 @@ As versões publicadas desde a 0.3.1 são assinadas ad-hoc (sem certificado). Ne
 4. Como ele não é notarizado pela Apple, o macOS bloqueia a primeira abertura. Tente abrir uma vez e depois vá em
    **Ajustes do Sistema → Privacidade e Segurança** e clique em **Abrir Mesmo Assim**.
 5. Para medir tudo (inclusive a Lixeira e caches de outros apps), dê **Acesso Total ao Disco** ao FileDiet em
-   **Ajustes do Sistema → Privacidade e Segurança → Acesso Total ao Disco** e reabra o app.
+   **Ajustes do Sistema → Privacidade e Segurança → Acesso Total ao Disco**. O botão "Liberar Acesso Total ao Disco" do app abre essa lista com um guia e percebe sozinho quando o acesso chega.
 6. Da versão 0.3 em diante, o app se atualiza sozinho (veja acima), sem repetir esses passos.
 
 ## Compilar do código
@@ -214,7 +217,7 @@ build.sh           compila e assina · install.sh instala em /Applications · re
 - [x] v0.5.1: corrige o app que fechava logo ao abrir.
 - [x] v0.5.2: clones APFS nos Duplicados, conferência dos arquivos antes de apagar, app mais leve e telas que se ajustam à largura da janela.
 - [x] v0.5.3: Mapa do disco com a lista ao lado do gráfico e resumo da Manutenção na largura toda.
-- [ ] v0.6 — detecção mais inteligente: caches fora de ~/Library/Caches (CapCut, Premiere, navegadores) ✓, versões repetidas nos Duplicados ✓, "onde está o espaço" no Escaneamento rápido, Acesso Total ao Disco guiado e textos que não quebram em nenhum tamanho de janela.
+- [x] v0.6: detecção mais inteligente: caches fora de ~/Library/Caches (CapCut, Premiere, navegadores), versões repetidas nos Duplicados, "Onde está o espaço" no Escaneamento rápido, Acesso Total ao Disco guiado e textos que não cortam na janela mínima.
 - [ ] v0.7 — interface mais caprichada: animações no escaneamento, transições entre módulos, números animados e comemoração ao terminar a limpeza.
 - [ ] Depois: exportar relatório em Markdown pelo menu e prévia também no Escaneamento rápido.
 
