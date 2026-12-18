@@ -103,7 +103,8 @@ final class MonitorModel: ObservableObject {
     }
 
     private func measureTrashIfDue(now: Date) {
-        guard alertsEnabled else { return }
+        // Sem o Acesso Total, ler a Lixeira faz o macOS pedir pastas: só mede depois do acesso.
+        guard alertsEnabled, FullDiskAccess.isGranted() else { return }
         if let last = lastTrashCheck, now.timeIntervalSince(last) < 30 * 60 { return }
         lastTrashCheck = now
         let path = NSHomeDirectory() + "/.Trash"
