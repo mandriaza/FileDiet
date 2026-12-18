@@ -68,6 +68,11 @@ enum SelfTest {
                 CleanupCelebration(bytes: 7_540_000_000, frozenElapsed: 0.7)
             })
         },
+        "sidebar-icons": { _ in
+            AnyView(List(Module.allCases) { m in
+                Label { Text(m.title) } icon: { ModuleIcon(module: m, size: 22) }.padding(.vertical, 2)
+            }.frame(width: 240))
+        },
         "app-updates-empty": { _ in AnyView(AppUpdatesView(model: AppUpdatesModel())) },
     ]
 

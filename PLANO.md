@@ -252,8 +252,9 @@ Passos (um por vez; cada um termina compilando, com a tela renderizada no modo d
       só o selo. Tela de teste `celebration`. Testado: render com o confete no ar.
       **Roteiro para o dono:** limpar algo pequeno no Escaneamento rápido ou na Limpeza → confete e selo
       "X liberados" aparecem e somem sozinhos; dá para clicar na janela durante a celebração.
-- [ ] **Passo 6 — Ícones com profundidade:** ícones dos módulos na barra lateral e nos cabeçalhos com
-      gradiente, brilho e sombra.
+- [x] **Passo 6 — Ícones com profundidade (2026-12-18):** `ModuleIcon` (quadrado na cor do módulo, luz no
+      topo, sombra, borda clara, símbolo cheio de `Module.iconSymbol`) na barra lateral (22 pt) e no
+      `ModuleHeader` (44 pt). Tela de teste `sidebar-icons`. Testado: render da barra e de um cabeçalho.
 - [ ] **Passo 7 — Sons discretos (opcional, desligado por padrão em Ajustes):** som curto ao terminar
       escaneamento e limpeza.
 - Prints do README (hoje da 0.5.3, com a barra lateral) refeitos de uma vez ao publicar a 0.7, com todos os efeitos.

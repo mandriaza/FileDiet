@@ -265,11 +265,7 @@ struct ModuleHeader: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: module.symbol)
-                .font(.system(size: 26, weight: .semibold))
-                .foregroundStyle(Theme.gradient)
-                .frame(width: 44, height: 44)
-                .background(Theme.green.opacity(0.12), in: RoundedRectangle(cornerRadius: 11))
+            ModuleIcon(module: module, size: 44)
             VStack(alignment: .leading, spacing: 2) {
                 Text(module.title).font(.title2.bold())
                 Text(subtitle).font(.callout).foregroundStyle(.secondary)

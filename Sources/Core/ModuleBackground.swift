@@ -1,6 +1,23 @@
 import SwiftUI
 
 extension Module {
+    /// Símbolo do ícone colorido (versões cheias, sem moldura própria, que ficam melhor no quadrado).
+    var iconSymbol: String {
+        switch self {
+        case .smartScan: "sparkles"
+        case .cleanup: "trash.fill"
+        case .uninstaller: "xmark.bin.fill"
+        case .largeFiles: "doc.badge.clock.fill"
+        case .duplicates: "doc.on.doc.fill"
+        case .diskMap: "chart.pie.fill"
+        case .startup: "power"
+        case .maintenance: "wrench.and.screwdriver.fill"
+        case .privacy: "hand.raised.fill"
+        case .security: "lock.shield.fill"
+        case .appUpdates: "arrow.triangle.2.circlepath"
+        }
+    }
+
     /// Cor própria do módulo, usada no fundo vivo da janela.
     var tint: Color {
         switch self {
@@ -51,5 +68,28 @@ private struct ModuleGlow: View {
             }
         }
         .allowsHitTesting(false)
+    }
+}
+
+/// Ícone do módulo com profundidade: quadrado arredondado na cor do módulo, luz no topo, sombra embaixo
+/// e o símbolo em branco. Usado na barra lateral e no cabeçalho de cada módulo.
+struct ModuleIcon: View {
+    let module: Module
+    let size: CGFloat
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: size * 0.27, style: .continuous)
+        ZStack {
+            shape.fill(module.tint)
+                .shadow(color: module.tint.opacity(0.4), radius: size * 0.18, y: size * 0.07)
+            shape.fill(LinearGradient(colors: [.white.opacity(0.32), .clear, .black.opacity(0.14)],
+                                      startPoint: .top, endPoint: .bottom))
+            shape.strokeBorder(.white.opacity(0.18), lineWidth: max(0.5, size * 0.025))
+            Image(systemName: module.iconSymbol)
+                .font(.system(size: size * 0.5, weight: .semibold))
+                .foregroundStyle(.white)
+                .shadow(color: .black.opacity(0.2), radius: size * 0.05, y: size * 0.03)
+        }
+        .frame(width: size, height: size)
     }
 }

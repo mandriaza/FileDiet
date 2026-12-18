@@ -56,7 +56,9 @@ struct RootView: View {
     var body: some View {
         NavigationSplitView {
             List(Module.allCases, selection: $nav.selection) { m in
-                Label(m.title, systemImage: m.symbol).tag(m)
+                Label { Text(m.title) } icon: { ModuleIcon(module: m, size: 22) }
+                    .padding(.vertical, 2)
+                    .tag(m)
             }
             .navigationSplitViewColumnWidth(min: 200, ideal: 220)
             .safeAreaInset(edge: .bottom) {
