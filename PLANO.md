@@ -390,7 +390,7 @@ aparece ligado na lista, mas a liberação não vale para a cópia nova.
 - [ ] 5. Dono: depois da 0.9.1, liberar o acesso uma última vez. Conferir que a 0.9.2 chega e o acesso continua.
 
 
-## v0.10 — Visual de primeira em tudo (código pronto 2026-12-18; 13 telas conferidas na janela real; falta: Mapa e Itens de início — agente ainda rodando —, release, dono reinstala e libera o acesso)
+## v0.10 — Visual de primeira em tudo (publicada 2026-12-18)
 - [ ] Limpeza do sistema e Desinstalador: herói, cartões estilo widget, linhas com ícone colorido.
 - [ ] Grandes e antigos e Duplicados: mesmo padrão; números grandes e grupos claros.
 - [ ] Mapa do disco (gráfico com cores vivas e animação de entrada) e Itens de início.
@@ -410,3 +410,5 @@ aparece ligado na lista, mas a liberação não vale para a cópia nova.
     - Agente do Mapa do disco e dos Itens de início ainda rodando.
     - Release 0.10.0, já assinada com o certificado fixo.
     - O dono instala do zero (o app antigo está na Lixeira e o acesso foi zerado) e libera o Acesso Total ao Disco.
+
+- 2026-12-18: v0.10.0 publicada (visual, assinatura fixa, permissões só quando precisa, guia do Acesso Total). Pendente: conferir o modo claro e a tela de comemoração na janela real; reduzir a CPU do Escaneamento rápido (~35%).

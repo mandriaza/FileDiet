@@ -20,7 +20,7 @@
 
 O FileDiet reúne onze ferramentas numa só janela. Nada é apagado nem alterado sem você ver e confirmar.
 
-<sub>Capturas da versão 0.7, feitas pelo próprio app (`Tools/capturas.sh`) com dados de demonstração; a da barra de menus é da 0.5.3.</sub>
+<sub>Capturas da versão 0.10, tiradas da janela real no macOS 27 (modo escuro); a da barra de menus é da 0.5.3.</sub>
 
 ### Escaneamento rápido
 
@@ -164,8 +164,10 @@ As versões publicadas desde a 0.3.1 são assinadas ad-hoc (sem certificado). Ne
 3. O app é para Macs com **Apple Silicon** e **macOS 14 ou mais novo**.
 4. Como ele não é notarizado pela Apple, o macOS bloqueia a primeira abertura. Tente abrir uma vez e depois vá em
    **Ajustes do Sistema → Privacidade e Segurança** e clique em **Abrir Mesmo Assim**.
-5. Para medir tudo (inclusive a Lixeira e caches de outros apps), dê **Acesso Total ao Disco** ao FileDiet em
-   **Ajustes do Sistema → Privacidade e Segurança → Acesso Total ao Disco**. O botão "Liberar Acesso Total ao Disco" do app abre essa lista com um guia e percebe sozinho quando o acesso chega.
+5. Na primeira varredura, o macOS pergunta pelas pastas Mesa, Documentos e Downloads: toque em **Permitir**.
+   Para medir também a Lixeira, o Mail, o Safari e os dados de outros apps, toque em **Liberar acesso** no aviso do módulo:
+   os Ajustes abrem no meio da tela com um guia ao lado (no macOS 27, escolha **Ignorar Proteções do Sistema**, não "Escolher Pastas").
+   O FileDiet percebe sozinho quando o acesso chega.
 6. Da versão 0.3 em diante, o app se atualiza sozinho (veja acima), sem repetir esses passos.
 
 ## Compilar do código
@@ -226,6 +228,7 @@ build.sh           compila e assina · install.sh instala em /Applications · re
 - [x] v0.7.1: um pedido de permissão só (Acesso Total ao Disco, explicado nas boas-vindas); nada de pedidos soltos por pasta, e a lista de itens de sessão só com o botão.
 - [x] v0.9: visual novo: barra lateral em seções com o disco em anel, Escaneamento rápido refeito, tela de resultado da limpeza.
 - [x] v0.8: segue a aparência do sistema (claro ou escuro) e usa Liquid Glass no macOS 26 ou mais novo (botões, faixa de versão, barra lateral).
+- [x] v0.10: visual de primeira em todos os módulos (cartões no estilo dos widgets da Apple, ilustrações animadas, números grandes); assinatura fixa, para o macOS não esquecer as permissões a cada versão; permissões pedidas só quando precisa (primeiro as pastas Mesa, Documentos e Downloads; o Acesso Total ao Disco só para Lixeira, Mail, Safari e dados de outros apps), com um guia ao lado dos Ajustes.
 - [ ] Depois: exportar relatório em Markdown pelo menu e prévia também no Escaneamento rápido.
 
 Detalhes e decisões de projeto no [PLANO.md](PLANO.md).
