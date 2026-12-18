@@ -8,3 +8,11 @@
 - **Como evitar:** o app compilado fica em `build/app.noindex/` (o Spotlight ignora pastas `.noindex`);
   o modo sem janela roda por `Tools/scan.sh`, que copia só o executável para fora do `.app`. Regra do dono:
   nunca duas cópias no Launchpad, nem em teste.
+
+## 2026-12-18 — Janela inteira renderizada fora da tela não serve para capturas
+- **O que houve:** tentei gerar as capturas do README renderizando a `RootView` inteira no modo `--render`.
+- **Causa:** a barra lateral (List de sidebar) usa material com vibrancy, que `cacheDisplay` não desenha:
+  os nomes dos módulos saem quase invisíveis e a linha selecionada fica preta. Além disso, o escaneamento
+  real mostra pastas pessoais do dono.
+- **Como evitar:** o modo de teste serve para conferir telas de módulos isoladas; capturas da janela
+  inteira para o README só da janela real, com dados de demonstração.
