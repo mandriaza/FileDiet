@@ -18,7 +18,9 @@ final class UpdaterModel: ObservableObject {
     }
 
     /// Intervalo entre verificações automáticas com o app aberto (ao abrir, verifica sempre).
-    static let interval: TimeInterval = 4 * 60 * 60
+    static let interval: TimeInterval = 15 * 60
+    /// Ao voltar para o app: verifica se a última verificação tem mais que isto.
+    static let activeInterval: TimeInterval = 5 * 60
 
     @Published var autoCheck: Bool {
         didSet { defaults.set(autoCheck, forKey: Key.autoCheck) }
@@ -78,8 +80,8 @@ final class UpdaterModel: ObservableObject {
 
     // MARK: Verificação
 
-    /// Ao abrir o app e depois a cada hora (o app pode ficar aberto por dias): verifica se a opção estiver
-    /// ligada e a última verificação tiver mais de 24 h.
+    /// Ao abrir o app, a cada 15 min com ele aberto e ao voltar para ele (5 min desde a última): a faixa de
+    /// versão nova aparece logo depois da release. Fica bem abaixo do limite da API do GitHub (60/h).
     func checkOnLaunch() {
         guard !launchChecked else { return }
         launchChecked = true
@@ -87,16 +89,20 @@ final class UpdaterModel: ObservableObject {
             // Ao abrir: verifica sempre (com a opção ligada), para a faixa de versão nova aparecer logo.
             if let self, self.autoCheck, !self.isBusy { self.check(manual: false) }
             while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(60 * 60))
+                try? await Task.sleep(for: .seconds(5 * 60))
                 self?.checkIfDue()
             }
         }
+        NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil,
+                                               queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.checkIfDue(after: Self.activeInterval) }
+        }
     }
 
-    private func checkIfDue() {
+    private func checkIfDue(after interval: TimeInterval = UpdaterModel.interval) {
         guard autoCheck, !isBusy, window == nil else { return }
         let last = defaults.double(forKey: Key.lastCheck)
-        guard Date().timeIntervalSince1970 - last >= Self.interval else { return }
+        guard Date().timeIntervalSince1970 - last >= interval else { return }
         check(manual: false)
     }
 

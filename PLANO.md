@@ -335,3 +335,30 @@ quando a pessoa toca no botão que explica o pedido.
       `GlassEffectContainer` só na camada de controles e navegação (Materials: "não use Liquid Glass na camada
       de conteúdo" — os cartões ficam sem vidro) e em botões flutuantes, `.buttonStyle(.glass/.glassProminent)`, faixa de
       atualização e celebração em vidro; seguir a aparência do sistema (claro/escuro). macOS 14–25 fica como hoje.
+
+
+## v0.9 — Interface de primeira (pedido do dono, 2026-12-18)
+O dono quer a interface **linda, "stunning"**, no mínimo no nível do CleanMyMac, que é a régua de qualidade. Não é para copiar
+arte, nomes ou telas dele. Hoje falta direção visual: as telas foram feitas só com a HIG como base, sem referência de
+acabamento.
+
+**Referências (onde buscar):**
+- Apple HIG local: `~/Claude/Apple HIG/paginas/` (Materials, Color, Typography, Layout, Motion, Icons).
+- Apps da própria Apple no macOS 26: Ajustes do Sistema › Armazenamento, Fotos, Música, Saúde/Fitness para cartões,
+  números grandes e animações.
+- CleanMyMac, como régua: telas cheias de um assunto só, ilustração grande por módulo, poucos números enormes, um botão
+  central, resultado em tela própria. Serve de comparação de nível, não de modelo.
+
+**Passos:**
+- [x] Atualizador: verifica ao abrir, ao voltar para o app (5 min) e a cada 15 min. Antes eram 4 h, e a faixa não
+      aparecia logo depois da release.
+- [x] Ajustes como item da barra lateral, acima do disco, abrindo dentro da janela. A janela separada ficava escondida
+      atrás e parecia que nada acontecia.
+- [ ] 1 — Sistema visual: escala de tipos, espaçamentos, raios, cores por módulo e materiais (vidro só em
+      controles). Um arquivo `Sources/Core/Design.swift` como fonte única.
+- [ ] 2 — Tela de resultado da limpeza: tela própria em vez do selo com confete (que o dono achou bugado).
+      Anel animado, valor liberado contando, disco antes e depois, botão "Pronto".
+- [ ] 3 — Tela inicial de cada módulo no padrão "uma ideia por tela": ilustração grande, frase curta, um botão.
+- [ ] 4 — Listas e resultados: menos texto miúdo, grupos claros, números grandes.
+- [ ] 5 — Revisão visual na janela real ativa (computer-use com permissão do dono), módulo a módulo, comparando
+      com a régua.

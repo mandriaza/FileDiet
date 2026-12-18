@@ -25,7 +25,7 @@ struct FileDietApp: App {
 
     var body: some Scene {
         Window("FileDiet", id: "main") {
-            RootView(models: models, nav: nav)
+            RootView(models: models, nav: nav, monitor: monitor)
                 .frame(minWidth: 900, minHeight: 600)
                 .task { models.updater.checkOnLaunch() }
         }
@@ -50,6 +50,7 @@ struct RootView: View {
     let models: AppModels
     /// Só a seleção da barra lateral: muda pouco. O disco do rodapé fica em `DiskFooter`.
     @ObservedObject var nav: Navigation
+    var monitor: MonitorModel? = nil
     @ObservedObject private var fda = FullDiskAccessGuide.shared
     @ObservedObject private var welcome = WelcomeState.shared
 
@@ -63,13 +64,21 @@ struct RootView: View {
             .navigationSplitViewColumnWidth(min: 200, ideal: 220)
             .safeAreaInset(edge: .bottom) {
                 VStack(alignment: .leading, spacing: 0) {
+                    if monitor != nil {
+                        SidebarSettingsButton(updater: models.updater, selected: nav.showSettings) {
+                            nav.selection = nil
+                            nav.showSettings = true
+                        }
+                        Divider()
+                    }
                     DiskFooter()
-                    Divider()
-                    SidebarSettingsButton(updater: models.updater)
                 }
             }
         } detail: {
             Group {
+                if nav.showSettings, let monitor {
+                    InlineSettings(model: models.updater, monitor: monitor)
+                } else {
                 switch nav.selection ?? .smartScan {
                 case .smartScan: SmartScanView(model: models.cleanup, navigate: { nav.selection = $0 },
                                                 openInMap: { path in
@@ -87,6 +96,7 @@ struct RootView: View {
                 case .privacy: PrivacyView(model: models.privacy)
                 case .security: SecurityView(model: models.security)
                 case .appUpdates: AppUpdatesView(model: models.appUpdates)
+                }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -135,24 +145,54 @@ private struct DiskFooter: View {
 /// Ponto verde quando há versão nova.
 private struct SidebarSettingsButton: View {
     @ObservedObject var updater: UpdaterModel
+    let selected: Bool
+    let open: () -> Void
 
     var body: some View {
-        SettingsLink {
+        Button(action: open) {
             HStack(spacing: 8) {
-                Image(systemName: "gearshape")
+                Image(systemName: "gearshape.fill")
+                    .font(.system(size: 12, weight: .semibold)).foregroundStyle(.white)
+                    .frame(width: 22, height: 22)
+                    .background(Color.gray.gradient, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                 Text("Ajustes")
                 Spacer()
                 if updater.newRelease != nil {
                     Circle().fill(Theme.green).frame(width: 7, height: 7).help("Nova versão disponível")
                 }
             }
-            .font(.callout)
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, 12).padding(.vertical, 9)
+            .padding(.horizontal, 8).padding(.vertical, 6)
+            .background(selected ? Color.accentColor.opacity(0.25) : .clear,
+                        in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .padding(.horizontal, 10).padding(.vertical, 6)
         .help("Ajustes do FileDiet (⌘,)")
+    }
+}
+
+/// Ajustes dentro da janela, com o mesmo cabeçalho dos módulos.
+private struct InlineSettings: View {
+    let model: UpdaterModel
+    let monitor: MonitorModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 12) {
+                Image(systemName: "gearshape.fill")
+                    .font(.system(size: 22, weight: .semibold)).foregroundStyle(.white)
+                    .frame(width: 44, height: 44)
+                    .background(Color.gray.gradient, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Ajustes").font(.title2.bold())
+                    Text("Atualizações, barra de menus e efeitos. Tudo vale na hora.")
+                        .font(.callout).foregroundStyle(.secondary)
+                }
+            }
+            .padding(.horizontal, 28).padding(.top, 24).padding(.bottom, 8)
+            SettingsView(model: model, monitor: monitor)
+        }
     }
 }
 
@@ -222,7 +262,11 @@ final class AppModels {
 /// Estado da janela. (Sem Xcode, o @State do SwiftUI não compila: o estado fica em ObservableObject.)
 @MainActor
 final class Navigation: ObservableObject {
-    @Published var selection: Module? = .smartScan
+    @Published var selection: Module? = .smartScan {
+        didSet { if selection != nil { showSettings = false } }
+    }
+    /// Ajustes abertos dentro da janela (item da barra lateral, acima do disco).
+    @Published var showSettings = false
 }
 
 /// Menus do app: Módulos (⌘1…⌘8), Ações, Editar enxuto, Ajuda com links do projeto.
@@ -333,7 +377,7 @@ struct SettingsView: View {
         Form {
             Section("Atualizações") {
                 Toggle("Verificar atualizações automaticamente", isOn: $model.autoCheck)
-                Text("O FileDiet consulta o GitHub ao abrir e a cada 24 horas. Quando houver versão nova, você escolhe se quer atualizar.")
+                Text("O FileDiet consulta o GitHub ao abrir, ao voltar para ele e a cada 15 minutos. Quando houver versão nova, você escolhe se quer atualizar.")
                     .font(.caption).foregroundStyle(.secondary)
                 Button("Verificar agora") { model.checkManually() }
                     .disabled(model.isBusy)
@@ -346,7 +390,7 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 480)
+        .frame(minWidth: 480, maxWidth: 640)
         .fixedSize(horizontal: false, vertical: true)
         .onAppear { monitor.refreshLoginStatus() }
     }
