@@ -390,7 +390,7 @@ aparece ligado na lista, mas a liberação não vale para a cópia nova.
 - [ ] 5. Dono: depois da 0.9.1, liberar o acesso uma última vez. Conferir que a 0.9.2 chega e o acesso continua.
 
 
-## v0.10 — Visual de primeira em tudo (em andamento, 2026-12-18; 5 agentes em paralelo)
+## v0.10 — Visual de primeira em tudo (código pronto 2026-12-18; 13 telas conferidas na janela real; falta: Mapa e Itens de início — agente ainda rodando —, release, dono reinstala e libera o acesso)
 - [ ] Limpeza do sistema e Desinstalador: herói, cartões estilo widget, linhas com ícone colorido.
 - [ ] Grandes e antigos e Duplicados: mesmo padrão; números grandes e grupos claros.
 - [ ] Mapa do disco (gráfico com cores vivas e animação de entrada) e Itens de início.

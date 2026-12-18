@@ -34,3 +34,17 @@
 - **O que houve:** nas capturas (`Tools/capturas.sh`) os botões de vidro tingido saíram cinza; na tela real, com a janela ativa, ficam verdes (conferido na tela).
 - **Causa:** a janela de captura nunca fica ativa (fica atrás, ou o macOS recusa `activate` vindo de processo lançado pelo terminal), e o vidro tira a cor em janela inativa. `controlActiveState` não muda isso.
 - **Como evitar:** não confiar em captura para conferir cor de vidro; olhar a janela real ativa. Capturas do README da v0.8 ficaram as da v0.7 até haver jeito de ativar a janela de captura.
+
+## 2026-12-18: lições da v0.9/v0.10 (visual)
+- **Interface básica:** seguir só a HIG deixou o app com cara de app de sistema, e o dono achou feio. Antes de desenhar, buscar referências: `~/Claude/Apple HIG/referencias-visuais/`, vencedores do Apple Design Award, widgets da Apple e o CleanMyMac como régua de nível.
+- **TimelineView em tela parada:** travava e gastava CPU nos ícones flutuantes. Animação contínua só com `phaseAnimator` ou animação declarativa, e `drawingGroup()` em peças com gradiente.
+- **Render sem janela com vidro:** um `glassEffect` deixa o PNG inteiro em branco. `primaryActionStyle()` usa o botão antigo quando `FILEDIET_RENDER_SIZE` está definida.
+- **Cortes na janela baixa:** o herói dos Duplicados cortava o botão. Herói sempre dentro de `ViewThatFits(in: .vertical)`, com versão compacta e `ScrollView` como último recurso. Rótulo e data longos truncavam nos cartões da Manutenção: textos curtos e data sem ano.
+- **Interruptor:** `Toggle` com rótulo deixa a chave colada no texto. Usar `HStack` com texto, `Spacer` e `Toggle().labelsHidden()`.
+- **Zero em destaque:** "Zero bytes" ou "Zero KB" grande e verde parece erro. Valor zero some ou vira "Nada marcado".
+- **Conferência:** testar cada tela na janela real ativa e em vários tamanhos (mínimo, médio, tela cheia), nos modos claro e escuro.
+- **Agentes em paralelo no mesmo projeto:**
+  - um quebrava a compilação do outro ("modified during the build"), resolvido com trava no build;
+  - nunca mandar terminar "rápido", porque um deles entregou 75% sem compilar;
+  - usar `-Onone -j NCPU` e incremental, que deixaram o build em 0,7 a 10 s.
+- **Assinatura ad-hoc:** fazia o macOS esquecer o Acesso Total ao Disco a cada versão. Certificado fixo num chaveiro próprio, e o `release.sh` recusa ad-hoc.
