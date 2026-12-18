@@ -112,3 +112,52 @@ struct FullDiskAccessSheet: View {
         }
     }
 }
+
+/// Pastas que o macOS protege (Privacidade e Segurança). Ler qualquer uma delas sem Acesso Total ao Disco
+/// faz o macOS mostrar um pedido de permissão solto ("FileDiet quer acessar a Mesa…"). Sem o acesso, as
+/// varreduras automáticas pulam essas pastas e avisam; o pedido é um só, pelo guia (HIG › Privacy).
+enum ProtectedPaths {
+    static let roots: [String] = [
+        "Desktop", "Documents", "Downloads", "Pictures/Photos Library.photoslibrary",
+        "Library/Mobile Documents", "Library/Containers", "Library/Group Containers",
+        "Library/Mail", "Library/Safari", "Library/Messages", "Library/Calendars", "Library/Reminders",
+        "Library/Application Support/AddressBook", "Library/Application Support/com.apple.TCC",
+        "Library/Application Support/CallHistoryDB", "Library/Suggestions", "Library/Cookies",
+        "Library/HomeKit", "Library/IdentityServices", "Library/Metadata/CoreSpotlight",
+    ].map { CleanupCatalog.h($0) }
+
+    /// O caminho é uma pasta protegida ou fica dentro de uma.
+    static func isProtected(_ path: String) -> Bool {
+        roots.contains { path == $0 || path.hasPrefix($0 + "/") }
+    }
+
+    /// Ler este caminho agora dispararia um pedido do macOS (protegido e sem Acesso Total ao Disco).
+    static func isBlocked(_ path: String) -> Bool {
+        isProtected(path) && !GrantCache.shared.granted
+    }
+}
+
+/// Resposta de `FullDiskAccess.isGranted()` guardada por alguns segundos: as varreduras perguntam muitas vezes.
+final class GrantCache: @unchecked Sendable {
+    static let shared = GrantCache()
+    private let lock = NSLock()
+    private var value = false
+    private var checkedAt = Date.distantPast
+
+    var granted: Bool {
+        lock.lock(); defer { lock.unlock() }
+        if Date().timeIntervalSince(checkedAt) > 5 {
+            value = FullDiskAccess.isGranted()
+            checkedAt = Date()
+        }
+        return value
+    }
+}
+
+extension ProtectedPaths {
+    /// `contentsOfDirectory` que não dispara pedido do macOS: nil se a pasta é protegida e falta o acesso.
+    static func list(_ dir: String) -> [String]? {
+        if isBlocked(dir) { return nil }
+        return try? FileManager.default.contentsOfDirectory(atPath: dir)
+    }
+}

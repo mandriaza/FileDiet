@@ -267,7 +267,7 @@ enum PrivacyScanner {
     }
 
     static func children(of dir: String) -> [String] {
-        guard let names = try? FileManager.default.contentsOfDirectory(atPath: dir) else { return [] }
+        guard let names = ProtectedPaths.list(dir) else { return [] }
         return names.filter { $0 != ".DS_Store" }.sorted().map { join(dir, $0) }
     }
 
@@ -280,9 +280,10 @@ enum PrivacyScanner {
         guard FileManager.default.fileExists(atPath: dir) else {
             // Pode existir sem que dê para ver: o stat também é bloqueado em algumas pastas.
             let parent = (dir as NSString).deletingLastPathComponent
-            return (try? FileManager.default.contentsOfDirectory(atPath: parent))?
+            return (ProtectedPaths.list(parent))?
                 .contains((dir as NSString).lastPathComponent) == true
         }
+        if ProtectedPaths.isBlocked(dir) { return true }
         do {
             _ = try FileManager.default.contentsOfDirectory(atPath: dir)
             return false

@@ -99,7 +99,7 @@ enum DiskUsage {
             let v = try? url.resourceValues(forKeys: keys)
             return (Int64(v?.totalFileAllocatedSize ?? 0), 1, false)
         }
-        if !fm.isReadableFile(atPath: path) { return (0, 0, true) }
+        if ProtectedPaths.isBlocked(path) || !fm.isReadableFile(atPath: path) { return (0, 0, true) }
 
         let denied = Flag()
         guard let e = fm.enumerator(at: url, includingPropertiesForKeys: Array(keys), options: [],
@@ -111,6 +111,11 @@ enum DiskUsage {
         for case let item as URL in e {
             if !excluding.isEmpty, excluding.contains(item.path) {
                 e.skipDescendants()
+                continue
+            }
+            if ProtectedPaths.isBlocked(item.path) {
+                e.skipDescendants()
+                denied.value = true
                 continue
             }
             guard let v = try? item.resourceValues(forKeys: keys), v.isRegularFile == true else { continue }

@@ -275,9 +275,14 @@ Limite do macOS: a lista de itens de sessão fica em /private/var/db/com.apple.b
 administrador lê), então a Automação (System Events) continua necessária para ela; passa a ser pedida só
 quando a pessoa toca no botão que explica o pedido.
 
-- [ ] **Passo 1 — Sem pedidos soltos:** sem Acesso Total ao Disco, nenhuma varredura toca em pasta protegida
-      (Mesa, Documentos, Downloads, iCloud Drive, ~/Library/Containers e Group Containers, Mail, Safari,
-      Mensagens, Fotos); o cartão mostra "precisa de Acesso Total ao Disco" com o botão do guia.
+- [x] **Passo 1 — Sem pedidos soltos (2026-12-18):** `ProtectedPaths` (lista das pastas protegidas do macOS) e
+      `ProtectedPaths.list`/`isBlocked` (com `GrantCache`, 5 s): sem Acesso Total ao Disco, medição de tamanho,
+      Limpeza, Onde está o espaço, caches escondidos, Privacidade, Desinstalador, extensões, Grandes e antigos,
+      Duplicados e Mapa do disco pulam essas pastas e marcam "parcial" (o aviso com o guia já existia). Pasta
+      protegida escolhida pela própria pessoa como raiz continua sendo lida (pedido no momento do uso).
+      Testado: `Tools/scan.sh all` sem o acesso: Downloads, Documentos e Containers ficam de fora, sem erro.
+      **Roteiro para o dono:** com o acesso desligado, abrir o app e escanear: nenhum pedido "quer acessar a
+      Mesa/Documentos/Downloads/dados de outros apps" deve aparecer.
 - [ ] **Passo 2 — Boas-vindas:** na primeira abertura (e enquanto o acesso faltar, até a pessoa dispensar),
       uma tela explica o Acesso Total ao Disco e abre o guia; diz o que o app faz sem ele.
 - [ ] **Passo 3 — Automação só no botão:** Itens de início não roda o System Events sozinho; mostra
@@ -286,5 +291,10 @@ quando a pessoa toca no botão que explica o pedido.
       cópia local) é referência fixa do FileDiet. Revisar tela a tela: aparência (hoje força o escuro;
       Dark Mode pede seguir o sistema), Motion (efeitos com propósito), Sidebars (ícones coloridos),
       Accessibility, Privacy, Launching/Onboarding. Cada desvio vira item neste plano.
+- [ ] **Passo 6 — Liquid Glass (pedido do dono, 2026-12-18):** a interface deve aproveitar ao máximo o
+      Liquid Glass (macOS 26+, SDK 27.3 aqui; HIG › Materials). Com `if #available(macOS 26, *)`: barra
+      lateral e barras padrão do sistema com vidro (tirar fundos opacos que o escondem), `glassEffect` e
+      `GlassEffectContainer` em cartões e botões flutuantes, `.buttonStyle(.glass/.glassProminent)`, faixa de
+      atualização e celebração em vidro; seguir a aparência do sistema (claro/escuro). macOS 14–25 fica como hoje.
 - [ ] **Passo 4 — Notificações só quando liga avisos:** conferir que o pedido de notificação só aparece ao
       ligar os avisos (não ao abrir o app).

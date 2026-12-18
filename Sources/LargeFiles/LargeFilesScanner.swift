@@ -183,6 +183,10 @@ enum LargeFilesScanner {
         let keySet = Set(keys)
 
         for case let url as URL in e {
+            // Pasta protegida dentro da escolhida: sem Acesso Total ao Disco, pular evita o pedido solto do macOS.
+            if url.path != root.path, ProtectedPaths.isBlocked(url.path) {
+                e.skipDescendants(); denied.bump(); continue
+            }
             visited += 1
             if visited & 0xFF == 0 {
                 if Task.isCancelled { cancelled = true; break }

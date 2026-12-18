@@ -249,7 +249,7 @@ enum CleanupScanner {
                                          blockedReason: t.needsAdmin ? AdminRunner.refusal(for: root) : nil))
                 continue
             }
-            guard let children = try? fm.contentsOfDirectory(atPath: root) else {
+            guard let children = ProtectedPaths.list(root) else {
                 partial = true
                 continue
             }
@@ -633,7 +633,7 @@ enum ProjectArtifacts {
     private static func walk(_ dir: String, depth: Int, into found: inout [Artifact]) {
         if Task.isCancelled || depth > maxDepth { return }
         let fm = FileManager.default
-        guard let names = try? fm.contentsOfDirectory(atPath: dir) else { return }
+        guard let names = ProtectedPaths.list(dir) else { return }
         let set = Set(names)
 
         // Artefatos desta pasta de projeto.

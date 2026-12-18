@@ -51,7 +51,7 @@ enum HiddenCaches {
 
     private static func walk(_ dir: String, root: String, depth: Int, excluding: [String], into found: inout [Found]) {
         if Task.isCancelled || depth > maxDepth { return }
-        guard let names = try? FileManager.default.contentsOfDirectory(atPath: dir) else { return }
+        guard let names = ProtectedPaths.list(dir) else { return }
         for name in names {
             if Task.isCancelled { return }
             if skipDirs.contains(name) { continue }

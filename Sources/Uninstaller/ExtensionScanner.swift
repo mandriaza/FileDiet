@@ -102,7 +102,7 @@ enum ManifestParser {
         let key = String(text.dropFirst(6).dropLast(2)).lowercased()
 
         let localesDir = (versionDir as NSString).appendingPathComponent("_locales")
-        guard let available = try? FileManager.default.contentsOfDirectory(atPath: localesDir) else { return nil }
+        guard let available = ProtectedPaths.list(localesDir) else { return nil }
         func norm(_ s: String) -> String { s.replacingOccurrences(of: "-", with: "_").lowercased() }
         let byNorm = Dictionary(available.map { (norm($0), $0) }, uniquingKeysWith: { a, _ in a })
 
@@ -211,13 +211,13 @@ enum ExtensionScanner {
             out.append(AppRef(path: path, name: name, bundleID: info["CFBundleIdentifier"] as? String ?? ""))
         }
         for dir in dirs {
-            guard let items = try? fm.contentsOfDirectory(atPath: dir) else { continue }
+            guard let items = ProtectedPaths.list(dir) else { continue }
             for item in items where !item.hasPrefix(".") {
                 let full = (dir as NSString).appendingPathComponent(item)
                 if item.hasSuffix(".app") { add(full); continue }
                 var isDir: ObjCBool = false
                 guard fm.fileExists(atPath: full, isDirectory: &isDir), isDir.boolValue,
-                      let inner = try? fm.contentsOfDirectory(atPath: full) else { continue }
+                      let inner = ProtectedPaths.list(full) else { continue }
                 for sub in inner where sub.hasSuffix(".app") && !sub.hasPrefix(".") {
                     add((full as NSString).appendingPathComponent(sub))
                 }
@@ -233,7 +233,7 @@ enum ExtensionScanner {
         var out: [ExtensionItem] = []
         for app in apps {
             let dir = app.path + "/Contents/PlugIns"
-            guard let items = try? fm.contentsOfDirectory(atPath: dir) else { continue }
+            guard let items = ProtectedPaths.list(dir) else { continue }
             for item in items where item.hasSuffix(".appex") {
                 let full = (dir as NSString).appendingPathComponent(item)
                 guard let info = NSDictionary(contentsOfFile: full + "/Contents/Info.plist") as? [String: Any],
@@ -260,13 +260,13 @@ enum ExtensionScanner {
         var out: [ExtensionItem] = []
         for b in browsers {
             let root = home + "/Library/Application Support/" + b.support
-            guard let profiles = try? fm.contentsOfDirectory(atPath: root) else { continue }
+            guard let profiles = ProtectedPaths.list(root) else { continue }
             for profile in profiles.sorted() where !profile.hasPrefix(".") {
                 let extDir = root + "/" + profile + "/Extensions"
-                guard let ids = try? fm.contentsOfDirectory(atPath: extDir) else { continue }
+                guard let ids = ProtectedPaths.list(extDir) else { continue }
                 for id in ids where looksLikeExtensionID(id) {
                     let idDir = extDir + "/" + id
-                    guard let versions = try? fm.contentsOfDirectory(atPath: idDir) else { continue }
+                    guard let versions = ProtectedPaths.list(idDir) else { continue }
                     let newest = versions.filter { !$0.hasPrefix(".") }
                         .max { $0.compare($1, options: .numeric) == .orderedAscending }
                     let info = newest.flatMap { ManifestParser.parse(versionDir: idDir + "/" + $0, locales: locales) }
@@ -293,7 +293,7 @@ enum ExtensionScanner {
         for (sub, kind, exts) in pluginDirs {
             for (base, user) in [(userLib, true), (roots.systemLibrary, false)] {
                 let dir = base + "/" + sub
-                guard let items = try? fm.contentsOfDirectory(atPath: dir) else { continue }
+                guard let items = ProtectedPaths.list(dir) else { continue }
                 for item in items where !item.hasPrefix(".") && exts.contains((item as NSString).pathExtension.lowercased()) {
                     let full = (dir as NSString).appendingPathComponent(item)
                     let info = NSDictionary(contentsOfFile: full + "/Contents/Info.plist") as? [String: Any]

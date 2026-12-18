@@ -31,7 +31,7 @@ enum SpaceHotspots {
     /// Subpastas (sem links nem pacotes) com o tamanho de cada uma, da maior para a menor.
     static func children(of dir: String) -> [Folder] {
         let fm = FileManager.default
-        guard let names = try? fm.contentsOfDirectory(atPath: dir) else { return [] }
+        guard let names = ProtectedPaths.list(dir) else { return [] }
         var out: [Folder] = []
         for name in names {
             if Task.isCancelled { break }

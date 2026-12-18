@@ -209,6 +209,12 @@ enum DiskMapScanner {
                     let isLink = v?.isSymbolicLink == true
 
                     if v?.isDirectory == true, !isLink {
+                        if item.path != rootPath, ProtectedPaths.isBlocked(item.path) {
+                            // Sem Acesso Total ao Disco: pular evita o pedido solto do macOS.
+                            root.partial = true
+                            e.skipDescendants()
+                            continue
+                        }
                         if !skip.isEmpty, level <= 3, skip.contains(item.path) {
                             e.skipDescendants()
                             continue

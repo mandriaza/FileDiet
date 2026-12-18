@@ -201,6 +201,9 @@ enum DuplicatesScanner {
                 if flag.isCancelled { return false }
                 guard let v = try? url.resourceValues(forKeys: keySet) else { continue }
                 if v.isDirectory == true {
+                    if url.path != root.path, ProtectedPaths.isBlocked(url.path) {
+                        e.skipDescendants(); denied.bump(); continue
+                    }
                     if shouldSkipDirectory(path: url.path, name: url.lastPathComponent, home: home) {
                         e.skipDescendants()
                     } else {

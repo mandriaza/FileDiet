@@ -102,7 +102,7 @@ enum UninstallerScanner {
         }
 
         for dir in paths.appDirs {
-            guard let items = try? fm.contentsOfDirectory(atPath: dir) else { continue }
+            guard let items = ProtectedPaths.list(dir) else { continue }
             for item in items where !item.hasPrefix(".") {
                 let full = (dir as NSString).appendingPathComponent(item)
                 if item.hasSuffix(".app") {
@@ -111,7 +111,7 @@ enum UninstallerScanner {
                 }
                 var isDir: ObjCBool = false
                 guard fm.fileExists(atPath: full, isDirectory: &isDir), isDir.boolValue,
-                      let inner = try? fm.contentsOfDirectory(atPath: full) else { continue }
+                      let inner = ProtectedPaths.list(full) else { continue }
                 for sub in inner where sub.hasSuffix(".app") && !sub.hasPrefix(".") {
                     consider((full as NSString).appendingPathComponent(sub))
                 }
@@ -161,7 +161,7 @@ enum UninstallerScanner {
         var ids: [String] = []
         for place in places {
             let dir = (appPath as NSString).appendingPathComponent(place)
-            guard let items = try? fm.contentsOfDirectory(atPath: dir) else { continue }
+            guard let items = ProtectedPaths.list(dir) else { continue }
             for item in items {
                 let ext = (item as NSString).pathExtension
                 guard ["app", "appex", "xpc", "systemextension"].contains(ext) else { continue }
@@ -215,7 +215,7 @@ enum UninstallerScanner {
         }
 
         func list(_ sub: String) -> [String] {
-            (try? fm.contentsOfDirectory(atPath: (lib as NSString).appendingPathComponent(sub))) ?? []
+            ProtectedPaths.list((lib as NSString).appendingPathComponent(sub)) ?? []
         }
 
         func scan(_ sub: String, byName: Bool, suffixes: [String] = [""]) {
@@ -340,7 +340,7 @@ enum UninstallerScanner {
         var out: [UninstallerLeftover] = []
         for sub in ["Containers", "Application Support"] {
             let dir = (paths.library as NSString).appendingPathComponent(sub)
-            guard let items = try? fm.contentsOfDirectory(atPath: dir) else { continue }
+            guard let items = ProtectedPaths.list(dir) else { continue }
             for item in items where looksLikeBundleID(item) {
                 let low = item.lowercased()
                 if low.hasPrefix("com.apple.") || low.hasPrefix("group.com.apple.") || selfIDs.contains(low) { continue }
