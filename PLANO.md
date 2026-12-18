@@ -266,3 +266,20 @@ Passos (um por vez; cada um termina compilando, com a tela renderizada no modo d
       muda tela. Falta: a janela da barra de menus (segue a captura da 0.5.3).
 - [x] **Publicada a v0.7.0 (2026-12-18).**
 - Todo efeito respeita "Reduzir movimento" (Acessibilidade) e não roda com a janela escondida.
+
+## v0.7.1 — Permissões: Acesso Total ao Disco primeiro (decisão do dono, 2026-12-18)
+
+O dono achou que o app pede permissões demais, separadas. Escolheu "Acesso primeiro": um pedido só, no começo.
+Limite do macOS: a lista de itens de sessão fica em /private/var/db/com.apple.backgroundtaskmanagement (só
+administrador lê), então a Automação (System Events) continua necessária para ela; passa a ser pedida só
+quando a pessoa toca no botão que explica o pedido.
+
+- [ ] **Passo 1 — Sem pedidos soltos:** sem Acesso Total ao Disco, nenhuma varredura toca em pasta protegida
+      (Mesa, Documentos, Downloads, iCloud Drive, ~/Library/Containers e Group Containers, Mail, Safari,
+      Mensagens, Fotos); o cartão mostra "precisa de Acesso Total ao Disco" com o botão do guia.
+- [ ] **Passo 2 — Boas-vindas:** na primeira abertura (e enquanto o acesso faltar, até a pessoa dispensar),
+      uma tela explica o Acesso Total ao Disco e abre o guia; diz o que o app faz sem ele.
+- [ ] **Passo 3 — Automação só no botão:** Itens de início não roda o System Events sozinho; mostra
+      "Ver apps que abrem ao entrar" com a explicação do pedido; depois de liberado, lê sempre.
+- [ ] **Passo 4 — Notificações só quando liga avisos:** conferir que o pedido de notificação só aparece ao
+      ligar os avisos (não ao abrir o app).
