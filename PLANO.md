@@ -291,14 +291,18 @@ quando a pessoa toca no botão que explica o pedido.
 - [x] **Passo 3 — Automação só no botão (2026-12-18):** `StartupLoginResult.notAsked`; Itens de início não roda o
       System Events até a pessoa tocar em "Ver lista" (com a explicação); depois lê sempre
       (`startup.loginAllowed`). Testado: render da tela.
-- [ ] **Passo 5 — Revisão HIG (decisão do dono, 2026-12-18):** a Apple HIG (`~/Claude/Apple HIG/paginas/`,
+- [x] **Passo 4 — Notificações (2026-12-18):** conferido no código: `Notifier.post` só pede no primeiro aviso
+      de verdade (e só com avisos ligados); nada é pedido ao abrir o app. Sem mudança.
+- [x] **Publicada a v0.7.1 (2026-12-18).**
+
+## v0.8 — HIG e Liquid Glass
+
+- [ ] **Passo 1 — Revisão HIG (decisão do dono, 2026-12-18):** a Apple HIG (`~/Claude/Apple HIG/paginas/`,
       cópia local) é referência fixa do FileDiet. Revisar tela a tela: aparência (hoje força o escuro;
       Dark Mode pede seguir o sistema), Motion (efeitos com propósito), Sidebars (ícones coloridos),
       Accessibility, Privacy, Launching/Onboarding. Cada desvio vira item neste plano.
-- [ ] **Passo 6 — Liquid Glass (pedido do dono, 2026-12-18):** a interface deve aproveitar ao máximo o
+- [ ] **Passo 2 — Liquid Glass (pedido do dono, 2026-12-18):** a interface deve aproveitar ao máximo o
       Liquid Glass (macOS 26+, SDK 27.3 aqui; HIG › Materials). Com `if #available(macOS 26, *)`: barra
       lateral e barras padrão do sistema com vidro (tirar fundos opacos que o escondem), `glassEffect` e
       `GlassEffectContainer` em cartões e botões flutuantes, `.buttonStyle(.glass/.glassProminent)`, faixa de
       atualização e celebração em vidro; seguir a aparência do sistema (claro/escuro). macOS 14–25 fica como hoje.
-- [x] **Passo 4 — Notificações (2026-12-18):** conferido no código: `Notifier.post` só pede no primeiro aviso
-      de verdade (e só com avisos ligados); nada é pedido ao abrir o app. Sem mudança.

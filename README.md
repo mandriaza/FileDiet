@@ -223,6 +223,8 @@ build.sh           compila e assina · install.sh instala em /Applications · re
 - [x] v0.5.3: Mapa do disco com a lista ao lado do gráfico e resumo da Manutenção na largura toda.
 - [x] v0.6: detecção mais inteligente: caches fora de ~/Library/Caches (CapCut, Premiere, navegadores), versões repetidas nos Duplicados, "Onde está o espaço" no Escaneamento rápido, Acesso Total ao Disco guiado e textos que não cortam na janela mínima.
 - [x] v0.7: interface mais viva: fundo com a cor de cada módulo, escaneamento com partículas, números que contam, confete ao terminar a limpeza, ícones coloridos, sons opcionais, faixa de versão nova no topo e Ajustes na barra lateral.
+- [x] v0.7.1: um pedido de permissão só (Acesso Total ao Disco, explicado nas boas-vindas); nada de pedidos soltos por pasta, e a lista de itens de sessão só com o botão.
+- [ ] v0.8: revisão pela Apple HIG e Liquid Glass no macOS 26 ou mais novo.
 - [ ] Depois: exportar relatório em Markdown pelo menu e prévia também no Escaneamento rápido.
 
 Detalhes e decisões de projeto no [PLANO.md](PLANO.md).
