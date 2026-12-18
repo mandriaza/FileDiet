@@ -120,6 +120,8 @@ final class CleanupModel: ObservableObject {
         scannedAt = Date()
         status = ""
         isScanning = false
+        // Depois de uma limpeza o app escaneia de novo; aí o som é só o da limpeza.
+        if celebration == nil { EffectSounds.shared.play(.scanDone) }
         recordSnapshot(found, disk: d)
         measureHotspots()
     }
@@ -232,6 +234,7 @@ final class CleanupModel: ObservableObject {
     /// Mostra a celebração e a tira sozinha depois de alguns segundos.
     func celebrate(_ bytes: Int64) {
         celebration = bytes
+        EffectSounds.shared.play(.cleanupDone)
         Task {
             try? await Task.sleep(for: .seconds(3.2))
             if celebration == bytes { celebration = nil }

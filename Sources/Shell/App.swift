@@ -324,6 +324,7 @@ private struct CleanSelectedButton: View {
 struct SettingsView: View {
     @ObservedObject var model: UpdaterModel
     @ObservedObject var monitor: MonitorModel
+    @ObservedObject private var sounds = EffectSounds.shared
 
     var body: some View {
         Form {
@@ -335,6 +336,11 @@ struct SettingsView: View {
                     .disabled(model.isBusy)
             }
             MonitorSettingsSections(model: monitor)
+            Section("Efeitos") {
+                Toggle("Sons ao terminar escaneamento e limpeza", isOn: $sounds.enabled)
+                Text("Sons curtos do macOS, em volume baixo. As animações seguem a opção \"Reduzir movimento\" de Acessibilidade.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
         }
         .formStyle(.grouped)
         .frame(width: 480)

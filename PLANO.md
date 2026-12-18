@@ -255,7 +255,9 @@ Passos (um por vez; cada um termina compilando, com a tela renderizada no modo d
 - [x] **Passo 6 — Ícones com profundidade (2026-12-18):** `ModuleIcon` (quadrado na cor do módulo, luz no
       topo, sombra, borda clara, símbolo cheio de `Module.iconSymbol`) na barra lateral (22 pt) e no
       `ModuleHeader` (44 pt). Tela de teste `sidebar-icons`. Testado: render da barra e de um cabeçalho.
-- [ ] **Passo 7 — Sons discretos (opcional, desligado por padrão em Ajustes):** som curto ao terminar
-      escaneamento e limpeza.
+- [x] **Passo 7 — Sons discretos (2026-12-18):** `EffectSounds` (Tink ao terminar o escaneamento, Glass ao
+      terminar a limpeza, volume 0,35); depois de limpar toca só o da limpeza. Ajustes › Efeitos, desligado
+      por padrão. Testado: render dos Ajustes. **Roteiro para o dono:** ligar em Ajustes › Efeitos, escanear
+      (som curto) e limpar algo (outro som, sem o do escaneamento logo depois).
 - Prints do README (hoje da 0.5.3, com a barra lateral) refeitos de uma vez ao publicar a 0.7, com todos os efeitos.
 - Todo efeito respeita "Reduzir movimento" (Acessibilidade) e não roda com a janela escondida.
