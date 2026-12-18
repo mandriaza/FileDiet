@@ -31,7 +31,7 @@ enum FullDiskAccessPanel {
 
     static func hide() { panel?.orderOut(nil) }
 
-    /// Ao lado da janela dos Ajustes (à esquerda; sem espaço, à direita; sem janela, canto inferior direito).
+    /// Ao lado da janela dos Ajustes (à direita; sem espaço, à esquerda; sem janela, canto inferior direito).
     private static func origin(for size: NSSize, screen: NSScreen) -> NSPoint {
         let vis = screen.visibleFrame, full = screen.frame
         guard let pid = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.systempreferences").first?.processIdentifier,
@@ -44,8 +44,8 @@ enum FullDiskAccessPanel {
         // CGWindow usa origem no topo; AppKit, embaixo.
         let top = full.maxY - y
         let py = min(max(top - size.height, vis.minY + 12), vis.maxY - size.height)
-        if x - size.width - 16 >= vis.minX { return NSPoint(x: x - size.width - 16, y: py) }
         if x + w + 16 + size.width <= vis.maxX { return NSPoint(x: x + w + 16, y: py) }
+        if x - size.width - 16 >= vis.minX { return NSPoint(x: x - size.width - 16, y: py) }
         return NSPoint(x: vis.minX + 24, y: max(full.maxY - (y + h) - size.height - 12, vis.minY + 12))
     }
 }
