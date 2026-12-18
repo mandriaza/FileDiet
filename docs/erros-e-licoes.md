@@ -48,3 +48,6 @@
   - nunca mandar terminar "rápido", porque um deles entregou 75% sem compilar;
   - usar `-Onone -j NCPU` e incremental, que deixaram o build em 0,7 a 10 s.
 - **Assinatura ad-hoc:** fazia o macOS esquecer o Acesso Total ao Disco a cada versão. Certificado fixo num chaveiro próprio, e o `release.sh` recusa ad-hoc.
+- **Permissões espalhadas:** cada permissão era pedida só quando um módulo precisava, e o dono quer todas de uma vez. A primeira abertura mostra uma folha com Acesso Total, Notificações e Automação, cada uma com o seu estado ao vivo.
+  - Testar com `tccutil reset All br.local.filediet` e `defaults delete br.local.filediet welcome.perms.v1`.
+  - O `tccutil` não zera as Notificações: se foram negadas antes, o botão abre os Ajustes.

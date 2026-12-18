@@ -26,7 +26,7 @@ private struct DiskMapStartView: View {
     var body: some View {
         VStack(spacing: 26) {
             Spacer(minLength: 0)
-            DiskMapDecorRings().frame(width: 150, height: 150)
+            DiskMapHero()
             VStack(spacing: 8) {
                 Text("Descubra para onde foi o seu espaço")
                     .font(.system(size: 28, weight: .bold, design: .rounded))
@@ -432,12 +432,6 @@ private func abbreviate(_ path: String) -> String {
 
 // MARK: - Apoio visual
 
-/// Liga uma animação declarativa contínua depois que a tela aparece.
-@MainActor
-private final class DiskMapFlag: ObservableObject {
-    @Published var on = false
-}
-
 private extension View {
     func diskMapCard(_ radius: CGFloat = 20, tint: Color = Theme.green) -> some View {
         background(
@@ -451,28 +445,33 @@ private extension View {
     }
 }
 
-/// Anéis decorativos com brilho atrás e respiração suave.
+/// Anéis decorativos com brilho atrás e respiração suave (phaseAnimator: declarativo).
 private struct DiskMapHero: View {
     var spinning = false
-    @StateObject private var flag = DiskMapFlag()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        if reduceMotion { content(breath: false) }
+        else {
+            PhaseAnimator([false, true]) { on in content(breath: on) } animation: { _ in
+                .easeInOut(duration: spinning ? 1.1 : 2.6)
+            }
+        }
+    }
+
+    private func content(breath on: Bool) -> some View {
         ZStack {
             Circle()
                 .fill(RadialGradient(colors: [Module.diskMap.tint.opacity(0.35), .clear],
                                      center: .center, startRadius: 10, endRadius: 150))
                 .frame(width: 300, height: 300)
-                .scaleEffect(flag.on && !reduceMotion ? 1.08 : 0.94)
-                .animation(reduceMotion ? nil : .easeInOut(duration: 2.6).repeatForever(autoreverses: true), value: flag.on)
+                .scaleEffect(on ? 1.08 : 0.94)
             DiskMapDecorRings()
                 .frame(width: 180, height: 180)
-                .rotationEffect(.degrees(spinning && flag.on && !reduceMotion ? 360 : 0))
-                .animation(spinning && !reduceMotion ? .linear(duration: 9).repeatForever(autoreverses: false) : nil, value: flag.on)
+                .scaleEffect(spinning ? (on ? 1.05 : 0.97) : 1)
             ModuleIcon(module: .diskMap, size: 54)
                 .shadow(color: .black.opacity(0.25), radius: 10, y: 4)
         }
         .frame(height: 220)
-        .onAppear { flag.on = true }
     }
 }

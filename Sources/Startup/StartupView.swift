@@ -100,11 +100,6 @@ struct StartupStat: View {
     }
 }
 
-@MainActor
-final class StartupFlag: ObservableObject {
-    @Published var on = false
-}
-
 extension View {
     func startupCard(radius: CGFloat = 20, tint: Color = Theme.green) -> some View {
         background(
@@ -118,39 +113,41 @@ extension View {
 }
 
 struct StartupLoadingHero: View {
-    @StateObject private var flag = StartupFlag()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 20) {
-            ZStack {
-                Circle()
-                    .fill(RadialGradient(colors: [Module.startup.tint.opacity(0.4), .clear],
-                                         center: .center, startRadius: 5, endRadius: 130))
-                    .frame(width: 260, height: 260)
-                    .scaleEffect(flag.on && !reduceMotion ? 1.1 : 0.9)
-                    .animation(reduceMotion ? nil : .easeInOut(duration: 1.8).repeatForever(autoreverses: true), value: flag.on)
-                Image(systemName: "bolt.fill")
-                    .font(.system(size: 64, weight: .bold))
-                    .foregroundStyle(Module.startup.tint.opacity(0.25))
-                    .offset(x: 52, y: -44).rotationEffect(.degrees(14))
-                Image(systemName: "gearshape.fill")
-                    .font(.system(size: 46, weight: .bold))
-                    .foregroundStyle(Module.startup.tint.opacity(0.35))
-                    .offset(x: -58, y: 40)
-                    .rotationEffect(.degrees(flag.on && !reduceMotion ? 360 : 0))
-                    .animation(reduceMotion ? nil : .linear(duration: 12).repeatForever(autoreverses: false), value: flag.on)
-                ModuleIcon(module: .startup, size: 92)
-                    .scaleEffect(flag.on && !reduceMotion ? 1.04 : 1)
-                    .animation(reduceMotion ? nil : .easeInOut(duration: 1.8).repeatForever(autoreverses: true), value: flag.on)
+            if reduceMotion { art(on: false) }
+            else {
+                PhaseAnimator([false, true]) { on in art(on: on) } animation: { _ in .easeInOut(duration: 1.8) }
             }
-            .frame(height: 240)
             Text("Lendo itens de início…")
                 .font(.system(size: 24, weight: .bold, design: .rounded))
             ProgressView().progressViewStyle(.linear).tint(Module.startup.tint).frame(maxWidth: 280)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onAppear { flag.on = true }
+    }
+
+    private func art(on: Bool) -> some View {
+        ZStack {
+            Circle()
+                .fill(RadialGradient(colors: [Module.startup.tint.opacity(0.4), .clear],
+                                     center: .center, startRadius: 5, endRadius: 130))
+                .frame(width: 260, height: 260)
+                .scaleEffect(on ? 1.1 : 0.9)
+            Image(systemName: "bolt.fill")
+                .font(.system(size: 64, weight: .bold))
+                .foregroundStyle(Module.startup.tint.opacity(0.25))
+                .offset(x: 52, y: -44).rotationEffect(.degrees(on ? 20 : 8))
+            Image(systemName: "gearshape.fill")
+                .font(.system(size: 46, weight: .bold))
+                .foregroundStyle(Module.startup.tint.opacity(0.35))
+                .offset(x: -58, y: 40)
+                .rotationEffect(.degrees(on ? 40 : 0))
+            ModuleIcon(module: .startup, size: 92)
+                .scaleEffect(on ? 1.04 : 1)
+        }
+        .frame(height: 240)
     }
 }
 

@@ -112,7 +112,7 @@ struct RootView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay { CleanupCelebrationOverlay(model: models.cleanup) }
             .sheet(isPresented: $welcome.isShowing) {
-                WelcomeSheet(start: { welcome.finish(openGuide: true) }, later: { welcome.finish(openGuide: false) })
+                WelcomeSheet()
                     .interactiveDismissDisabled()
             }
             .safeAreaInset(edge: .top, spacing: 0) { UpdateBanner(model: models.updater) }
