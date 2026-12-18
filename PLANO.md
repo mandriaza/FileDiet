@@ -288,8 +288,9 @@ quando a pessoa toca no botão que explica o pedido.
       "Agora não" dispensa para sempre. Tela de teste `welcome`. Testado: render.
       **Roteiro para o dono:** sem o acesso, apagar a chave (`defaults delete br.local.filediet welcome.done`,
       se existir) e abrir o app: a folha aparece antes de qualquer pedido; "Liberar acesso" abre o guia.
-- [ ] **Passo 3 — Automação só no botão:** Itens de início não roda o System Events sozinho; mostra
-      "Ver apps que abrem ao entrar" com a explicação do pedido; depois de liberado, lê sempre.
+- [x] **Passo 3 — Automação só no botão (2026-12-18):** `StartupLoginResult.notAsked`; Itens de início não roda o
+      System Events até a pessoa tocar em "Ver lista" (com a explicação); depois lê sempre
+      (`startup.loginAllowed`). Testado: render da tela.
 - [ ] **Passo 5 — Revisão HIG (decisão do dono, 2026-12-18):** a Apple HIG (`~/Claude/Apple HIG/paginas/`,
       cópia local) é referência fixa do FileDiet. Revisar tela a tela: aparência (hoje força o escuro;
       Dark Mode pede seguir o sistema), Motion (efeitos com propósito), Sidebars (ícones coloridos),
@@ -299,5 +300,5 @@ quando a pessoa toca no botão que explica o pedido.
       lateral e barras padrão do sistema com vidro (tirar fundos opacos que o escondem), `glassEffect` e
       `GlassEffectContainer` em cartões e botões flutuantes, `.buttonStyle(.glass/.glassProminent)`, faixa de
       atualização e celebração em vidro; seguir a aparência do sistema (claro/escuro). macOS 14–25 fica como hoje.
-- [ ] **Passo 4 — Notificações só quando liga avisos:** conferir que o pedido de notificação só aparece ao
-      ligar os avisos (não ao abrir o app).
+- [x] **Passo 4 — Notificações (2026-12-18):** conferido no código: `Notifier.post` só pede no primeiro aviso
+      de verdade (e só com avisos ligados); nada é pedido ao abrir o app. Sem mudança.

@@ -32,6 +32,15 @@ final class StartupModel: ObservableObject {
     }
     var busy: Bool { busyID != nil }
 
+    /// A pessoa já pediu para ver os itens de sessão (e o macOS já mostrou o pedido de Automação uma vez).
+    private var loginAllowed: Bool { UserDefaults.standard.bool(forKey: "startup.loginAllowed") }
+
+    /// Botão "Ver apps que abrem ao entrar": daqui em diante, lê sempre.
+    func allowLoginItems() async {
+        UserDefaults.standard.set(true, forKey: "startup.loginAllowed")
+        await reload()
+    }
+
     func loadIfNeeded() async {
         if !loaded && !loading { await reload() }
     }
@@ -39,7 +48,8 @@ final class StartupModel: ObservableObject {
     func reload() async {
         guard !loading else { return }
         loading = true
-        let snap = await Task.detached(priority: .userInitiated) { StartupScanner.scan() }.value
+        let login = loginAllowed
+        let snap = await Task.detached(priority: .userInitiated) { StartupScanner.scan(includeLogin: login) }.value
         loginResult = snap.login
         if case .ok(let items) = snap.login { loginItems = items } else { loginItems = [] }
         userAgents = snap.userAgents

@@ -221,6 +221,19 @@ struct StartupLoginSection: View {
                                  count: model.loginItems.count)
             StartupCard {
                 switch model.loginResult {
+                case .notAsked:
+                    HStack(alignment: .top, spacing: 12) {
+                        Image(systemName: "person.badge.key").font(.title3).foregroundStyle(.secondary)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Ver os apps que abrem ao entrar").font(.callout.bold())
+                            Text("O macOS guarda essa lista com o System Events. Ao tocar, ele pergunta uma vez se o FileDiet pode consultá-lo; nada é alterado.")
+                                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer()
+                        Button("Ver lista") { Task { await model.allowLoginItems() } }
+                            .disabled(model.loading)
+                    }
+                    .padding(14)
                 case .denied:
                     denied
                 case .failed(let msg):

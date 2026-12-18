@@ -79,6 +79,8 @@ enum StartupLoginResult: Sendable, Equatable {
     /// O macOS não deixou o FileDiet controlar o System Events (Automação).
     case denied
     case failed(String)
+    /// Ainda não lido: ler pede Automação (System Events); só quando a pessoa toca no botão (HIG › Privacy).
+    case notAsked
 }
 
 struct StartupSnapshot: Sendable {
@@ -137,7 +139,7 @@ enum StartupScanner {
     static let systemAgentsDir = "/Library/LaunchAgents"
     static let systemDaemonsDir = "/Library/LaunchDaemons"
 
-    static func scan() -> StartupSnapshot {
+    static func scan(includeLogin: Bool = true) -> StartupSnapshot {
         let userDisabled = disabledLabels(domain: "gui/\(uid)")
         let systemDisabled = disabledLabels(domain: "system")
         let guiList = launchctlList()
@@ -152,7 +154,7 @@ enum StartupScanner {
             agent(plist: $0, kind: .systemDaemon, disabled: systemDisabled, guiList: guiList)
         }
         system = system.filter { !isAppleLabel($0.label) }
-        return StartupSnapshot(login: loginItems(), userAgents: sorted(user), systemItems: sorted(system))
+        return StartupSnapshot(login: includeLogin ? loginItems() : .notAsked, userAgents: sorted(user), systemItems: sorted(system))
     }
 
     static func isAppleLabel(_ s: String) -> Bool { s.lowercased().hasPrefix("com.apple.") }
