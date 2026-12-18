@@ -230,3 +230,17 @@ qualidade, sem copiar a identidade dele). Ideias a detalhar antes de codar: anim
 escaneamento (partículas, anel que respira), transições entre módulos, contagem animada dos números,
 celebração ao terminar a limpeza, fundos com gradiente que muda por módulo, ícones com brilho e
 profundidade, sons discretos opcionais. Conferir desempenho (CPU parada perto de 0%) com efeitos ligados.
+
+Passos (um por vez; cada um termina compilando, com a tela renderizada no modo de teste e CPU medida):
+- [ ] **Passo 2 — Fundo vivo por módulo:** gradiente suave próprio de cada módulo (cores do tema, sem
+      copiar o CleanMyMac) que troca com transição ao mudar de módulo. Parado quando nada acontece.
+- [ ] **Passo 3 — Escaneamento que respira:** anel com brilho que pulsa e partículas leves subindo
+      durante o escaneamento (TimelineView só enquanto escaneia; 0% de CPU parado).
+- [ ] **Passo 4 — Números que contam:** totais (espaço achado, limpo) sobem animados até o valor.
+- [ ] **Passo 5 — Celebração ao limpar:** ao terminar a limpeza, confete/brilho rápido com o total
+      liberado em destaque; respeita "Reduzir movimento" do macOS.
+- [ ] **Passo 6 — Ícones com profundidade:** ícones dos módulos na barra lateral e nos cabeçalhos com
+      gradiente, brilho e sombra.
+- [ ] **Passo 7 — Sons discretos (opcional, desligado por padrão em Ajustes):** som curto ao terminar
+      escaneamento e limpeza.
+- Todo efeito respeita "Reduzir movimento" (Acessibilidade) e não roda com a janela escondida.
