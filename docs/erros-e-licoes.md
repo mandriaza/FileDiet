@@ -55,3 +55,4 @@
   - Solução: uma janelinha flutuante com o ícone do app para arrastar até a lista, como nos apps de limpeza conhecidos.
   - O arrasto do SwiftUI (`onDrag`) ativa o app, e a janela principal cobre os Ajustes. Usar `NSDraggingSource` do AppKit num `NSPanel` que não ativa o app.
   - Arrasto sintético (computer-use) não inicia uma sessão de arrasto: esse teste precisa ser feito à mão.
+- **Ajustes no meio da tela:** `tell application "System Settings" to set bounds of window 1` funciona e pede só a Automação para os Ajustes, sem Acessibilidade. O guia se posiciona pela moldura da janela, lida com `CGWindowListCopyWindowInfo`, que não exige gravação de tela.

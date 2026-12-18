@@ -20,6 +20,35 @@ enum FullDiskAccess {
             NSWorkspace.shared.open(url)
         }
     }
+
+    /// Abre os Ajustes, põe a janela no meio da tela e o guia logo ao lado.
+    @MainActor
+    static func openSettingsWithGuide() {
+        openSettings()
+        Task.detached {
+            centerSettingsWindow()
+            await MainActor.run { FullDiskAccessPanel.show() }
+        }
+    }
+
+    /// Centraliza a janela dos Ajustes (AppleScript; o macOS pede uma vez a permissão de Automação).
+    nonisolated static func centerSettingsWindow() {
+        guard let vis = DispatchQueue.main.sync(execute: { NSScreen.main.map { ($0.frame, $0.visibleFrame) } }) else { return }
+        let (full, v) = vis
+        let w: CGFloat = 820, h: CGFloat = min(680, v.height - 40)
+        let left = Int(v.midX - w / 2), top = Int(full.maxY - v.midY - h / 2)
+        let script = "tell application \"System Settings\" to set bounds of window 1 to {\(left), \(top), \(left + Int(w)), \(top + Int(h))}"
+        for _ in 0..<15 { // espera a janela existir (até ~3 s)
+            let p = Process()
+            p.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
+            p.arguments = ["-e", script]
+            p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice
+            guard (try? p.run()) != nil else { return }
+            p.waitUntilExit()
+            if p.terminationStatus == 0 { return }
+            Thread.sleep(forTimeInterval: 0.2)
+        }
+    }
 }
 
 /// Guia mostrado sobre a janela enquanto a pessoa libera o acesso.
@@ -38,8 +67,7 @@ final class FullDiskAccessGuide: ObservableObject {
         granted = FullDiskAccess.isGranted()
         isShowing = true
         guard !granted else { return }
-        FullDiskAccess.openSettings()
-        Task { try? await Task.sleep(for: .milliseconds(700)); FullDiskAccessPanel.show() }
+        FullDiskAccess.openSettingsWithGuide()
         poll?.cancel()
         poll = Task { [weak self] in
             for _ in 0..<300 {
@@ -95,7 +123,7 @@ struct FullDiskAccessSheet: View {
             }
             HStack {
                 if !guide.granted {
-                    Button("Abrir Ajustes de novo") { FullDiskAccess.openSettings(); FullDiskAccessPanel.show() }
+                    Button("Abrir Ajustes de novo") { FullDiskAccess.openSettingsWithGuide() }
                     Button("Mostrar o FileDiet no Finder") { guide.revealApp() }
                 }
                 Spacer()
