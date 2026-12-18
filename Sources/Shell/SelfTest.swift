@@ -65,7 +65,7 @@ enum SelfTest {
         "celebration": { _ in
             AnyView(ZStack {
                 SmartScanView(model: CleanupModel(), navigate: { _ in })
-                CleanupCelebration(bytes: 7_540_000_000, frozenElapsed: 0.7)
+                CleanupCelebration(bytes: 7_540_000_000, frozenElapsed: 1.9)
             })
         },
         "sidebar-icons": { _ in

@@ -46,7 +46,7 @@ struct CleanupHero: View {
             HStack(spacing: 18) {
                 CleanupHeroIcon(size: 64)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Escaneamento concluído").font(.title.bold())
+                    Text("Escaneamento concluído").font(.system(size: 26, weight: .bold, design: .rounded))
                     Text(headline).font(.callout).foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -55,27 +55,48 @@ struct CleanupHero: View {
                     .disabled(model.isBusy)
             }
             .padding(.top, 8)
+        } else if model.isScanning {
+            VStack(spacing: 14) {
+                CleanupScanButton(model: model).padding(.top, 20)
+                Text(model.status.isEmpty ? "Procurando espaço perdido…" : model.status)
+                    .font(.system(size: 20, weight: .semibold, design: .rounded))
+                    .lineLimit(1).truncationMode(.middle).frame(maxWidth: 520)
+                // O total só chega no fim de cada etapa: zero no meio da busca parece erro, então some.
+                if model.junkBytes > 0 { VStack(spacing: 2) {
+                    CountingBytes(bytes: model.junkBytes)
+                        .font(.system(size: 44, weight: .bold, design: .rounded).monospacedDigit())
+                        .foregroundStyle(Theme.gradient)
+                    Text("encontrados até agora").font(.callout).foregroundStyle(.secondary)
+                } }
+                Button("Cancelar") { model.cancelScan() }
+                    .buttonStyle(.borderless).foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity)
         } else {
-            VStack(spacing: 18) {
-                CleanupHeroIcon(size: 96)
-                    .padding(.top, 24)
-                Text(model.isScanning ? "Procurando espaço perdido…" : "Deixe seu Mac mais leve")
-                    .font(.system(size: 34, weight: .bold, design: .rounded))
-                Text(model.isScanning
-                     ? model.status
-                     : "Um escaneamento rápido encontra caches, logs e restos que podem sair sem medo.")
-                    .font(.title3).foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center).frame(maxWidth: 520, minHeight: 50, alignment: .top)
-                    .lineLimit(2)
-                CleanupScanButton(model: model)
-                    .padding(.top, 8)
-                if model.isScanning {
-                    Button("Cancelar") { model.cancelScan() }
-                        .buttonStyle(.borderless).foregroundStyle(.secondary)
-                } else {
-                    Label("Nada é apagado sem a sua confirmação.", systemImage: "lock.shield")
-                        .font(.callout).foregroundStyle(.secondary)
+            VStack(spacing: 20) {
+                ZStack {
+                    HeroIllustration()
+                    CleanupScanButton(model: model)
                 }
+                .padding(.top, 4)
+                VStack(spacing: 8) {
+                    Text("Deixe seu Mac mais leve")
+                        .font(.system(size: 36, weight: .bold, design: .rounded))
+                    Text("Um escaneamento rápido encontra caches, logs e restos que podem sair sem medo.")
+                        .font(.title3).foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center).frame(maxWidth: 520)
+                }
+                HStack(spacing: 14) {
+                    CoverageWidget(symbol: "trash.fill", tint: Theme.green, title: "Lixo do sistema",
+                                   text: "Logs, temporários e relatórios de erro.")
+                    CoverageWidget(symbol: "square.stack.3d.up.fill", tint: Color(red: 0.35, green: 0.55, blue: 1.0),
+                                   title: "Caches de apps", text: "Dados que os apps recriam sozinhos.")
+                    CoverageWidget(symbol: "app.dashed", tint: Color(red: 1.0, green: 0.62, blue: 0.2),
+                                   title: "Restos de apps", text: "Sobras de apps que você já removeu.")
+                }
+                .frame(maxWidth: 760)
+                Label("Nada é apagado sem a sua confirmação.", systemImage: "lock.shield")
+                    .font(.callout).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity)
         }
@@ -85,6 +106,94 @@ struct CleanupHero: View {
         let junk = model.junkBytes
         if junk == 0 { return "Nada de lixo encontrado. Seu Mac está em dia." }
         return "\(formatBytes(junk)) podem ser limpos; \(formatBytes(model.safeBytes)) são seguros de apagar."
+    }
+}
+
+/// Mini-widget da tela inicial: o que o escaneamento cobre.
+struct CoverageWidget: View {
+    let symbol: String
+    let tint: Color
+    let title: String
+    let text: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: symbol)
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 40, height: 40)
+                .background(LinearGradient(colors: [tint.opacity(0.75), tint], startPoint: .top, endPoint: .bottom),
+                            in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                .shadow(color: tint.opacity(0.35), radius: 6, y: 3)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(.system(size: 15, weight: .semibold, design: .rounded))
+                Text(text).font(.callout).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
+        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+            .fill(LinearGradient(colors: [tint.opacity(0.12), .clear], startPoint: .topLeading, endPoint: .center)))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color.primary.opacity(0.08)))
+        .shadow(color: .black.opacity(0.08), radius: 8, y: 3)
+    }
+}
+
+/// Ilustração atrás do botão: anéis, halo e "fichas" flutuantes feitas de SF Symbols.
+/// Liga a entrada dos ícones: saem de trás do botão verde ao abrir a tela.
+final class HeroIntro: ObservableObject { @Published var out = false }
+
+struct HeroIllustration: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @StateObject private var intro = HeroIntro()
+
+    private struct Chip { let symbol: String; let tint: Color; let x: CGFloat; let y: CGFloat; let size: CGFloat; let phase: Double }
+    private let chips: [Chip] = [
+        Chip(symbol: "folder.fill", tint: Color(red: 0.35, green: 0.55, blue: 1.0), x: -170, y: -70, size: 54, phase: 0),
+        Chip(symbol: "doc.fill", tint: Color(red: 1.0, green: 0.62, blue: 0.2), x: 175, y: -80, size: 48, phase: 1.7),
+        Chip(symbol: "trash.fill", tint: Theme.green, x: -150, y: 85, size: 44, phase: 3.1),
+        Chip(symbol: "sparkles", tint: Color(red: 0.7, green: 0.45, blue: 0.95), x: 160, y: 90, size: 50, phase: 4.4),
+        Chip(symbol: "internaldrive.fill", tint: Theme.teal, x: 0, y: -125, size: 42, phase: 5.2),
+    ]
+
+    var body: some View {
+            ZStack {
+                Circle()
+                    .fill(RadialGradient(colors: [Theme.green.opacity(0.30), Theme.teal.opacity(0.10), .clear],
+                                         center: .center, startRadius: 20, endRadius: 210))
+                    .frame(width: 420, height: 420)
+                ForEach(0..<3, id: \.self) { i in
+                    Circle()
+                        .strokeBorder(Theme.teal.opacity(0.22 - Double(i) * 0.06), lineWidth: 1.2)
+                        .frame(width: 250 + CGFloat(i) * 60, height: 250 + CGFloat(i) * 60)
+                }
+                ForEach(0..<chips.count, id: \.self) { i in
+                    let c = chips[i]
+                    Image(systemName: c.symbol)
+                        .font(.system(size: c.size * 0.42, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: c.size, height: c.size)
+                        .background(LinearGradient(colors: [c.tint.opacity(0.7), c.tint], startPoint: .top, endPoint: .bottom),
+                                    in: RoundedRectangle(cornerRadius: c.size * 0.3, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: c.size * 0.3, style: .continuous)
+                            .strokeBorder(.white.opacity(0.3), lineWidth: 0.8))
+                        .drawingGroup()
+                        .shadow(color: c.tint.opacity(0.4), radius: 10, y: 5)
+                        .rotationEffect(.degrees(c.x < 0 ? -8 : 8))
+                        .floating(phase: c.phase, enabled: !reduceMotion)
+                        .scaleEffect(intro.out ? 1 : 0.3)
+                        .opacity(intro.out ? 1 : 0)
+                        .offset(x: intro.out ? c.x : 0, y: intro.out ? c.y : 0)
+                        .animation(reduceMotion ? nil : .spring(response: 0.75, dampingFraction: 0.62)
+                            .delay(0.15 + Double(i) * 0.07), value: intro.out)
+                }
+            }
+            .frame(width: 420, height: 340)
+        .allowsHitTesting(false)
+        .onAppear { intro.out = true }
     }
 }
 
@@ -111,45 +220,38 @@ struct CleanupHeroIcon: View {
 struct CleanupScanButton: View {
     @ObservedObject var model: CleanupModel
 
-    private let diameter: CGFloat = 168
+    private let diameter: CGFloat = 172
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         if model.isScanning {
-            // Só anima enquanto escaneia; com "Reduzir movimento", fica parado (sem partículas nem pulso).
             TimelineView(.animation(paused: reduceMotion)) { ctx in
                 let t = reduceMotion ? 0 : ctx.date.timeIntervalSinceReferenceDate
                 let breath = 0.5 + 0.5 * sin(t * 2.2)
+                let p = max(0.02, model.progress)
+                let angular = AngularGradient(colors: [Theme.teal, Theme.green, Color(red: 0.55, green: 0.95, blue: 0.75)],
+                                              center: .center, startAngle: .degrees(0), endAngle: .degrees(360 * p))
                 ZStack {
+                    Circle().fill(Theme.green.opacity(0.08)).scaleEffect(1.08 + 0.04 * sin(t * 2.6))
+                    Circle().stroke(Color.primary.opacity(0.08), lineWidth: 14)
                     Circle()
-                        .fill(Theme.green.opacity(0.10))
-                        .scaleEffect(1.08 + 0.05 * sin(t * 2.6))
-                    Circle().stroke(Theme.panel, lineWidth: 12)
-                    // Brilho por baixo do anel de progresso: traço largo e transparente, mais barato que sombra.
-                    Circle()
-                        .trim(from: 0, to: max(0.02, model.progress))
-                        .stroke(Theme.green.opacity(0.18 + 0.12 * breath),
-                                style: StrokeStyle(lineWidth: 26, lineCap: .round))
+                        .trim(from: 0, to: p)
+                        .stroke(Theme.green.opacity(0.16 + 0.12 * breath), style: StrokeStyle(lineWidth: 28, lineCap: .round))
                         .rotationEffect(.degrees(-90))
-                        .animation(.easeOut(duration: 0.3), value: model.progress)
                     Circle()
-                        .trim(from: 0, to: max(0.02, model.progress))
-                        .stroke(Theme.gradient, style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                        .trim(from: 0, to: p)
+                        .stroke(angular, style: StrokeStyle(lineWidth: 14, lineCap: .round))
                         .rotationEffect(.degrees(-90))
-                        .animation(.easeOut(duration: 0.3), value: model.progress)
                     Circle()
-                        .trim(from: 0, to: 0.14)
+                        .trim(from: 0, to: 0.12)
                         .stroke(Color.white.opacity(0.35), style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                        .padding(20)
+                        .padding(22)
                         .rotationEffect(.degrees(t.truncatingRemainder(dividingBy: 1.2) / 1.2 * 360))
-                    VStack(spacing: 2) {
-                        Text("\(Int(model.progress * 100))%")
-                            .font(.system(size: 36, weight: .bold, design: .rounded).monospacedDigit())
-                        Text("Escaneando").font(.callout).foregroundStyle(.secondary)
-                    }
+                    Text("\(Int(model.progress * 100))%")
+                        .font(.system(size: 44, weight: .bold, design: .rounded).monospacedDigit())
                 }
+                .animation(.easeOut(duration: 0.3), value: model.progress)
                 .frame(width: diameter, height: diameter)
-                // Brilho e partículas atrás do anel, sem mudar o tamanho dele no layout.
                 .background {
                     ZStack {
                         Circle()
@@ -165,20 +267,26 @@ struct CleanupScanButton: View {
         } else {
             Button { model.scan() } label: {
                 ZStack {
-                    Circle().fill(Theme.green.opacity(0.12)).scaleEffect(1.12)
-                    Circle()
-                        .fill(Theme.gradient)
-                        .shadow(color: Theme.green.opacity(0.5), radius: 26, y: 8)
-                    Circle()
-                        .fill(LinearGradient(colors: [.white.opacity(0.25), .clear], startPoint: .top,
-                                             endPoint: .center))
-                    VStack(spacing: 6) {
-                        Image(systemName: "magnifyingglass").font(.system(size: 28, weight: .semibold))
-                        Text("Escanear").font(.system(size: 22, weight: .bold, design: .rounded))
+                        Circle().fill(Theme.green.opacity(0.13)).scaleEffect(1.16)
+                            .breathing(enabled: !reduceMotion, amount: 0.05)
+                        Circle()
+                            .fill(LinearGradient(colors: [Color(red: 0.30, green: 0.88, blue: 0.62), Theme.green, Theme.teal],
+                                                 startPoint: .topLeading, endPoint: .bottomTrailing))
+                            .shadow(color: Theme.green.opacity(0.5), radius: 30, y: 10)
+                        Circle()
+                            .fill(RadialGradient(colors: [.white.opacity(0.35), .clear], center: UnitPoint(x: 0.35, y: 0.2),
+                                                 startRadius: 0, endRadius: diameter * 0.6))
+                        Circle().strokeBorder(LinearGradient(colors: [.white.opacity(0.6), .white.opacity(0.05)],
+                                                             startPoint: .top, endPoint: .bottom), lineWidth: 1.5)
+                        VStack(spacing: 6) {
+                            Image(systemName: "sparkle.magnifyingglass").font(.system(size: 34, weight: .semibold))
+                            Text("Escanear").font(.system(size: 22, weight: .bold, design: .rounded))
+                        }
+                        .foregroundStyle(.white)
+                        .shadow(color: .black.opacity(0.18), radius: 3, y: 2)
                     }
-                    .foregroundStyle(.white)
-                }
-                .frame(width: diameter, height: diameter)
+                    .frame(width: diameter, height: diameter)
+                    .breathing(enabled: !reduceMotion, amount: 0.025)
                 .contentShape(Circle())
             }
             .buttonStyle(CleanupPressStyle())
@@ -235,24 +343,36 @@ struct CleanupPressStyle: ButtonStyle {
 struct CleanupCard<Content: View>: View {
     let title: String
     let symbol: String
+    var tint: Color = Theme.green
     @ViewBuilder var content: Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label(title, systemImage: symbol)
-                .font(.subheadline.bold()).foregroundStyle(.secondary)
+            HStack(spacing: 8) {
+                Image(systemName: symbol)
+                    .font(.system(size: 12, weight: .bold)).foregroundStyle(.white)
+                    .frame(width: 26, height: 26)
+                    .background(tint.gradient, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                Text(title).font(.system(size: 14, weight: .semibold, design: .rounded)).foregroundStyle(.secondary)
+            }
             content
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .padding(18)
-        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.white.opacity(0.06)))
+        .padding(20)
+        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .fill(LinearGradient(colors: [tint.opacity(0.13), .clear], startPoint: .topLeading, endPoint: .center))
+            .allowsHitTesting(false))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.primary.opacity(0.08)))
+        .shadow(color: .black.opacity(0.07), radius: 10, y: 4)
     }
 }
 
 struct CleanupResultCards: View {
     @ObservedObject var model: CleanupModel
     var navigate: (Module) -> Void
+
+    private let blue = Color(red: 0.35, green: 0.55, blue: 1.0)
 
     var body: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 260), spacing: 16, alignment: .top)], spacing: 16) {
@@ -263,13 +383,14 @@ struct CleanupResultCards: View {
     }
 
     private var junkCard: some View {
-        CleanupCard(title: "Lixo encontrado", symbol: "trash.circle") {
+        CleanupCard(title: "Lixo encontrado", symbol: "trash.fill", tint: Theme.green) {
             CountingBytes(bytes: model.junkBytes)
-                .font(.system(size: 34, weight: .bold, design: .rounded).monospacedDigit())
+                .font(.system(size: 44, weight: .bold, design: .rounded).monospacedDigit())
                 .foregroundStyle(Theme.gradient)
+                .minimumScaleFactor(0.6).lineLimit(1)
             HStack(spacing: 6) {
                 Circle().fill(Theme.green).frame(width: 8, height: 8)
-                Text("\(formatBytes(model.safeBytes)) seguros de apagar").font(.callout)
+                Text("\(formatBytes(model.safeBytes)) seguros de apagar").font(.callout).foregroundStyle(.secondary)
             }
             Spacer(minLength: 4)
             HStack(spacing: 10) {
@@ -284,22 +405,20 @@ struct CleanupResultCards: View {
     }
 
     private var largestCard: some View {
-        CleanupCard(title: "Maior categoria", symbol: "chart.bar.fill") {
+        CleanupCard(title: "Maior categoria", symbol: "chart.bar.fill", tint: blue) {
             if let c = model.largestCategory, c.cleanableBytes > 0 {
-                HStack(spacing: 10) {
-                    Image(systemName: c.target.symbol)
-                        .font(.title2).foregroundStyle(Theme.gradient)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(c.target.name).font(.headline).lineLimit(1)
-                        SafetyBadge(safety: c.target.safety)
-                    }
-                }
                 CountingBytes(bytes: c.cleanableBytes)
-                    .font(.system(size: 26, weight: .bold, design: .rounded).monospacedDigit())
+                    .font(.system(size: 44, weight: .bold, design: .rounded).monospacedDigit())
+                    .minimumScaleFactor(0.6).lineLimit(1)
+                HStack(spacing: 8) {
+                    Image(systemName: c.target.symbol).foregroundStyle(blue)
+                    Text(c.target.name).font(.headline).lineLimit(1)
+                    SafetyBadge(safety: c.target.safety)
+                }
                 if model.junkBytes > 0 {
                     ProgressView(value: Double(c.cleanableBytes),
                                  total: Double(max(model.junkBytes, c.cleanableBytes)))
-                        .tint(Theme.teal)
+                        .tint(blue)
                     Text("\(Int((Double(c.cleanableBytes) / Double(model.junkBytes) * 100).rounded()))% do lixo encontrado")
                         .font(.caption).foregroundStyle(.secondary)
                 }
@@ -312,12 +431,13 @@ struct CleanupResultCards: View {
     }
 
     private var diskCard: some View {
-        CleanupCard(title: "Espaço livre", symbol: "internaldrive") {
+        CleanupCard(title: "Espaço livre", symbol: "internaldrive.fill", tint: Theme.teal) {
             if let d = model.disk {
                 CountingBytes(bytes: d.free)
-                    .font(.system(size: 34, weight: .bold, design: .rounded).monospacedDigit())
+                    .font(.system(size: 44, weight: .bold, design: .rounded).monospacedDigit())
+                    .minimumScaleFactor(0.6).lineLimit(1)
                 ProgressView(value: Double(d.total - d.free), total: Double(max(d.total, 1)))
-                    .tint(Theme.green)
+                    .tint(Theme.teal)
                 Text("\(formatBytes(d.total - d.free)) usados de \(formatBytes(d.total))")
                     .font(.caption).foregroundStyle(.secondary)
             } else {
@@ -344,7 +464,7 @@ struct HotspotsCard: View {
     var openInMap: (String) -> Void
 
     var body: some View {
-        CleanupCard(title: "Onde está o espaço", symbol: "scope") {
+        CleanupCard(title: "Onde está o espaço", symbol: "scope", tint: Color(red: 1.0, green: 0.62, blue: 0.2)) {
             if model.measuringHotspots && model.hotspots.isEmpty {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
@@ -361,9 +481,6 @@ struct HotspotsCard: View {
                             .help("Abrir no Mapa do disco")
                     }
                 }
-                Text("Pastas da sua pasta pessoal que mais ocupam. Clique para ver por dentro no Mapa do disco.")
-                    .font(.caption).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -391,7 +508,7 @@ struct CleanupExploreCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Quer ir além?").font(.title3.bold())
+            Text("Quer ir além?").font(.system(size: 20, weight: .bold, design: .rounded))
             Text("Há mais espaço escondido em apps esquecidos, arquivos enormes e pastas que cresceram demais.")
                 .font(.callout).foregroundStyle(.secondary)
             HStack(spacing: 12) {
@@ -403,8 +520,8 @@ struct CleanupExploreCard: View {
         .padding(20)
         .background(
             LinearGradient(colors: [Theme.panel, Theme.panel.opacity(0.7)], startPoint: .top, endPoint: .bottom),
-            in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.white.opacity(0.06)))
+            in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.primary.opacity(0.08)))
     }
 
     private func tile(_ m: Module, _ text: String) -> some View {
@@ -412,20 +529,46 @@ struct CleanupExploreCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 Image(systemName: m.symbol)
                     .font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(Theme.gradient)
+                    .foregroundStyle(m.tint)
                     .frame(width: 38, height: 38)
-                    .background(Theme.green.opacity(0.12), in: RoundedRectangle(cornerRadius: 9))
+                    .background(m.tint.opacity(0.15), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
                 Text(m.title).font(.headline)
                 Text(text).font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
-                Label("Abrir", systemImage: "arrow.right").font(.caption.bold()).foregroundStyle(Theme.green)
+                Label("Abrir", systemImage: "arrow.right").font(.caption.bold()).foregroundStyle(m.tint)
             }
             .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
             .padding(14)
-            .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 12))
         }
         .buttonStyle(CleanupPressStyle())
+    }
+}
+
+/// Animações contínuas por phaseAnimator: o SwiftUI interpola sozinho, sem refazer a tela a cada quadro
+/// (o TimelineView anterior travava os ícones flutuantes).
+private extension View {
+    @ViewBuilder
+    func floating(phase: Double, enabled: Bool) -> some View {
+        if enabled {
+            self.phaseAnimator([false, true]) { v, up in
+                v.offset(y: up ? -7 : 7).rotationEffect(.degrees(up ? 3 : -3))
+            } animation: { _ in .easeInOut(duration: 2.2 + phase * 0.25) }
+        } else {
+            self
+        }
+    }
+
+    @ViewBuilder
+    func breathing(enabled: Bool, amount: CGFloat) -> some View {
+        if enabled {
+            self.phaseAnimator([false, true]) { v, up in
+                v.scaleEffect(up ? 1 + amount : 1)
+            } animation: { _ in .easeInOut(duration: 1.9) }
+        } else {
+            self
+        }
     }
 }

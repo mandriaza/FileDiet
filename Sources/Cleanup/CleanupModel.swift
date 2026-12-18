@@ -235,15 +235,13 @@ final class CleanupModel: ObservableObject {
 
     func dismissReport() { report = nil }
 
-    /// Mostra a celebração e a tira sozinha depois de alguns segundos.
+    /// Mostra a tela de sucesso; fica até o usuário tocar em "Pronto" ou apertar Esc.
     func celebrate(_ bytes: Int64) {
         celebration = bytes
         EffectSounds.shared.play(.cleanupDone)
-        Task {
-            try? await Task.sleep(for: .seconds(3.2))
-            if celebration == bytes { celebration = nil }
-        }
     }
+
+    func dismissCelebration() { celebration = nil }
 
     // MARK: Limpar
 

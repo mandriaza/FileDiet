@@ -363,13 +363,14 @@ acabamento.
       aparecia logo depois da release.
 - [x] Ajustes como item da barra lateral, acima do disco, abrindo dentro da janela. A janela separada ficava escondida
       atrás e parecia que nada acontecia.
-- [ ] 0 — Barra lateral nova: ícones maiores, seções (Limpeza, Espaço, Proteção), vidro do macOS 26, item selecionado
+- [x] 0 — Barra lateral nova (feito, v0.9.0): ícones maiores, seções (Limpeza, Espaço, Proteção), vidro do macOS 26, item selecionado
       com a cor do módulo e o disco como widget com anel no pé.
 - [ ] 1 — Sistema visual: escala de tipos, espaçamentos, raios, cores por módulo e materiais (vidro só em
       controles). Um arquivo `Sources/Core/Design.swift` como fonte única.
-- [ ] 2 — Tela de resultado da limpeza: tela própria em vez do selo com confete (que o dono achou bugado).
+- [x] 2 — Tela de resultado da limpeza (feito, v0.9.0; não vista na janela real, só render): tela própria em vez do selo com confete (que o dono achou bugado).
       Anel animado, valor liberado contando, disco antes e depois, botão "Pronto".
-- [ ] 3 — Tela inicial de cada módulo no padrão "uma ideia por tela": ilustração grande, frase curta, um botão.
+- [~] 3 — Escaneamento rápido refeito na v0.9.0 (herói com ícones que saem de trás do botão, phaseAnimator em vez de
+      TimelineView, que travava; ~35% de CPU parado nessa tela, vale reduzir). Falta: tela inicial de cada módulo no padrão "uma ideia por tela": ilustração grande, frase curta, um botão.
 - [ ] 4 — Listas e resultados: menos texto miúdo, grupos claros, números grandes.
 - [ ] 5 — Revisão visual na janela real ativa (computer-use com permissão do dono), módulo a módulo, comparando
       com a régua.

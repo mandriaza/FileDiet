@@ -56,11 +56,21 @@ struct RootView: View {
 
     var body: some View {
         NavigationSplitView {
-            List(Module.allCases, selection: $nav.selection) { m in
-                Label { Text(m.title) } icon: { ModuleIcon(module: m, size: 22) }
-                    .padding(.vertical, 2)
-                    .tag(m)
+            List(selection: $nav.selection) {
+                ForEach(SidebarGroup.allCases) { g in
+                    Section {
+                        ForEach(g.modules) { m in
+                            Label { Text(m.title).font(.system(size: 13, weight: .medium)) }
+                                icon: { ModuleIcon(module: m, size: 26) }
+                                .padding(.vertical, 3)
+                                .tag(m)
+                        }
+                    } header: {
+                        Text(g.title).font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
+                    }
+                }
             }
+            .listStyle(.sidebar)
             .navigationSplitViewColumnWidth(min: 200, ideal: 220)
             .safeAreaInset(edge: .bottom) {
                 VStack(alignment: .leading, spacing: 0) {
@@ -129,14 +139,30 @@ private struct DiskFooter: View {
     @ViewBuilder
     private var content: some View {
         if let d = status.disk {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Macintosh HD").font(.caption.bold())
-                ProgressView(value: Double(d.total - d.free), total: Double(d.total))
-                    .tint(Theme.green)
-                Text("\(formatBytes(d.free)) livres de \(formatBytes(d.total))")
-                    .font(.caption).foregroundStyle(.secondary)
+            let used = Double(d.total - d.free) / Double(max(d.total, 1))
+            let tint: Color = used > 0.9 ? .red : used > 0.75 ? .orange : Theme.green
+            HStack(spacing: 12) {
+                ZStack {
+                    Circle().stroke(tint.opacity(0.18), lineWidth: 6)
+                    Circle().trim(from: 0, to: used)
+                        .stroke(AngularGradient(colors: [tint.opacity(0.7), tint], center: .center),
+                                style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .shadow(color: tint.opacity(0.5), radius: 4)
+                    Image(systemName: "internaldrive.fill").font(.system(size: 13)).foregroundStyle(tint)
+                }
+                .frame(width: 42, height: 42)
+                .animation(.easeOut(duration: 0.8), value: used)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(formatBytes(d.free)).font(.system(size: 17, weight: .bold, design: .rounded))
+                        .monospacedDigit().contentTransition(.numericText())
+                    Text("livres de \(formatBytes(d.total))").font(.caption2).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
             }
             .padding(12)
+            .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .padding(.horizontal, 10).padding(.bottom, 10)
         }
     }
 }
@@ -393,5 +419,21 @@ struct SettingsView: View {
         .frame(minWidth: 480, maxWidth: 640)
         .fixedSize(horizontal: false, vertical: true)
         .onAppear { monitor.refreshLoginStatus() }
+    }
+}
+
+/// Seções da barra lateral.
+enum SidebarGroup: String, CaseIterable, Identifiable {
+    case clean, space, protect
+    var id: String { rawValue }
+    var title: String {
+        switch self { case .clean: "Limpeza"; case .space: "Espaço"; case .protect: "Proteção e cuidado" }
+    }
+    var modules: [Module] {
+        switch self {
+        case .clean: [.smartScan, .cleanup, .uninstaller]
+        case .space: [.largeFiles, .duplicates, .diskMap]
+        case .protect: [.startup, .maintenance, .privacy, .security, .appUpdates]
+        }
     }
 }
