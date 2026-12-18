@@ -39,6 +39,7 @@ final class FullDiskAccessGuide: ObservableObject {
         isShowing = true
         guard !granted else { return }
         FullDiskAccess.openSettings()
+        Task { try? await Task.sleep(for: .milliseconds(700)); FullDiskAccessPanel.show() }
         poll?.cancel()
         poll = Task { [weak self] in
             for _ in 0..<300 {
@@ -47,6 +48,7 @@ final class FullDiskAccessGuide: ObservableObject {
                 if FullDiskAccess.isGranted() {
                     self.granted = true
                     self.grantedCount += 1
+                    NSApp.activate(ignoringOtherApps: true) // volta para o FileDiet sozinho
                     return
                 }
             }
@@ -93,7 +95,7 @@ struct FullDiskAccessSheet: View {
             }
             HStack {
                 if !guide.granted {
-                    Button("Abrir Ajustes de novo") { FullDiskAccess.openSettings() }
+                    Button("Abrir Ajustes de novo") { FullDiskAccess.openSettings(); FullDiskAccessPanel.show() }
                     Button("Mostrar o FileDiet no Finder") { guide.revealApp() }
                 }
                 Spacer()

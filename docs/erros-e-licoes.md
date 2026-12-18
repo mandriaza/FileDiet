@@ -51,3 +51,7 @@
 - **Permissões espalhadas:** cada permissão era pedida só quando um módulo precisava, e o dono quer todas de uma vez. A primeira abertura mostra uma folha com Acesso Total, Notificações e Automação, cada uma com o seu estado ao vivo.
   - Testar com `tccutil reset All br.local.filediet` e `defaults delete br.local.filediet welcome.perms.v1`.
   - O `tccutil` não zera as Notificações: se foram negadas antes, o botão abre os Ajustes.
+- **Endereço do Acesso Total no macOS 26/27:** `...PrivacySecurity.extension?Privacy_AllFiles` só rola a página até a linha, sem abrir a lista, e nenhum outro endereço abre (testados 5). Tentar ler o TCC.db também não põe mais o app na lista.
+  - Solução: uma janelinha flutuante com o ícone do app para arrastar até a lista, como nos apps de limpeza conhecidos.
+  - O arrasto do SwiftUI (`onDrag`) ativa o app, e a janela principal cobre os Ajustes. Usar `NSDraggingSource` do AppKit num `NSPanel` que não ativa o app.
+  - Arrasto sintético (computer-use) não inicia uma sessão de arrasto: esse teste precisa ser feito à mão.

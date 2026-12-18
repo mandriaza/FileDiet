@@ -63,16 +63,9 @@ private struct DuplicatesOptionsCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            if model.groups.isEmpty && !model.isScanning {
-                Text(skipExplanation)
-                    .font(.caption).foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
-            } else {
-                Image(systemName: "info.circle")
-                    .foregroundStyle(.secondary)
-                    .help(skipExplanation)
-            }
+            Label("O que fica de fora", systemImage: "info.circle")
+                .font(.caption).foregroundStyle(.secondary)
+                .help(skipExplanation)
         }
         .padding(16)
         .heroCard(tint: Module.duplicates.tint, radius: 20)
