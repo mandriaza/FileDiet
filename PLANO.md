@@ -242,7 +242,10 @@ Passos (um por vez; cada um termina compilando, com a tela renderizada no modo d
       layout. Só anima enquanto escaneia; com "Reduzir movimento" fica parado. Testado: render no meio do
       escaneamento. Não medido: CPU durante o escaneamento com a janela aberta (o dono confere no Monitor
       de Atividade se notar o app pesado).
-- [ ] **Passo 4 — Números que contam:** totais (espaço achado, limpo) sobem animados até o valor.
+- [x] **Passo 4 — Números que contam (2026-12-18):** `CountingBytes` conta até o valor em 1,1 s, com a
+      unidade fixa na do valor final; usado em Lixo encontrado, Maior categoria e Espaço livre do
+      Escaneamento rápido. Respeita "Reduzir movimento". Testado: os valores finais batem com o resumo.
+      Não conferido ao vivo: a contagem em si (o render sem janela só pega o fim).
 - [ ] **Passo 5 — Celebração ao limpar:** ao terminar a limpeza, confete/brilho rápido com o total
       liberado em destaque; respeita "Reduzir movimento" do macOS.
 - [ ] **Passo 6 — Ícones com profundidade:** ícones dos módulos na barra lateral e nos cabeçalhos com

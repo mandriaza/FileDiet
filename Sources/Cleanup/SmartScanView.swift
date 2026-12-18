@@ -264,7 +264,7 @@ struct CleanupResultCards: View {
 
     private var junkCard: some View {
         CleanupCard(title: "Lixo encontrado", symbol: "trash.circle") {
-            Text(formatBytes(model.junkBytes))
+            CountingBytes(bytes: model.junkBytes)
                 .font(.system(size: 34, weight: .bold, design: .rounded).monospacedDigit())
                 .foregroundStyle(Theme.gradient)
             HStack(spacing: 6) {
@@ -294,7 +294,7 @@ struct CleanupResultCards: View {
                         SafetyBadge(safety: c.target.safety)
                     }
                 }
-                Text(formatBytes(c.cleanableBytes))
+                CountingBytes(bytes: c.cleanableBytes)
                     .font(.system(size: 26, weight: .bold, design: .rounded).monospacedDigit())
                 if model.junkBytes > 0 {
                     ProgressView(value: Double(c.cleanableBytes),
@@ -314,7 +314,7 @@ struct CleanupResultCards: View {
     private var diskCard: some View {
         CleanupCard(title: "Espaço livre", symbol: "internaldrive") {
             if let d = model.disk {
-                Text(formatBytes(d.free))
+                CountingBytes(bytes: d.free)
                     .font(.system(size: 34, weight: .bold, design: .rounded).monospacedDigit())
                 ProgressView(value: Double(d.total - d.free), total: Double(max(d.total, 1)))
                     .tint(Theme.green)
