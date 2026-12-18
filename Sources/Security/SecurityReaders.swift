@@ -172,7 +172,7 @@ struct PrivacyService: Identifiable, Sendable {
               inTCC: false, note: "A lista de apps com localização fica num serviço do sistema que o macOS não deixa ler aqui. Abra o ajuste para ver."),
     ]
 
-    static func settingsURL(pane: String) -> String { "x-apple.systempreferences:com.apple.preference.security?\(pane)" }
+    static func settingsURL(pane: String) -> String { "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?\(pane)" }
 }
 
 /// Um app (ou programa) com acesso a um serviço.

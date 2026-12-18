@@ -16,7 +16,7 @@ enum FullDiskAccess {
     }
 
     static func openSettings() {
-        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles") {
             NSWorkspace.shared.open(url)
         }
     }

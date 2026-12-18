@@ -22,3 +22,10 @@
 - **Causa:** a verificação automática só rodava 1 vez a cada 24 h (a última tinha sido na instalação).
 - **Como evitar:** verificar sempre ao abrir e a cada 4 h; ao publicar duas versões seguidas, avisar o
   dono para usar "Verificar atualizações…" até a nova regra estar instalada.
+
+## 2026-12-18 — Guia abria Privacidade e Segurança, não a lista de Acesso Total ao Disco
+- **O que houve:** o dono tocou em liberar acesso e os Ajustes pararam na página principal de Privacidade.
+- **Causa:** URL com o identificador antigo (`com.apple.preference.security?Privacy_AllFiles`); no macOS atual
+  o painel é a extensão `com.apple.settings.PrivacySecurity.extension`, e só ela aceita a âncora.
+- **Como evitar:** atalhos para Ajustes usam o identificador da extensão (ver `CFBundleIdentifier` em
+  /System/Library/ExtensionKit/Extensions/*.appex e as âncoras em TCCServiceList.plist).

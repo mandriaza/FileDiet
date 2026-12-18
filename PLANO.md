@@ -297,6 +297,11 @@ quando a pessoa toca no botão que explica o pedido.
 
 ## v0.8 — HIG e Liquid Glass
 
+- [x] **Atalhos para Ajustes (2026-12-18, achado do dono):** "Liberar acesso" abria Privacidade e Segurança e não
+      a lista de Acesso Total ao Disco: o identificador antigo `com.apple.preference.security` para na página
+      principal no macOS atual. Agora `com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles` (o mesmo
+      nos atalhos de Automação e do módulo Segurança). Âncora conferida no TCCServiceList.plist do sistema.
+
 - [x] **Atualizador (2026-12-18, achado do dono: a faixa não apareceu):** a verificação automática era 1 vez a
       cada 24 h, então a 0.7.1 publicada logo depois da 0.7.0 só apareceria no dia seguinte. Agora verifica
       sempre ao abrir e depois a cada 4 h; a automática só mostra a faixa (a janela abre só na verificação
