@@ -388,3 +388,15 @@ aparece ligado na lista, mas a liberação não vale para a cópia nova.
 - [x] 3. (já funcionava: cópia ad-hoc aceita qualquer assinatura válida) Atualizador: aceitar a troca de ad-hoc para certificado uma vez, e depois exigir o mesmo certificado.
 - [x] 4. (feito no guia: passo 3) O app detecta "ligado na lista, mas sem acesso" e explica: desligar e ligar de novo o FileDiet na lista.
 - [ ] 5. Dono: depois da 0.9.1, liberar o acesso uma última vez. Conferir que a 0.9.2 chega e o acesso continua.
+
+
+## v0.10 — Visual de primeira em tudo (em andamento, 2026-12-18; 5 agentes em paralelo)
+- [ ] Limpeza do sistema e Desinstalador: herói, cartões estilo widget, linhas com ícone colorido.
+- [ ] Grandes e antigos e Duplicados: mesmo padrão; números grandes e grupos claros.
+- [ ] Mapa do disco (gráfico com cores vivas e animação de entrada) e Itens de início.
+- [ ] Manutenção, Privacidade, Segurança e Atualizações de apps.
+- [ ] Cabeçalho dos módulos maior; Ajustes em blocos estilo Central de Controle; janela da barra de menus estilo widget;
+      fundo com mais profundidade.
+- [ ] Conferência minha na janela real ativa, tela a tela, nos modos claro e escuro, corrigindo o que destoar.
+- [ ] Release com as duas coisas juntas (visual e assinatura fixa). Depois, o dono reinstala uma vez e libera o
+      Acesso Total ao Disco pela última vez.
