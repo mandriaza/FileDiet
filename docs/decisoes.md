@@ -1,3 +1,8 @@
 
 ## 2026-12-18: Acesso Total ao Disco obrigatório
 - O dono decidiu ("inegociável") que o FileDiet só funciona com o Acesso Total ao Disco. A folha de boas-vindas não fecha sem ele: tem só "Sair" e "Começar", que fica desligado até o acesso chegar. Notificações e Itens de início seguem opcionais na mesma folha.
+
+## 2026-12-18: Acesso Total ao Disco só quando for preciso (substitui a decisão anterior)
+- O dono decidiu que o FileDiet pede o Acesso Total ao Disco "apenas quando extremamente necessário". A folha de boas-vindas que bloqueava o app saiu.
+- Cada módulo funciona com o que o macOS deixa ler. Quando falta o acesso, aparece o aviso do módulo; o botão dele abre o guia: Ajustes no meio da tela e instruções à direita.
+- Notificações e Itens de início também só pedem permissão quando são usados.

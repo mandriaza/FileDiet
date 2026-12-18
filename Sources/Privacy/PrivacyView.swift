@@ -150,7 +150,7 @@ struct PrivacyAccessBanner: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
-            Button("Abrir Ajustes") { model.openFullDiskAccessSettings() }
+            Button("Liberar acesso") { model.openFullDiskAccessSettings() }
         }
         .padding(14)
         .background(Color.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: 20, style: .continuous))

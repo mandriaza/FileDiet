@@ -202,7 +202,7 @@ struct CleanupAccessBanner: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
-            Button("Abrir Ajustes") { model.openFullDiskAccessSettings() }
+            Button("Liberar acesso") { model.openFullDiskAccessSettings() }
         }
         .padding(16)
         .widgetCard(tint: .orange, tintOpacity: 0.18)

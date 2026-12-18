@@ -52,7 +52,6 @@ struct RootView: View {
     @ObservedObject var nav: Navigation
     var monitor: MonitorModel? = nil
     @ObservedObject private var fda = FullDiskAccessGuide.shared
-    @ObservedObject private var welcome = WelcomeState.shared
 
     var body: some View {
         NavigationSplitView {
@@ -111,10 +110,6 @@ struct RootView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay { CleanupCelebrationOverlay(model: models.cleanup) }
-            .sheet(isPresented: $welcome.isShowing) {
-                WelcomeSheet()
-                    .interactiveDismissDisabled()
-            }
             .safeAreaInset(edge: .top, spacing: 0) { UpdateBanner(model: models.updater) }
             .background(ModuleBackground(module: nav.selection ?? .smartScan))
         }

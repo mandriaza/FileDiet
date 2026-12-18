@@ -31,7 +31,6 @@ enum CaptureMode {
         app.finishLaunching()
 
         let demo = a.count > i + 2 ? URL(fileURLWithPath: a[i + 2]) : nil
-        WelcomeState.shared.isShowing = false // a cópia de captura não tem o acesso; as boas-vindas não entram
         let models = demoModels(demo)
         let nav = Navigation()
         let root = RootView(models: models, nav: nav)
