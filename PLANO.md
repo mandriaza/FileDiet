@@ -269,6 +269,7 @@ Passos (um por vez; cada um termina compilando, com a tela renderizada no modo d
 
 ## v0.7.1 — Permissões: Acesso Total ao Disco primeiro (decisão do dono, 2026-12-18)
 
+Referência: HIG › Privacy (pedir quando o recurso é usado, tela explicativa antes do pedido do sistema).
 O dono achou que o app pede permissões demais, separadas. Escolheu "Acesso primeiro": um pedido só, no começo.
 Limite do macOS: a lista de itens de sessão fica em /private/var/db/com.apple.backgroundtaskmanagement (só
 administrador lê), então a Automação (System Events) continua necessária para ela; passa a ser pedida só
@@ -281,5 +282,9 @@ quando a pessoa toca no botão que explica o pedido.
       uma tela explica o Acesso Total ao Disco e abre o guia; diz o que o app faz sem ele.
 - [ ] **Passo 3 — Automação só no botão:** Itens de início não roda o System Events sozinho; mostra
       "Ver apps que abrem ao entrar" com a explicação do pedido; depois de liberado, lê sempre.
+- [ ] **Passo 5 — Revisão HIG (decisão do dono, 2026-12-18):** a Apple HIG (`~/Claude/Apple HIG/paginas/`,
+      cópia local) é referência fixa do FileDiet. Revisar tela a tela: aparência (hoje força o escuro;
+      Dark Mode pede seguir o sistema), Motion (efeitos com propósito), Sidebars (ícones coloridos),
+      Accessibility, Privacy, Launching/Onboarding. Cada desvio vira item neste plano.
 - [ ] **Passo 4 — Notificações só quando liga avisos:** conferir que o pedido de notificação só aparece ao
       ligar os avisos (não ao abrir o app).
