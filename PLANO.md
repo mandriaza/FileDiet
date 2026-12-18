@@ -237,8 +237,11 @@ Passos (um por vez; cada um termina compilando, com a tela renderizada no modo d
       Grandes e antigos, Duplicados e Atualizações de apps deixaram de pintar fundo próprio.
       `FILEDIET_RENDER_MODULE=<módulo>` mostra o fundo no modo de teste. Testado: render de Escaneamento e
       Duplicados. Não conferido ao vivo: a troca animada ao clicar na barra lateral.
-- [ ] **Passo 3 — Escaneamento que respira:** anel com brilho que pulsa e partículas leves subindo
-      durante o escaneamento (TimelineView só enquanto escaneia; 0% de CPU parado).
+- [x] **Passo 3 — Escaneamento que respira (2026-12-18):** halo radial que pulsa, brilho largo sob o anel de
+      progresso e 26 partículas (`ScanParticles`, um Canvas calculado só do tempo) atrás do anel, sem mudar o
+      layout. Só anima enquanto escaneia; com "Reduzir movimento" fica parado. Testado: render no meio do
+      escaneamento. Não medido: CPU durante o escaneamento com a janela aberta (o dono confere no Monitor
+      de Atividade se notar o app pesado).
 - [ ] **Passo 4 — Números que contam:** totais (espaço achado, limpo) sobem animados até o valor.
 - [ ] **Passo 5 — Celebração ao limpar:** ao terminar a limpeza, confete/brilho rápido com o total
       liberado em destaque; respeita "Reduzir movimento" do macOS.

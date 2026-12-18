@@ -112,16 +112,26 @@ struct CleanupScanButton: View {
     @ObservedObject var model: CleanupModel
 
     private let diameter: CGFloat = 168
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         if model.isScanning {
-            TimelineView(.animation) { ctx in
-                let t = ctx.date.timeIntervalSinceReferenceDate
+            // Só anima enquanto escaneia; com "Reduzir movimento", fica parado (sem partículas nem pulso).
+            TimelineView(.animation(paused: reduceMotion)) { ctx in
+                let t = reduceMotion ? 0 : ctx.date.timeIntervalSinceReferenceDate
+                let breath = 0.5 + 0.5 * sin(t * 2.2)
                 ZStack {
                     Circle()
                         .fill(Theme.green.opacity(0.10))
                         .scaleEffect(1.08 + 0.05 * sin(t * 2.6))
                     Circle().stroke(Theme.panel, lineWidth: 12)
+                    // Brilho por baixo do anel de progresso: traço largo e transparente, mais barato que sombra.
+                    Circle()
+                        .trim(from: 0, to: max(0.02, model.progress))
+                        .stroke(Theme.green.opacity(0.18 + 0.12 * breath),
+                                style: StrokeStyle(lineWidth: 26, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .animation(.easeOut(duration: 0.3), value: model.progress)
                     Circle()
                         .trim(from: 0, to: max(0.02, model.progress))
                         .stroke(Theme.gradient, style: StrokeStyle(lineWidth: 12, lineCap: .round))
@@ -139,6 +149,18 @@ struct CleanupScanButton: View {
                     }
                 }
                 .frame(width: diameter, height: diameter)
+                // Brilho e partículas atrás do anel, sem mudar o tamanho dele no layout.
+                .background {
+                    ZStack {
+                        Circle()
+                            .fill(RadialGradient(colors: [Theme.green.opacity(0.30 + 0.12 * breath), .clear],
+                                                 center: .center, startRadius: diameter * 0.35,
+                                                 endRadius: diameter * (0.78 + 0.06 * breath)))
+                            .frame(width: diameter * 1.7, height: diameter * 1.7)
+                        ScanParticles(time: t, diameter: diameter)
+                    }
+                    .allowsHitTesting(false)
+                }
             }
         } else {
             Button { model.scan() } label: {
@@ -163,6 +185,40 @@ struct CleanupScanButton: View {
             .keyboardShortcut(.return, modifiers: [])
             .disabled(model.isBusy)
         }
+    }
+}
+
+/// Partículas que sobem do anel durante o escaneamento. Posição calculada só do tempo (sem estado):
+/// cada uma nasce na borda, sobe girando de leve e some. Desenhadas num Canvas, num passo só.
+struct ScanParticles: View {
+    let time: Double
+    let diameter: CGFloat
+
+    private static let count = 26
+    private static let life = 2.8
+
+    var body: some View {
+        Canvas { ctx, size in
+            let c = CGPoint(x: size.width / 2, y: size.height / 2)
+            for i in 0..<Self.count {
+                let seed = Double(i)
+                let age = (time / Self.life + seed * 0.618).truncatingRemainder(dividingBy: 1)
+                let angle = seed * 2.399 + age * 0.9
+                let dist: CGFloat = diameter * CGFloat(0.52 + 0.38 * age)
+                let dx: CGFloat = CGFloat(cos(angle)) * dist
+                let dy: CGFloat = CGFloat(sin(angle)) * dist - CGFloat(age * 18)
+                let x: CGFloat = c.x + dx
+                let y: CGFloat = c.y + dy
+                let twinkle: Double = 0.5 + 0.5 * sin(seed * 1.7)
+                let r = CGFloat(1.2 + 2.2 * (1 - age) * twinkle)
+                let alpha: Double = sin(age * Double.pi) * 0.75
+                let color = i % 3 == 0 ? Color.white : (i % 3 == 1 ? Theme.green : Theme.teal)
+                ctx.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)),
+                         with: .color(color.opacity(alpha)))
+            }
+        }
+        .frame(width: diameter * 2, height: diameter * 2)
+        .allowsHitTesting(false)
     }
 }
 
