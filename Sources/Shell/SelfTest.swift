@@ -55,6 +55,13 @@ enum SelfTest {
         "privacy": { _ in AnyView(PrivacyView(model: PrivacyModel())) },
         "duplicates-versions": { _ in let m = DuplicatesModel(); m.mode = .versions; return AnyView(DuplicatesView(model: m)) },
         "fda-guide": { _ in AnyView(FullDiskAccessSheet(guide: FullDiskAccessGuide.shared).background(Theme.panel)) },
+        "update-banner": { _ in
+            let u = UpdaterModel(); u.loadDemo()
+            return AnyView(VStack(spacing: 0) {
+                UpdateBanner(model: u)
+                SmartScanView(model: CleanupModel(), navigate: { _ in })
+            }.background(Theme.background))
+        },
         "app-updates-empty": { _ in AnyView(AppUpdatesView(model: AppUpdatesModel())) },
     ]
 

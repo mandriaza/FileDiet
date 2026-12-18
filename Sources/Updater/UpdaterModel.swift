@@ -24,8 +24,10 @@ final class UpdaterModel: ObservableObject {
     }
     @Published private(set) var phase: Phase = .idle
     @Published private(set) var release: UpdaterRelease?
+    /// Faixa "Nova versão disponível" fechada pelo usuário nesta sessão (ou versão pulada).
+    @Published private(set) var bannerHidden = false
 
-    let currentVersion = UpdaterVersion.running
+    private(set) var currentVersion = UpdaterVersion.running
     private let defaults = UserDefaults.standard
     private var launchChecked = false
     private var work: Task<Void, Never>?
@@ -46,6 +48,32 @@ final class UpdaterModel: ObservableObject {
     }
 
     var currentVersionText: String { currentVersion?.description ?? "?" }
+
+    /// Versão nova a anunciar na faixa do topo da janela; nil se não houver ou se a faixa foi fechada.
+    var bannerRelease: UpdaterRelease? { bannerHidden ? nil : newRelease }
+
+    /// Versão publicada mais nova que a em uso (mesmo com a faixa fechada).
+    var newRelease: UpdaterRelease? {
+        guard let r = release, let c = currentVersion, r.version > c else { return nil }
+        return r
+    }
+
+    /// Botão "Atualizar" da faixa: abre a janela da atualização já encontrada.
+    func showUpdate() {
+        guard release != nil else { return }
+        if phase == .idle { phase = .available }
+        showWindow()
+    }
+
+    func hideBanner() { bannerHidden = true }
+
+    /// Modo de teste: finge uma versão nova publicada, sem rede.
+    func loadDemo() {
+        guard let v = UpdaterVersion("0.7.0") else { return }
+        if currentVersion == nil { currentVersion = UpdaterVersion("0.6.0") }
+        release = UpdaterRelease(tag: "v0.7.0", version: v, title: "FileDiet 0.7.0", notes: "",
+                                 page: URL(string: "https://github.com")!, assets: [])
+    }
 
     // MARK: Verificação
 
@@ -98,6 +126,7 @@ final class UpdaterModel: ObservableObject {
                     return
                 }
                 release = r
+                bannerHidden = false
                 phase = .available
                 showWindow()
             } catch {
@@ -120,6 +149,7 @@ final class UpdaterModel: ObservableObject {
             defaults.set(r.version.description, forKey: Key.skipped)
             UpdaterLog.write("versão \(r.version) pulada")
         }
+        bannerHidden = true
         closeWindow()
     }
 

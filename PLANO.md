@@ -216,9 +216,14 @@ Uso real em 2026-12-18: o Escaneamento rápido achou 5 GB, mas o espaço estava 
 
 ## v0.7 — Interface mais mágica (pedido do dono, 2026-12-18)
 
-- [ ] **Primeiro passo — fácil de achar (pedido do dono, 2026-12-18):** Ajustes e atualização não podem
-      ficar só no menu da barra de cima. Faixa "Nova versão disponível · Atualizar" no topo da janela quando
-      houver versão nova, e Ajustes acessível na própria janela (ícone no rodapé da barra lateral).
+- [x] **Primeiro passo — fácil de achar (pedido do dono, 2026-12-18):** Ajustes e atualização não podem
+      ficar só no menu da barra de cima. Feito: faixa "Nova versão disponível · Atualizar" no topo da janela
+      (`UpdateBanner`; "Atualizar" abre a janela da atualização, o × fecha até a próxima versão encontrada;
+      pular a versão também some com ela) e "Ajustes" no pé da barra lateral (`SettingsLink`, ponto verde se
+      houver versão nova). Testado: compila e a tela `update-banner` renderiza certa a 700×450.
+      **Roteiro para o dono (quando sair a próxima versão):** abrir o app antigo → a faixa aparece no topo →
+      "Atualizar" abre a janela da atualização; "Lembrar depois" fecha a janela e a faixa continua; o × some
+      com ela. Clicar em "Ajustes" no pé da barra lateral abre os Ajustes.
 
 O dono quer a interface "mais mágica, com efeitos maravilhosos", no nível do CleanMyMac (referência de
 qualidade, sem copiar a identidade dele). Ideias a detalhar antes de codar: animação contínua no

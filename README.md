@@ -143,6 +143,10 @@ O FileDiet reúne onze ferramentas numa só janela. Nada é apagado nem alterado
 
 A partir da versão 0.3, o FileDiet procura versões novas sozinho: ao abrir (no máximo uma vez a cada 24 horas, se a opção estiver ligada) ou pelo menu **FileDiet › Verificar atualizações…**. Quando há uma, mostra as notas da versão com **Atualizar agora**, **Lembrar depois** e **Pular esta versão**.
 
+Desde a 0.7, a versão nova também aparece numa faixa no topo da janela (**Atualizar** abre as notas; o × fecha a faixa), e os **Ajustes** ficam no pé da barra lateral, além do menu e do ⌘,.
+
+<p align="center"><img src="docs/screenshots/faixa-atualizacao.png" width="900" alt="Faixa de nova versão no topo da janela"></p>
+
 Antes de instalar, tudo precisa passar:
 
 - o pacote vem só da página de releases deste repositório, e o **SHA-256** dele confere com o publicado junto (sem o arquivo de verificação, o app só oferece abrir a página da release);

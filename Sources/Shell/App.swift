@@ -59,7 +59,13 @@ struct RootView: View {
                 Label(m.title, systemImage: m.symbol).tag(m)
             }
             .navigationSplitViewColumnWidth(min: 200, ideal: 220)
-            .safeAreaInset(edge: .bottom) { DiskFooter() }
+            .safeAreaInset(edge: .bottom) {
+                VStack(alignment: .leading, spacing: 0) {
+                    DiskFooter()
+                    Divider()
+                    SidebarSettingsButton(updater: models.updater)
+                }
+            }
         } detail: {
             Group {
                 switch nav.selection ?? .smartScan {
@@ -82,6 +88,7 @@ struct RootView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .safeAreaInset(edge: .top, spacing: 0) { UpdateBanner(model: models.updater) }
             .background(Theme.background)
         }
         .sheet(isPresented: $fda.isShowing) { FullDiskAccessSheet(guide: fda) }
@@ -114,6 +121,68 @@ private struct DiskFooter: View {
             }
             .padding(12)
         }
+    }
+}
+
+/// Ajustes ao alcance na própria janela, no pé da barra lateral (não só no menu da barra de cima).
+/// Ponto verde quando há versão nova.
+private struct SidebarSettingsButton: View {
+    @ObservedObject var updater: UpdaterModel
+
+    var body: some View {
+        SettingsLink {
+            HStack(spacing: 8) {
+                Image(systemName: "gearshape")
+                Text("Ajustes")
+                Spacer()
+                if updater.newRelease != nil {
+                    Circle().fill(Theme.green).frame(width: 7, height: 7).help("Nova versão disponível")
+                }
+            }
+            .font(.callout)
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 12).padding(.vertical, 9)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("Ajustes do FileDiet (⌘,)")
+    }
+}
+
+/// Faixa no topo da janela quando há versão nova: "Atualizar" abre a janela da atualização.
+struct UpdateBanner: View {
+    @ObservedObject var model: UpdaterModel
+
+    var body: some View {
+        Group {
+            if let r = model.bannerRelease {
+                HStack(spacing: 12) {
+                    Image(systemName: "arrow.down.circle.fill")
+                        .font(.title2)
+                        .foregroundStyle(Theme.gradient)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Nova versão disponível: FileDiet \(r.version.description)").font(.callout.bold())
+                        Text("Você usa a \(model.currentVersionText).").font(.caption).foregroundStyle(.secondary)
+                    }
+                    .lineLimit(1)
+                    Spacer(minLength: 8)
+                    Button("Atualizar") { model.showUpdate() }
+                        .buttonStyle(.borderedProminent)
+                        .tint(Theme.green)
+                    Button { withAnimation(.easeOut(duration: 0.2)) { model.hideBanner() } } label: {
+                        Image(systemName: "xmark").font(.caption.bold()).foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .help("Fechar (a atualização segue no menu FileDiet)")
+                }
+                .padding(.horizontal, 14).padding(.vertical, 10)
+                .background(Theme.panel, in: RoundedRectangle(cornerRadius: 10))
+                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.green.opacity(0.35)))
+                .padding(.horizontal, 16).padding(.top, 12)
+                .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .animation(.easeOut(duration: 0.25), value: model.bannerRelease?.version.description)
     }
 }
 
