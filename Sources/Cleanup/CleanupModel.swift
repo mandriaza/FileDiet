@@ -16,6 +16,8 @@ final class CleanupModel: ObservableObject {
     @Published private(set) var scannedAt: Date?
     @Published private(set) var scanSeconds = 0.0
     @Published private(set) var report: CleanupReport?
+    /// Total liberado na limpeza que acabou de terminar: enquanto não for nil, a janela celebra (≈3 s).
+    @Published private(set) var celebration: Int64?
     /// Ids dos itens marcados (caminhos) e tokens de categorias inteiras (simctl).
     @Published var selection: Set<String> = []
     /// Categorias abertas na lista.
@@ -227,6 +229,15 @@ final class CleanupModel: ObservableObject {
 
     func dismissReport() { report = nil }
 
+    /// Mostra a celebração e a tira sozinha depois de alguns segundos.
+    func celebrate(_ bytes: Int64) {
+        celebration = bytes
+        Task {
+            try? await Task.sleep(for: .seconds(3.2))
+            if celebration == bytes { celebration = nil }
+        }
+    }
+
     // MARK: Limpar
 
     /// `confirmed`: o usuário já viu e aprovou a lista na folha de prévia (não pergunta de novo).
@@ -250,6 +261,7 @@ final class CleanupModel: ObservableObject {
         Task {
             let r = await Task.detached { CleanupEngine.execute(plan) }.value
             report = r
+            if r.total > 0 { celebrate(r.total) }
             isCleaning = false
             status = ""
             scan()

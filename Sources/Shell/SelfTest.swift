@@ -62,6 +62,12 @@ enum SelfTest {
                 SmartScanView(model: CleanupModel(), navigate: { _ in })
             }.background(Theme.background))
         },
+        "celebration": { _ in
+            AnyView(ZStack {
+                SmartScanView(model: CleanupModel(), navigate: { _ in })
+                CleanupCelebration(bytes: 7_540_000_000, frozenElapsed: 0.7)
+            })
+        },
         "app-updates-empty": { _ in AnyView(AppUpdatesView(model: AppUpdatesModel())) },
     ]
 

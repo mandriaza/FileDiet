@@ -88,6 +88,7 @@ struct RootView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .overlay { CleanupCelebrationOverlay(model: models.cleanup) }
             .safeAreaInset(edge: .top, spacing: 0) { UpdateBanner(model: models.updater) }
             .background(ModuleBackground(module: nav.selection ?? .smartScan))
         }

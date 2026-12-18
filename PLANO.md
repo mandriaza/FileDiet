@@ -246,8 +246,12 @@ Passos (um por vez; cada um termina compilando, com a tela renderizada no modo d
       unidade fixa na do valor final; usado em Lixo encontrado, Maior categoria e Espaço livre do
       Escaneamento rápido. Respeita "Reduzir movimento". Testado: os valores finais batem com o resumo.
       Não conferido ao vivo: a contagem em si (o render sem janela só pega o fim).
-- [ ] **Passo 5 — Celebração ao limpar:** ao terminar a limpeza, confete/brilho rápido com o total
-      liberado em destaque; respeita "Reduzir movimento" do macOS.
+- [x] **Passo 5 — Celebração ao limpar (2026-12-18):** ao terminar uma limpeza com algo liberado,
+      `CleanupCelebrationOverlay` (por cima do conteúdo, sem bloquear cliques) mostra 90 pedaços de confete
+      em leque (Canvas, 3 s) e um selo com o total contando; some sozinho em ≈3 s. Com "Reduzir movimento",
+      só o selo. Tela de teste `celebration`. Testado: render com o confete no ar.
+      **Roteiro para o dono:** limpar algo pequeno no Escaneamento rápido ou na Limpeza → confete e selo
+      "X liberados" aparecem e somem sozinhos; dá para clicar na janela durante a celebração.
 - [ ] **Passo 6 — Ícones com profundidade:** ícones dos módulos na barra lateral e nos cabeçalhos com
       gradiente, brilho e sombra.
 - [ ] **Passo 7 — Sons discretos (opcional, desligado por padrão em Ajustes):** som curto ao terminar
