@@ -216,6 +216,10 @@ Uso real em 2026-12-18: o Escaneamento rápido achou 5 GB, mas o espaço estava 
 
 ## v0.7 — Interface mais mágica (pedido do dono, 2026-12-18)
 
+- [ ] **Primeiro passo — fácil de achar (pedido do dono, 2026-12-18):** Ajustes e atualização não podem
+      ficar só no menu da barra de cima. Faixa "Nova versão disponível · Atualizar" no topo da janela quando
+      houver versão nova, e Ajustes acessível na própria janela (ícone no rodapé da barra lateral).
+
 O dono quer a interface "mais mágica, com efeitos maravilhosos", no nível do CleanMyMac (referência de
 qualidade, sem copiar a identidade dele). Ideias a detalhar antes de codar: animação contínua no
 escaneamento (partículas, anel que respira), transições entre módulos, contagem animada dos números,
