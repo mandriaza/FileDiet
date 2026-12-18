@@ -61,7 +61,7 @@ struct CleanupControlBar: View {
                 Button { model.scan() } label: {
                     Label(model.hasResults ? "Escanear de novo" : "Escanear", systemImage: "magnifyingglass")
                 }
-                .buttonStyle(PrimaryButtonStyle())
+                .primaryActionStyle()
                 .keyboardShortcut("r")
             }
         }
@@ -463,7 +463,7 @@ struct CleanupFooter: View {
                 .disabled(empty || model.isBusy)
                 .help("Mostra quais arquivos vão sair, antes de confirmar.")
                 Button { model.cleanSelected() } label: { Label("Limpar", systemImage: "sparkles") }
-                    .buttonStyle(PrimaryButtonStyle())
+                    .primaryActionStyle()
                     .disabled(empty || model.isBusy)
                     .opacity(empty || model.isBusy ? 0.4 : 1)
             }

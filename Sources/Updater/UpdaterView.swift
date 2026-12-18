@@ -86,7 +86,7 @@ struct UpdaterView: View {
                 Button("Fechar") { model.remindLater() }
                     .keyboardShortcut(.cancelAction)
                 Button("Tentar de novo") { model.installNow() }
-                    .buttonStyle(PrimaryButtonStyle())
+                    .primaryActionStyle()
                     .keyboardShortcut(.defaultAction)
             default:
                 Button("Pular esta versão") { model.skipVersion() }
@@ -94,7 +94,7 @@ struct UpdaterView: View {
                 Button("Lembrar depois") { model.remindLater() }
                     .keyboardShortcut(.cancelAction)
                 Button("Atualizar agora") { model.installNow() }
-                    .buttonStyle(PrimaryButtonStyle())
+                    .primaryActionStyle()
                     .keyboardShortcut(.defaultAction)
             }
         }

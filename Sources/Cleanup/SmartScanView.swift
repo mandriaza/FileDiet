@@ -51,7 +51,7 @@ struct CleanupHero: View {
                 }
                 Spacer()
                 Button { model.scan() } label: { Label("Escanear de novo", systemImage: "arrow.clockwise") }
-                    .buttonStyle(PrimaryButtonStyle())
+                    .primaryActionStyle()
                     .disabled(model.isBusy)
             }
             .padding(.top, 8)
@@ -275,7 +275,7 @@ struct CleanupResultCards: View {
             HStack(spacing: 10) {
                 let none = model.safeBytes == 0 || model.isBusy
                 Button { model.cleanSafe() } label: { Text("Limpar agora").lineLimit(1).fixedSize() }
-                    .buttonStyle(PrimaryButtonStyle())
+                    .primaryActionStyle()
                     .disabled(none).opacity(none ? 0.4 : 1)
                     .help("Move para a Lixeira só os itens do usuário marcados como Seguro; arquivos de sistema ficam de fora.")
                 Button("Ver detalhes") { navigate(.cleanup) }

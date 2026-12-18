@@ -56,7 +56,7 @@ private struct LargeFilesOptionsCard: View {
                     Button { model.startScan() } label: {
                         Label(model.items.isEmpty ? "Procurar" : "Procurar de novo", systemImage: "magnifyingglass")
                     }
-                    .buttonStyle(PrimaryButtonStyle())
+                    .primaryActionStyle()
                     .lineLimit(1).fixedSize()
                     .disabled(model.trashing)
                 }
@@ -539,7 +539,7 @@ private struct LargeFilesFooter: View {
                         Label("Mover para a Lixeira", systemImage: "trash")
                     }
                 }
-                .buttonStyle(PrimaryButtonStyle())
+                .primaryActionStyle()
                 .fixedSize()
                 .disabled(model.selection.isEmpty || model.trashing || model.isScanning)
                 .opacity(model.selection.isEmpty ? 0.45 : 1)

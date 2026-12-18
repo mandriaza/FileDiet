@@ -51,6 +51,7 @@ struct ModuleBackground: View {
         }
         .animation(.easeInOut(duration: 0.6), value: module)
         .ignoresSafeArea()
+        .extendsUnderSidebar()
     }
 }
 

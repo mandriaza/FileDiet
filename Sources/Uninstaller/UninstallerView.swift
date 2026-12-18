@@ -494,7 +494,7 @@ struct UninstallerAppPane: View {
             Button { Task { await model.uninstall(app, includeApp: true) } } label: {
                 Label("Desinstalar", systemImage: "trash")
             }
-            .buttonStyle(PrimaryButtonStyle())
+            .primaryActionStyle()
             .disabled(model.busy || model.leftoversLoading)
             .opacity(model.busy || model.leftoversLoading ? 0.5 : 1)
         }
@@ -620,7 +620,7 @@ struct UninstallerOrphansPane: View {
                 Button { Task { await model.removeOrphans() } } label: {
                     Label("Remover selecionadas", systemImage: "trash")
                 }
-                .buttonStyle(PrimaryButtonStyle())
+                .primaryActionStyle()
                 .disabled(model.busy || count == 0)
                 .opacity(model.busy || count == 0 ? 0.5 : 1)
             }

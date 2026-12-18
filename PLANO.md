@@ -322,7 +322,14 @@ quando a pessoa toca no botão que explica o pedido.
   - [ ] **1c — Ícones coloridos da barra lateral:** Sidebars: "cores com propósito claro". Mantidos: a cor
         identifica o módulo e é a mesma do fundo dele (propósito de orientação). Reavaliar se o dono achar demais.
   - Ajustes no pé da barra lateral: Sidebars pede não pôr ação crítica lá; Ajustes não é crítica (também no ⌘,).
-- [ ] **Passo 2 — Liquid Glass (pedido do dono, 2026-12-18):** a interface deve aproveitar ao máximo o
+- [ ] **Passo 2 — Liquid Glass — em andamento (2026-12-18):** feito no código (`Sources/Core/Glass.swift`):
+      `floatingGlass` na faixa de atualização e no selo da celebração, `extendsUnderSidebar`
+      (`backgroundExtensionEffect`) no fundo do módulo, `primaryActionStyle` (vidro tingido de verde,
+      `GlassPrimaryButtonStyle`) nos 20 botões principais; macOS 14–25 mantém o visual antigo
+      (`LegacyPrimaryButtonStyle`). Captura: boas-vindas escondidas no `--capture`. **Pendente:** nas capturas
+      (janela atrás das outras = inativa) o macOS tira a cor do vidro e os botões saem cinza; confirmar na
+      janela ativa (o dono olha, ou captura com a janela ativa por alguns segundos, se ele permitir).
+      Pedido original: a interface deve aproveitar ao máximo o
       Liquid Glass (macOS 26+, SDK 27.3 aqui; HIG › Materials). Com `if #available(macOS 26, *)`: barra
       lateral e barras padrão do sistema com vidro (tirar fundos opacos que o escondem), `glassEffect` e
       `GlassEffectContainer` só na camada de controles e navegação (Materials: "não use Liquid Glass na camada

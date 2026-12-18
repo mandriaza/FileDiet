@@ -324,7 +324,7 @@ struct CleanupPreviewSheet: View {
                 Spacer()
                 Button("Cancelar", action: cancel).keyboardShortcut(.cancelAction)
                 Button(action: confirm) { Label("Confirmar e limpar", systemImage: "sparkles") }
-                    .buttonStyle(PrimaryButtonStyle())
+                    .primaryActionStyle()
                     .keyboardShortcut(.defaultAction)
             }
             .padding(.horizontal, 24).padding(.vertical, 12)

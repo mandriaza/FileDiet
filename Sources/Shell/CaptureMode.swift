@@ -31,11 +31,14 @@ enum CaptureMode {
         app.finishLaunching()
 
         let demo = a.count > i + 2 ? URL(fileURLWithPath: a[i + 2]) : nil
+        WelcomeState.shared.isShowing = false // a cópia de captura não tem o acesso; as boas-vindas não entram
         let models = demoModels(demo)
         let nav = Navigation()
         let root = RootView(models: models, nav: nav)
             .frame(width: size.width, height: size.height)
             .preferredColorScheme(SelfTest.renderScheme)
+            // A janela fica atrás das outras (inativa); desenha os controles como numa janela ativa.
+            .environment(\.controlActiveState, .key)
         let window = NSWindow(contentRect: NSRect(origin: .zero, size: size),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                               backing: .buffered, defer: false)

@@ -174,8 +174,7 @@ struct UpdateBanner: View {
                     .lineLimit(1)
                     Spacer(minLength: 8)
                     Button("Atualizar") { model.showUpdate() }
-                        .buttonStyle(.borderedProminent)
-                        .tint(Theme.green)
+                        .primaryActionStyle()
                     Button { withAnimation(.easeOut(duration: 0.2)) { model.hideBanner() } } label: {
                         Image(systemName: "xmark").font(.caption.bold()).foregroundStyle(.secondary)
                     }
@@ -183,8 +182,8 @@ struct UpdateBanner: View {
                     .help("Fechar (a atualização segue no menu FileDiet)")
                 }
                 .padding(.horizontal, 14).padding(.vertical, 10)
-                .background(Theme.panel, in: RoundedRectangle(cornerRadius: 10))
-                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.green.opacity(0.35)))
+                .floatingGlass(cornerRadius: 12)
+                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.green.opacity(0.35)))
                 .padding(.horizontal, 16).padding(.top, 12)
                 .transition(.move(edge: .top).combined(with: .opacity))
             }

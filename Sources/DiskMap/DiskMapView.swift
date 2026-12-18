@@ -47,7 +47,7 @@ private struct DiskMapStartView: View {
             } label: {
                 Label("Mapear", systemImage: "chart.pie.fill")
             }
-            .buttonStyle(PrimaryButtonStyle())
+            .primaryActionStyle()
             .keyboardShortcut(.defaultAction)
             Spacer(minLength: 0)
         }
@@ -243,7 +243,7 @@ private struct DiskMapResultView: View {
             } label: {
                 Label("Mover para a Lixeira", systemImage: "trash")
             }
-            .buttonStyle(PrimaryButtonStyle())
+            .primaryActionStyle()
             .disabled(model.selectedCount == 0 || model.isTrashing)
             .opacity(model.selectedCount == 0 ? 0.45 : 1)
         }

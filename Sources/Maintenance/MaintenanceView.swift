@@ -267,7 +267,7 @@ struct MaintenanceFooter: View {
             Button { model.runSelected() } label: {
                 Label("Executar selecionadas", systemImage: "play.fill")
             }
-            .buttonStyle(PrimaryButtonStyle())
+            .primaryActionStyle()
             .disabled(model.isRunning || model.selected.isEmpty)
             .opacity(model.isRunning || model.selected.isEmpty ? 0.5 : 1)
         }

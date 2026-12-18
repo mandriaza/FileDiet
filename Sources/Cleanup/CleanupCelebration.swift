@@ -41,7 +41,7 @@ struct CleanupCelebration: View {
                 Text("liberados").font(.title3).foregroundStyle(.secondary)
             }
             .padding(.horizontal, 40).padding(.vertical, 26)
-            .background(Theme.panel.opacity(0.94), in: RoundedRectangle(cornerRadius: 22))
+            .floatingGlass(cornerRadius: 22, fallback: Theme.panel.opacity(0.94))
             .overlay(RoundedRectangle(cornerRadius: 22).strokeBorder(Theme.green.opacity(0.4)))
             .shadow(color: Theme.green.opacity(0.35), radius: 30)
         }

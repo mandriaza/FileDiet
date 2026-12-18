@@ -64,7 +64,7 @@ struct PrivacyControlBar: View {
                 Button { model.scan() } label: {
                     Label(model.hasResults ? "Verificar de novo" : "Verificar", systemImage: "arrow.clockwise")
                 }
-                .buttonStyle(PrimaryButtonStyle())
+                .primaryActionStyle()
                 .keyboardShortcut("r")
             }
         }
@@ -452,7 +452,7 @@ struct PrivacyFooter: View {
                 Spacer()
                 Text("Os arquivos vão para a Lixeira.").font(.caption).foregroundStyle(.secondary)
                 Button { model.cleanSelected() } label: { Label("Limpar", systemImage: "hand.raised.fill") }
-                    .buttonStyle(PrimaryButtonStyle())
+                    .primaryActionStyle()
                     .disabled(empty || model.isBusy)
                     .opacity(empty || model.isBusy ? 0.4 : 1)
             }

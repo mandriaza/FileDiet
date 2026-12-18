@@ -290,7 +290,7 @@ struct ModuleHeader: View {
 }
 
 /// Botão principal (grande, com o gradiente verde).
-struct PrimaryButtonStyle: ButtonStyle {
+struct LegacyPrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline)

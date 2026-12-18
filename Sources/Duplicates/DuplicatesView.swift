@@ -121,7 +121,7 @@ private struct DuplicatesOptionsCard: View {
                 Label(model.hasScannedCurrentMode || !model.groups.isEmpty ? "Procurar de novo" : "Procurar",
                       systemImage: "magnifyingglass")
             }
-            .buttonStyle(PrimaryButtonStyle())
+            .primaryActionStyle()
             .disabled(model.roots.isEmpty || model.trashing)
         }
     }
@@ -550,7 +550,7 @@ private struct DuplicatesFooter: View {
                     Label("Mover para a Lixeira", systemImage: "trash")
                 }
             }
-            .buttonStyle(PrimaryButtonStyle())
+            .primaryActionStyle()
             .fixedSize()
             .disabled(chosen.isEmpty || model.trashing)
             .opacity(chosen.isEmpty ? 0.45 : 1)

@@ -25,7 +25,7 @@ struct AppUpdatesView: View {
                 Button { model.check() } label: {
                     Label(model.items.isEmpty ? "Verificar" : "Verificar de novo", systemImage: "arrow.clockwise")
                 }
-                .buttonStyle(PrimaryButtonStyle())
+                .primaryActionStyle()
             }
             if !model.items.isEmpty {
                 Text(model.summary).font(.callout.weight(.semibold))
