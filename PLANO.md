@@ -212,7 +212,7 @@ Uso real em 2026-12-18: o Escaneamento rápido achou 5 GB, mas o espaço estava 
       (cortava) e os avisos de Acesso Total ao Disco (diziam "reabra o app"). O dono aponta se ainda vir
       algum texto quebrando: mandar print ou dizer a tela e o tamanho.
 - Teste de cada passo sem tela: pasta de exemplo no scratchpad e o modo `--scan` (novo, sem janela).
-- [x] **Publicada a v0.6.0 (2026-12-18).** [ ] Teste do atualizador pelo próprio app (0.5.3 instalada → 0.6.0), feito pelo dono.
+- [x] **Publicada a v0.6.0 (2026-12-18).** [x] Teste do atualizador pelo próprio app (0.5.3 → 0.6.0), feito pelo dono em 2026-12-18: funcionou, uma cópia só no Launchpad.
 
 ## v0.7 — Interface mais mágica (pedido do dono, 2026-12-18)
 
