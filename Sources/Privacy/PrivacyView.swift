@@ -155,8 +155,9 @@ struct PrivacyAccessBanner: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Parte dos dados está protegida pelo macOS").font(.headline)
                 Text("O Safari e as listas de itens recentes exigem Acesso Total ao Disco. Ative o FileDiet "
-                     + "em Ajustes, reabra o app e verifique de novo.")
+                     + "em Ajustes: o FileDiet verifica de novo sozinho quando o acesso chegar.")
                     .font(.callout).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
             Button("Abrir Ajustes") { model.openFullDiskAccessSettings() }
@@ -261,7 +262,8 @@ struct PrivacyBrowserCard: View {
                     ? "O \(b.name) não fechou. Veja se ele está esperando alguma resposta."
                     : "O \(b.name) está aberto. Feche-o para liberar a limpeza destes itens.")
                 .font(.callout)
-            Spacer()
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
             if quitting {
                 ProgressView().controlSize(.small)
             } else {

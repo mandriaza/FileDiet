@@ -205,9 +205,12 @@ Uso real em 2026-12-18: o Escaneamento rápido achou 5 GB, mas o espaço estava 
       rápido, Privacidade e Segurança usam o mesmo guia. `Tools/selftest.sh` roda qualquer modo sem janela
       fora do .app. Testado: render do guia. Não conferido ao vivo: o app aparecer na lista sozinho e a
       detecção depois de ligar (o dono confere; se os Ajustes pedirem "Sair e Reabrir", a detecção é na reabertura).
-- [ ] **Passo 5 — Textos quebrando em alguns tamanhos de janela (pedido do dono):** `--render` com
-      largura e altura escolhidas; percorrer todas as telas na janela mínima, média e grande e corrigir
-      quebras e cortes (lineLimit, fixedSize, layout que se ajusta).
+- [x] **Passo 5 — Textos quebrando (2026-12-18):** `--render` aceita `FILEDIET_RENDER_SIZE=LxA` e
+      `FILEDIET_RENDER_WAIT`; telas novas no modo de teste (Escaneamento, Limpeza, Grandes, Mapa, Itens de
+      início, Privacidade, Versões); `Tools/telas.sh <saída> [LxA]` gera tudo e monta folhas. Na janela mínima:
+      corrigidos o rótulo cortado "Snapshots do Time Machine", o aviso do navegador aberto na Privacidade
+      (cortava) e os avisos de Acesso Total ao Disco (diziam "reabra o app"). O dono aponta se ainda vir
+      algum texto quebrando: mandar print ou dizer a tela e o tamanho.
 - Teste de cada passo sem tela: pasta de exemplo no scratchpad e o modo `--scan` (novo, sem janela).
 - [ ] **Ao publicar a 0.6:** testar o atualizador pelo próprio app (0.5.3 instalada → 0.6.0), a pedido do dono.
 

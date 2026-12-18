@@ -171,8 +171,9 @@ struct CleanupAccessBanner: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Algumas pastas não puderam ser lidas").font(.headline)
                 Text("Dê Acesso Total ao Disco ao FileDiet para medir tudo (por exemplo, a Lixeira). "
-                     + "Depois, reabra o app e escaneie de novo.")
+                     + "O FileDiet escaneia de novo sozinho quando o acesso chegar.")
                     .font(.callout).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
             Button("Abrir Ajustes") { model.openFullDiskAccessSettings() }
@@ -193,7 +194,7 @@ struct CleanupSummaryStrip: View {
             if let d = model.disk {
                 CleanupStat(title: "Espaço livre", value: formatBytes(d.free), tint: Theme.slate)
             }
-            CleanupStat(title: "Snapshots do Time Machine",
+            CleanupStat(title: "Snapshots locais",
                         value: model.snapshots.map { "\($0.count)" } ?? "—", tint: Theme.slate)
                 .help("Cópias locais do Time Machine. O macOS as apaga sozinho quando precisa de espaço; "
                       + "aqui é só informativo.")
@@ -209,7 +210,8 @@ struct CleanupStat: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            Text(title).font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.75)
+                .help(title)
             Text(value).font(.title3.bold().monospacedDigit()).foregroundStyle(tint == Theme.slate ? .primary : tint)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

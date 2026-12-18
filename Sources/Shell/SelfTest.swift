@@ -43,6 +43,17 @@ enum SelfTest {
         "app-updates": { _ in
             let m = AppUpdatesModel(); m.loadDemo(); return AnyView(AppUpdatesView(model: m))
         },
+        "smartscan-idle": { _ in AnyView(SmartScanView(model: CleanupModel(), navigate: { _ in })) },
+        "smartscan": { _ in
+            let m = CleanupModel(); m.scan()
+            return AnyView(SmartScanView(model: m, navigate: { _ in }))
+        },
+        "cleanup": { _ in let m = CleanupModel(); m.scan(); return AnyView(CleanupView(model: m)) },
+        "largefiles": { _ in AnyView(LargeFilesView(model: LargeFilesModel())) },
+        "diskmap": { _ in AnyView(DiskMapView(model: DiskMapModel())) },
+        "startup": { _ in AnyView(StartupView(model: StartupModel())) },
+        "privacy": { _ in AnyView(PrivacyView(model: PrivacyModel())) },
+        "duplicates-versions": { _ in let m = DuplicatesModel(); m.mode = .versions; return AnyView(DuplicatesView(model: m)) },
         "fda-guide": { _ in AnyView(FullDiskAccessSheet(guide: FullDiskAccessGuide.shared).background(Theme.panel)) },
         "app-updates-empty": { _ in AnyView(AppUpdatesView(model: AppUpdatesModel())) },
     ]
@@ -89,6 +100,16 @@ enum SelfTest {
         exit(0)
     }
 
+    /// Tamanho da imagem: `FILEDIET_RENDER_SIZE=680x548` (padrão 900x640), para conferir telas em
+    /// janelas pequenas e grandes.
+    static var renderSize: NSSize {
+        let parts = (ProcessInfo.processInfo.environment["FILEDIET_RENDER_SIZE"] ?? "").split(separator: "x")
+        guard parts.count == 2, let w = Double(parts[0]), let h = Double(parts[1]) else {
+            return NSSize(width: 900, height: 640)
+        }
+        return NSSize(width: w, height: h)
+    }
+
     static func runIfRequested() {
         let a = CommandLine.arguments
         if let i = a.firstIndex(of: "--scan") { runScan(a.count > i + 1 ? a[i + 1] : "all") }
@@ -104,13 +125,13 @@ enum SelfTest {
             exit(2)
         }
         let content = make(folder)
-            .frame(width: 900, height: 640)
+            .frame(width: renderSize.width, height: renderSize.height)
             .background(Theme.background)
             .preferredColorScheme(.dark)
 
         // Janela que nunca é mostrada: o AppKit monta a hierarquia de verdade (listas, controles) e
         // `cacheDisplay` desenha o conteúdo numa imagem.
-        let size = NSSize(width: 900, height: 640)
+        let size = renderSize
         let host = NSHostingView(rootView: content)
         host.frame = NSRect(origin: .zero, size: size)
         let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
@@ -118,7 +139,7 @@ enum SelfTest {
         window.contentView = host
         host.layoutSubtreeIfNeeded()
         // Deixa as tarefas da tela (miniaturas, listas preguiçosas) rodarem antes da foto.
-        let settle = Date().addingTimeInterval(1.5)
+        let settle = Date().addingTimeInterval(Double(ProcessInfo.processInfo.environment["FILEDIET_RENDER_WAIT"] ?? "") ?? 1.5)
         while Date() < settle { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
         host.layoutSubtreeIfNeeded()
 
