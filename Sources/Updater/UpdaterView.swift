@@ -25,7 +25,6 @@ struct UpdaterView: View {
         .padding(20)
         .frame(width: 560, height: 460)
         .background(Theme.background)
-        .preferredColorScheme(.dark)
     }
 
     private var header: some View {

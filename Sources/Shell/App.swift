@@ -27,7 +27,6 @@ struct FileDietApp: App {
         Window("FileDiet", id: "main") {
             RootView(models: models, nav: nav)
                 .frame(minWidth: 900, minHeight: 600)
-                .preferredColorScheme(.dark)
                 .task { models.updater.checkOnLaunch() }
         }
         .windowResizability(.contentMinSize)

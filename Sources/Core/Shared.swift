@@ -70,8 +70,17 @@ enum Theme {
     static let green = Color(red: 0x34 / 255, green: 0xC7 / 255, blue: 0x7B / 255)
     static let teal = Color(red: 0x3F / 255, green: 0xA7 / 255, blue: 0xA0 / 255)
     static let slate = Color(red: 0x5A / 255, green: 0x60 / 255, blue: 0x72 / 255)
-    static let background = Color(red: 0x1B / 255, green: 0x1E / 255, blue: 0x26 / 255)
-    static let panel = Color(red: 0x24 / 255, green: 0x28 / 255, blue: 0x33 / 255)
+    /// Fundo e painéis acompanham a aparência do sistema (HIG › Dark Mode: nada de aparência própria do app).
+    static let background = adaptive(light: (0xF3, 0xF4, 0xF6), dark: (0x1B, 0x1E, 0x26))
+    static let panel = adaptive(light: (0xFF, 0xFF, 0xFF), dark: (0x24, 0x28, 0x33))
+
+    private static func adaptive(light: (Int, Int, Int), dark: (Int, Int, Int)) -> Color {
+        Color(nsColor: NSColor(name: nil) { appearance in
+            let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            let c = isDark ? dark : light
+            return NSColor(srgbRed: CGFloat(c.0) / 255, green: CGFloat(c.1) / 255, blue: CGFloat(c.2) / 255, alpha: 1)
+        })
+    }
     static let gradient = LinearGradient(colors: [teal, green], startPoint: .topLeading, endPoint: .bottomTrailing)
 }
 

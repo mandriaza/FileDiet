@@ -122,6 +122,11 @@ enum SelfTest {
     /// Tamanho da imagem: `FILEDIET_RENDER_SIZE=680x548` (padrão 900x640), para conferir telas em
     /// janelas pequenas e grandes.
     /// `FILEDIET_RENDER_MODULE=<módulo>` (ex.: duplicates) desenha o fundo vivo desse módulo.
+    /// `FILEDIET_RENDER_APPEARANCE=light` desenha no modo claro (padrão: escuro).
+    static var renderScheme: ColorScheme {
+        ProcessInfo.processInfo.environment["FILEDIET_RENDER_APPEARANCE"] == "light" ? .light : .dark
+    }
+
     static var renderBackground: AnyView {
         let raw = ProcessInfo.processInfo.environment["FILEDIET_RENDER_MODULE"] ?? ""
         if let m = Module(rawValue: raw) { return AnyView(ModuleBackground(module: m)) }
@@ -154,7 +159,7 @@ enum SelfTest {
         let content = make(folder)
             .frame(width: renderSize.width, height: renderSize.height)
             .background(renderBackground)
-            .preferredColorScheme(.dark)
+            .preferredColorScheme(renderScheme)
 
         // Janela que nunca é mostrada: o AppKit monta a hierarquia de verdade (listas, controles) e
         // `cacheDisplay` desenha o conteúdo numa imagem.
@@ -162,7 +167,7 @@ enum SelfTest {
         let host = NSHostingView(rootView: content)
         host.frame = NSRect(origin: .zero, size: size)
         let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
-        window.appearance = NSAppearance(named: .darkAqua)
+        window.appearance = NSAppearance(named: renderScheme == .light ? .aqua : .darkAqua)
         window.contentView = host
         host.layoutSubtreeIfNeeded()
         // Deixa as tarefas da tela (miniaturas, listas preguiçosas) rodarem antes da foto.

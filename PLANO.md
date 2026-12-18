@@ -310,7 +310,11 @@ quando a pessoa toca no botão que explica o pedido.
 - [x] **Passo 1 — Revisão HIG (2026-12-18):** lidas Sidebars, Motion, Materials, Dark Mode e Onboarding
       (`~/Claude/Apple HIG/paginas/`). Já seguem: movimento opcional (Reduzir movimento), contagem e confete só
       em momentos raros, celebração que não bloqueia, permissão explicada nas boas-vindas, símbolos SF. Desvios:
-  - [ ] **1a — Aparência do sistema:** o app força o escuro (`preferredColorScheme(.dark)`) e as cores do tema
+  - [x] **1a — Aparência do sistema (feito 2026-12-18):** `Theme.background`/`panel` adaptáveis (NSColor dinâmico),
+        sem `preferredColorScheme(.dark)` na janela nem na do atualizador; `FILEDIET_RENDER_APPEARANCE=light` nos
+        testes e nas capturas (padrão escuro). Testado: render claro de Escaneamento, Duplicados e Itens de início.
+        **Roteiro para o dono:** trocar Ajustes do Sistema › Aparência para Clara e olhar os módulos.
+        Antes: o app força o escuro (`preferredColorScheme(.dark)`) e as cores do tema
         são fixas. Dark Mode: "evite aparência própria do app; fique bom nos dois modos". Tema com cores que
         se adaptam (claro/escuro), sem forçar; conferir as telas nos dois modos (render com aparência clara).
   - [ ] **1b — Fundo opaco atrás do conteúdo:** Materials: "prefira translucidez a cores opacas em janelas" e

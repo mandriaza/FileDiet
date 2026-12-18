@@ -35,13 +35,13 @@ enum CaptureMode {
         let nav = Navigation()
         let root = RootView(models: models, nav: nav)
             .frame(width: size.width, height: size.height)
-            .preferredColorScheme(.dark)
+            .preferredColorScheme(SelfTest.renderScheme)
         let window = NSWindow(contentRect: NSRect(origin: .zero, size: size),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                               backing: .buffered, defer: false)
         window.title = "FileDiet"
         window.titlebarAppearsTransparent = true
-        window.appearance = NSAppearance(named: .darkAqua)
+        window.appearance = NSAppearance(named: SelfTest.renderScheme == .light ? .aqua : .darkAqua)
         window.contentViewController = NSHostingController(rootView: root)
         window.setContentSize(size)
         window.center()
