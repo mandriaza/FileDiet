@@ -127,7 +127,11 @@ final class CleanupModel: ObservableObject {
     }
 
     /// Mede as maiores pastas em segundo plano; o resultado aparece no cartão quando ficar pronto.
+    /// Modo de captura: pastas fictícias no lugar das pessoais.
+    var demoHotspots: [SpaceHotspots.Folder]?
+
     private func measureHotspots() {
+        if let d = demoHotspots { hotspots = d; return }
         hotspotTask?.cancel()
         measuringHotspots = true
         hotspotTask = Task {

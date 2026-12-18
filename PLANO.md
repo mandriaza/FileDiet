@@ -259,5 +259,9 @@ Passos (um por vez; cada um termina compilando, com a tela renderizada no modo d
       terminar a limpeza, volume 0,35); depois de limpar toca só o da limpeza. Ajustes › Efeitos, desligado
       por padrão. Testado: render dos Ajustes. **Roteiro para o dono:** ligar em Ajustes › Efeitos, escanear
       (som curto) e limpar algo (outro som, sem o do escaneamento logo depois).
-- Prints do README (hoje da 0.5.3, com a barra lateral) refeitos de uma vez ao publicar a 0.7, com todos os efeitos.
+- [x] **Capturas por código (pedido do dono, 2026-12-18: "método padrão"):** `Tools/capturas.sh` cria uma pasta
+      de demonstração em /Users/Shared (clones APFS e cópias, apagada no fim) e roda o modo `--capture`
+      (`CaptureMode`): janela real atrás das outras, sem mexer em mouse e teclado, pastas fictícias no lugar
+      das pessoais, `screencapture -l` de cada módulo direto em docs/screenshots. Refazer a cada release que
+      muda tela. Falta: a janela da barra de menus (segue a captura da 0.5.3).
 - Todo efeito respeita "Reduzir movimento" (Acessibilidade) e não roda com a janela escondida.

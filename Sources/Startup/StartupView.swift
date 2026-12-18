@@ -382,7 +382,7 @@ struct StartupRow: View {
             HStack(spacing: 4) {
                 Image(systemName: item.executableExists ? "terminal" : "xmark.octagon")
                     .font(.caption2)
-                Text(exe).lineLimit(1).truncationMode(.middle)
+                Text(CleanupScanner.tilde(exe)).lineLimit(1).truncationMode(.middle)
                 if !item.executableExists { Text("· não existe mais").bold() }
             }
             .font(.caption)

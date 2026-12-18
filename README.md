@@ -20,7 +20,7 @@
 
 O FileDiet reúne onze ferramentas numa só janela. Nada é apagado nem alterado sem você ver e confirmar.
 
-<sub>As capturas são da versão 0.5.3. Grandes e antigos, Duplicados, Mapa do disco, Atualizações de apps e a barra de menus usam dados de demonstração.</sub>
+<sub>Capturas da versão 0.7, feitas pelo próprio app (`Tools/capturas.sh`) com dados de demonstração; a da barra de menus é da 0.5.3.</sub>
 
 ### Escaneamento rápido
 

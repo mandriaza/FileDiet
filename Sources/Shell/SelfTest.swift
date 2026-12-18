@@ -137,6 +137,7 @@ enum SelfTest {
 
     static func runIfRequested() {
         let a = CommandLine.arguments
+        CaptureMode.runIfRequested()
         if let i = a.firstIndex(of: "--scan") { runScan(a.count > i + 1 ? a[i + 1] : "all") }
         guard let i = a.firstIndex(of: "--render"), a.count > i + 2 else { return }
         let name = a[i + 1], out = a[i + 2]
