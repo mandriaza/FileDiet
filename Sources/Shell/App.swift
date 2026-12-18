@@ -62,7 +62,12 @@ struct RootView: View {
         } detail: {
             Group {
                 switch nav.selection ?? .smartScan {
-                case .smartScan: SmartScanView(model: models.cleanup, navigate: { nav.selection = $0 })
+                case .smartScan: SmartScanView(model: models.cleanup, navigate: { nav.selection = $0 },
+                                                openInMap: { path in
+                                                    models.diskMap.useFolder(path)
+                                                    models.diskMap.startScan()
+                                                    nav.selection = .diskMap
+                                                })
                 case .cleanup: CleanupView(model: models.cleanup)
                 case .uninstaller: UninstallerView(model: models.uninstaller)
                 case .largeFiles: LargeFilesView(model: models.largeFiles)

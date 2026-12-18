@@ -57,6 +57,11 @@ final class CleanupModel: ObservableObject {
 
     // MARK: Escanear
 
+    /// "Onde está o espaço": maiores pastas da pasta pessoal (medidas depois das categorias).
+    @Published private(set) var hotspots: [SpaceHotspots.Folder] = []
+    @Published private(set) var measuringHotspots = false
+    private var hotspotTask: Task<Void, Never>?
+
     func scan() {
         guard !isBusy else { return }
         isScanning = true
@@ -114,6 +119,19 @@ final class CleanupModel: ObservableObject {
         status = ""
         isScanning = false
         recordSnapshot(found, disk: d)
+        measureHotspots()
+    }
+
+    /// Mede as maiores pastas em segundo plano; o resultado aparece no cartão quando ficar pronto.
+    private func measureHotspots() {
+        hotspotTask?.cancel()
+        measuringHotspots = true
+        hotspotTask = Task {
+            let found = await Task.detached(priority: .utility) { SpaceHotspots.find() }.value
+            guard !Task.isCancelled else { return }
+            hotspots = found
+            measuringHotspots = false
+        }
     }
 
     private func defaultSelection(_ cats: [CleanupCategory]) -> Set<String> {

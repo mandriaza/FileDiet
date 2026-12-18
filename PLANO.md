@@ -194,8 +194,11 @@ Uso real em 2026-12-18: o Escaneamento rápido achou 5 GB, mas o espaço estava 
       "cópia" (com número); números soltos não ("Aula 1" ≠ "Aula 2"). Nada vem marcado; fica a mais recente.
       Testado: `Tools/scan.sh versions <pasta> <MB>` com pasta de exemplo (grupos certos) e na pasta pessoal
       (achou um PDF repetido de 167 MB). Tela não conferida ao vivo.
-- [ ] **Passo 3 — "Onde está o espaço" no Escaneamento rápido:** as 5 maiores pastas da pasta pessoal
-      fora das categorias, com atalho para o Mapa do disco já nelas.
+- [x] **Passo 3 — "Onde está o espaço" no Escaneamento rápido (2026-12-18):** cartão com as 5 maiores
+      pastas da pasta pessoal (de 1 GB+), descendo até a subpasta que tem 60%+ do tamanho da de cima
+      (`SpaceHotspots`); clique abre o Mapa do disco já nela. Medido em segundo plano depois das categorias.
+      Testado: `Tools/scan.sh hotspots` na pasta pessoal em 7,6 s (CapCut › Projects 16 GB, VM do Claude
+      8,3 GB, Downloads, Documents › Claude). Tela e clique não conferidos ao vivo.
 - [ ] **Passo 4 — Acesso Total ao Disco guiado (pedido do dono):** o macOS não tem pedido de permissão
       para isso. Fazer: tocar num arquivo protegido para o FileDiet já aparecer na lista (desligado), abrir
       os Ajustes direto nela com um guia curto, perceber sozinho quando for liberado e medir de novo.

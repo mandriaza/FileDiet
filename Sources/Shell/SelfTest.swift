@@ -49,6 +49,11 @@ enum SelfTest {
     /// `FileDiet --scan <alvo|all>`: mede alvos da Limpeza de verdade, imprime o total e os maiores itens
     /// e encerra. Só lê; nada é apagado.
     static func runScan(_ id: String) -> Never {
+        if id == "hotspots" {
+            let fmt = ByteCountFormatter()
+            for f in SpaceHotspots.find() { print("\(fmt.string(fromByteCount: f.bytes))\t\(f.label)") }
+            exit(0)
+        }
         if id == "versions" {
             // `--scan versions [pasta] [MB mínimos]`: grupos de versões repetidas (padrão: pasta pessoal, 100 MB).
             let a = CommandLine.arguments

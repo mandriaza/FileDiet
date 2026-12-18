@@ -4,6 +4,8 @@ import SwiftUI
 struct SmartScanView: View {
     @ObservedObject var model: CleanupModel
     var navigate: (Module) -> Void
+    /// Abre o Mapa do disco já numa pasta.
+    var openInMap: (String) -> Void = { _ in }
 
     var body: some View {
         GeometryReader { geo in
@@ -13,6 +15,7 @@ struct SmartScanView: View {
                 if model.hasResults && !model.isScanning {
                     if let r = model.report { CleanupReportBanner(report: r, dismiss: model.dismissReport) }
                     CleanupResultCards(model: model, navigate: navigate)
+                    HotspotsCard(model: model, openInMap: openInMap)
                     GrowthCard(report: model.growth, snapshotCount: model.snapshotCount)
                     CleanupExploreCard(navigate: navigate)
                 }
@@ -275,6 +278,53 @@ struct CleanupResultCards: View {
                     .help("Algumas pastas não puderam ser lidas.")
             }
         }
+    }
+}
+
+// MARK: - Onde está o espaço
+
+struct HotspotsCard: View {
+    @ObservedObject var model: CleanupModel
+    var openInMap: (String) -> Void
+
+    var body: some View {
+        CleanupCard(title: "Onde está o espaço", symbol: "scope") {
+            if model.measuringHotspots && model.hotspots.isEmpty {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text("Medindo as maiores pastas…").font(.callout).foregroundStyle(.secondary)
+                }
+            } else if model.hotspots.isEmpty {
+                Text("Nenhuma pasta com mais de 1 GB.").font(.callout).foregroundStyle(.secondary)
+            } else {
+                let top = model.hotspots.first?.bytes ?? 1
+                VStack(spacing: 8) {
+                    ForEach(model.hotspots) { f in
+                        Button { openInMap(f.path) } label: { row(f, top: top) }
+                            .buttonStyle(CleanupPressStyle())
+                            .help("Abrir no Mapa do disco")
+                    }
+                }
+                Text("Pastas da sua pasta pessoal que mais ocupam. Clique para ver por dentro no Mapa do disco.")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func row(_ f: SpaceHotspots.Folder, top: Int64) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                Image(systemName: "folder.fill").foregroundStyle(Theme.teal)
+                Text(f.label).font(.callout.weight(.medium)).lineLimit(1).truncationMode(.middle)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(formatBytes(f.bytes)).font(.callout.weight(.semibold)).monospacedDigit().fixedSize()
+                Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+            }
+            ProgressView(value: Double(f.bytes), total: Double(max(top, 1))).tint(Theme.teal)
+        }
+        .padding(.vertical, 4)
+        .contentShape(Rectangle())
     }
 }
 
