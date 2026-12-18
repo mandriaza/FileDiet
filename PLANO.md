@@ -374,3 +374,17 @@ acabamento.
 - [ ] 4 — Listas e resultados: menos texto miúdo, grupos claros, números grandes.
 - [ ] 5 — Revisão visual na janela real ativa (computer-use com permissão do dono), módulo a módulo, comparando
       com a régua.
+
+
+## v0.9.1: Acesso Total ao Disco que dura (achado em 2026-12-18)
+**Causa:** desde 11/12 os builds são assinados ad-hoc, porque o certificado "FileDiet Signing" sumiu do Chaveiro. O macOS
+amarra o Acesso Total ao Disco à assinatura. Assinado ad-hoc, cada versão é outro app para o sistema: o FileDiet
+aparece ligado na lista, mas a liberação não vale para a cópia nova.
+
+- [ ] 1. Criar um certificado novo de assinatura de código no Chaveiro (autoassinado, "FileDiet Signing 2"). Precisa do
+      ok do dono: mexe no Chaveiro e pode pedir a senha dele.
+- [ ] 2. `build.sh`, `install.sh` e `release.sh` assinam sempre com ele. O requisito designado passa a ser identificador
+      mais certificado, e as próximas versões mantêm o acesso.
+- [ ] 3. Atualizador: aceitar a troca de ad-hoc para certificado uma vez, e depois exigir o mesmo certificado.
+- [ ] 4. O app detecta "ligado na lista, mas sem acesso" e explica: desligar e ligar de novo o FileDiet na lista.
+- [ ] 5. Dono: depois da 0.9.1, liberar o acesso uma última vez. Conferir que a 0.9.2 chega e o acesso continua.
