@@ -49,6 +49,23 @@ enum SelfTest {
     /// `FileDiet --scan <alvo|all>`: mede alvos da Limpeza de verdade, imprime o total e os maiores itens
     /// e encerra. Só lê; nada é apagado.
     static func runScan(_ id: String) -> Never {
+        if id == "versions" {
+            // `--scan versions [pasta] [MB mínimos]`: grupos de versões repetidas (padrão: pasta pessoal, 100 MB).
+            let a = CommandLine.arguments
+            let i = a.firstIndex(of: "versions") ?? 0
+            let root = a.count > i + 1 ? URL(fileURLWithPath: a[i + 1]) : FileManager.default.homeDirectoryForCurrentUser
+            let mb = a.count > i + 2 ? Int64(a[i + 2]) ?? 100 : 100
+            let box = VersionsBox()
+            DuplicatesScanner.runVersions(roots: [root], minSize: mb * 1_000_000, flag: DupCancelFlag()) { e in
+                if case let .group(files) = e { box.add(files) }
+            }
+            let fmt = ByteCountFormatter()
+            for files in box.groups {
+                let g = DupGroup(id: 0, files: files, photos: false, newest: true)
+                print("\(DupGroupName.base(g.keeper.name))\t\(files.count) versões\t\(fmt.string(fromByteCount: g.reclaimable)) liberáveis\tfica: \(g.keeper.name)")
+            }
+            exit(0)
+        }
         let targets = CleanupCatalog.all.filter { id == "all" || $0.id == id }
         guard !targets.isEmpty else {
             fputs("alvo desconhecido: \(id). Opções: all, \(CleanupCatalog.all.map(\.id).joined(separator: ", "))\n", stderr)
@@ -131,4 +148,11 @@ enum SelfTest {
         waitUntilIdle { m.phase != .scanning }
         return m
     }
+}
+
+/// Junta os grupos emitidos pela varredura de versões (o `emit` é @Sendable).
+final class VersionsBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private(set) var groups: [[DupFile]] = []
+    func add(_ g: [DupFile]) { lock.lock(); groups.append(g); lock.unlock() }
 }

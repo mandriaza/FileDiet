@@ -44,9 +44,9 @@ struct DupGroup: Identifiable, Sendable {
     /// Quantas cópias (fora a sugerida) compartilham blocos com a que fica: apagá-las não libera espaço.
     var sharedCopies: Int { files.filter { $0.sharesStorage && $0.path != keeper.path }.count }
 
-    init(id: Int, files: [DupFile], photos: Bool) {
+    init(id: Int, files: [DupFile], photos: Bool, newest: Bool = false) {
         self.id = id
-        let keeper = DupGroup.chooseKeeper(files, photos: photos)
+        let keeper = newest ? DupGroup.newest(files) : DupGroup.chooseKeeper(files, photos: photos)
         self.keeper = keeper
         // Marca os clones da cópia que fica (mesma chave de clone APFS).
         self.files = files.map { f in
@@ -68,6 +68,11 @@ struct DupGroup: Identifiable, Sendable {
             total += fam.map(\.allocated).max() ?? 0
         }
         return total
+    }
+
+    /// Versões repetidas: fica a mais recente (a última exportação).
+    static func newest(_ files: [DupFile]) -> DupFile {
+        files.max { ($0.modified ?? .distantPast) < ($1.modified ?? .distantPast) } ?? files[0]
     }
 
     static func chooseKeeper(_ files: [DupFile], photos: Bool) -> DupFile {
@@ -140,6 +145,17 @@ enum DuplicatesScanner {
         }
     }
 
+    static func scanVersions(roots: [URL], minSize: Int64) -> AsyncStream<DupEvent> {
+        AsyncStream(bufferingPolicy: .unbounded) { continuation in
+            let flag = DupCancelFlag()
+            let task = Task.detached(priority: .userInitiated) {
+                runVersions(roots: roots, minSize: minSize, flag: flag) { continuation.yield($0) }
+                continuation.finish()
+            }
+            continuation.onTermination = { _ in flag.cancel(); task.cancel() }
+        }
+    }
+
     static func scanPhotos(roots: [URL]) -> AsyncStream<DupEvent> {
         AsyncStream(bufferingPolicy: .unbounded) { continuation in
             let flag = DupCancelFlag()
@@ -197,6 +213,64 @@ enum DuplicatesScanner {
             }
         }
         return true
+    }
+
+    // MARK: Versões repetidas
+
+    /// Nome-base de um arquivo sem as marcas de cópia que o macOS, navegadores e exportadores acrescentam:
+    /// "Video(3).mov", "Video (3).mov", "Video copy.mov", "Video cópia 2.mov" → "video.mov".
+    /// Números sem parênteses ficam ("Aula 1" e "Aula 2" são arquivos diferentes, não versões).
+    static func versionKey(_ name: String) -> String {
+        let ext = (name as NSString).pathExtension.lowercased()
+        var base = (name as NSString).deletingPathExtension.lowercased()
+        let marks = [#"\s*\(\d+\)$"#, #"\s*[-_]?\s*(copy|cópia|copia)(\s*\d+)?$"#]
+        var changed = true
+        while changed {
+            changed = false
+            for m in marks {
+                if let r = base.range(of: m, options: .regularExpression) { base.removeSubrange(r); changed = true }
+            }
+        }
+        base = base.trimmingCharacters(in: .whitespaces)
+        return ext.isEmpty ? base : base + "." + ext
+    }
+
+    /// Agrupa arquivos da mesma pasta com o mesmo nome-base (`versionKey`), de `minSize` ou mais.
+    static func groupVersions(_ files: [DupFile]) -> [[DupFile]] {
+        var byKey: [String: [DupFile]] = [:]
+        for f in files { byKey[f.folder + "/" + versionKey(f.name), default: []].append(f) }
+        return byKey.values.filter { $0.count > 1 }.map { $0.sorted { $0.name < $1.name } }
+    }
+
+    static func runVersions(roots: [URL], minSize: Int64, flag: DupCancelFlag, emit: @Sendable (DupEvent) -> Void) {
+        let start = Date()
+        let denied = DupCounter()
+        var files: [DupFile] = []
+        var checked = 0
+        var folder = ""
+        var lastEmit = Date()
+        let completed = enumerate(roots: roots, flag: flag, denied: denied, onFile: { url, v in
+            checked += 1
+            let size = Int64(v.fileSize ?? 0)
+            let allocated = Int64(v.totalFileAllocatedSize ?? 0)
+            if size >= minSize, allocated > 0 {
+                files.append(DupFile(path: url.path, name: url.lastPathComponent, size: size,
+                                     allocated: allocated, modified: v.contentModificationDate))
+            }
+            let now = Date()
+            if now.timeIntervalSince(lastEmit) > 0.15 {
+                emit(.progress(stage: "Listando arquivos", done: checked, total: 0, current: folder))
+                lastEmit = now
+            }
+        }, onFolder: { folder = $0 })
+        if completed {
+            for g in groupVersions(files) {
+                let unique = uniqueByInode(g)
+                if unique.count > 1 { emit(.group(withCloneKeys(unique))) }
+            }
+        }
+        emit(.finished(checked: checked, denied: denied.value, truncated: false, cancelled: !completed,
+                       seconds: Date().timeIntervalSince(start)))
     }
 
     // MARK: Arquivos idênticos

@@ -2,11 +2,12 @@ import AppKit
 import SwiftUI
 
 enum DuplicatesMode: String, CaseIterable, Identifiable, Sendable {
-    case files, photos
+    case files, versions, photos
     var id: String { rawValue }
     var title: String {
         switch self {
         case .files: "Arquivos idênticos"
+        case .versions: "Versões repetidas"
         case .photos: "Fotos semelhantes"
         }
     }
@@ -61,6 +62,7 @@ final class DuplicatesModel: ObservableObject {
     @Published var fileRoots: [URL] = DuplicatesModel.defaultFileRoots
     @Published var photoRoots: [URL] = DuplicatesModel.defaultPhotoRoots
     @Published var minSize: Int64 = 1_000_000
+    @Published var versionMinSize: Int64 = 100_000_000
     @Published var similarity: PhotoSimilarity = .high {
         didSet { if oldValue != similarity { regroupPhotos() } }
     }
@@ -79,6 +81,8 @@ final class DuplicatesModel: ObservableObject {
     // Resultados
     @Published private(set) var fileGroups: [DupGroup] = []
     @Published private(set) var photoGroups: [DupGroup] = []
+    @Published private(set) var versionGroups: [DupGroup] = []
+    @Published private var versionSelection: Set<String> = []
     @Published private(set) var scannedModes: Set<DuplicatesMode> = []
     private var photoData: PhotoScanData?
     /// Fotos já enviadas para a Lixeira: não voltam ao reagrupar em outro nível de semelhança.
@@ -105,15 +109,33 @@ final class DuplicatesModel: ObservableObject {
     var isScanning: Bool { phase == .scanning }
 
     var roots: [URL] {
-        get { mode == .files ? fileRoots : photoRoots }
-        set { if mode == .files { fileRoots = newValue } else { photoRoots = newValue } }
+        get { mode == .photos ? photoRoots : fileRoots }
+        set { if mode == .photos { photoRoots = newValue } else { fileRoots = newValue } }
     }
 
-    var groups: [DupGroup] { mode == .files ? fileGroups : photoGroups }
+    var groups: [DupGroup] {
+        switch mode {
+        case .files: fileGroups
+        case .versions: versionGroups
+        case .photos: photoGroups
+        }
+    }
 
     var selection: Set<String> {
-        get { mode == .files ? fileSelection : photoSelection }
-        set { if mode == .files { fileSelection = newValue } else { photoSelection = newValue } }
+        get {
+            switch mode {
+            case .files: fileSelection
+            case .versions: versionSelection
+            case .photos: photoSelection
+            }
+        }
+        set {
+            switch mode {
+            case .files: fileSelection = newValue
+            case .versions: versionSelection = newValue
+            case .photos: photoSelection = newValue
+            }
+        }
     }
 
     /// O modo atual já foi escaneado pelo menos uma vez.
@@ -139,7 +161,7 @@ final class DuplicatesModel: ObservableObject {
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = true
         panel.prompt = "Adicionar"
-        panel.message = mode == .files ? "Escolha as pastas onde procurar arquivos repetidos."
+        panel.message = mode != .photos ? "Escolha as pastas onde procurar arquivos repetidos."
                                        : "Escolha as pastas com fotos para comparar."
         guard panel.runModal() == .OK else { return }
         for url in panel.urls where !roots.contains(url) { roots.append(url) }
@@ -150,7 +172,7 @@ final class DuplicatesModel: ObservableObject {
     }
 
     func resetFolders() {
-        roots = mode == .files ? DuplicatesModel.defaultFileRoots : DuplicatesModel.defaultPhotoRoots
+        roots = mode != .photos ? DuplicatesModel.defaultFileRoots : DuplicatesModel.defaultPhotoRoots
     }
 
     static func abbreviate(_ path: String) -> String {
@@ -175,13 +197,17 @@ final class DuplicatesModel: ObservableObject {
         phase = .scanning
         if scanMode == .files {
             fileGroups = []; fileSelection = []
+        } else if scanMode == .versions {
+            versionGroups = []; versionSelection = []
         } else {
             photoGroups = []; photoSelection = []; photoData = nil; removedPhotos = []
         }
 
-        let stream = scanMode == .files
-            ? DuplicatesScanner.scanFiles(roots: roots, minSize: minSize)
-            : DuplicatesScanner.scanPhotos(roots: roots)
+        let stream = switch scanMode {
+        case .files: DuplicatesScanner.scanFiles(roots: roots, minSize: minSize)
+        case .versions: DuplicatesScanner.scanVersions(roots: roots, minSize: versionMinSize)
+        case .photos: DuplicatesScanner.scanPhotos(roots: roots)
+        }
         scanTask = Task { [weak self] in
             for await event in stream {
                 guard let self, gen == self.scanGeneration, !Task.isCancelled else { return }
@@ -202,6 +228,9 @@ final class DuplicatesModel: ObservableObject {
         switch event {
         case let .progress(stage, done, total, current):
             self.stage = stage; self.done = done; self.total = total; self.current = current
+        case let .group(files) where scanMode == .versions:
+            // Versões têm conteúdo diferente: nada vem marcado; a mais recente é sugerida para ficar.
+            versionGroups.append(DupGroup(id: versionGroups.count, files: files, photos: false, newest: true))
         case let .group(files):
             let g = DupGroup(id: fileGroups.count, files: files, photos: false)
             fileGroups.append(g)
@@ -214,6 +243,10 @@ final class DuplicatesModel: ObservableObject {
             self.denied = denied
             self.truncated = truncated
             self.seconds = seconds
+            if scanMode == .versions {
+                versionGroups = versionGroups.sorted { $0.reclaimable > $1.reclaimable }
+                    .enumerated().map { DupGroup(id: $0.offset, files: $0.element.files, photos: false, newest: true) }
+            }
             if scanMode == .files {
                 fileGroups = fileGroups.sorted { $0.reclaimable > $1.reclaimable }
                     .enumerated().map { DupGroup(id: $0.offset, files: $0.element.files, photos: false) }
@@ -333,8 +366,9 @@ final class DuplicatesModel: ObservableObject {
         let bytes = selectedBytes
         let names = chosen.prefix(6).map { "• \($0.name) (\(DuplicatesModel.abbreviate($0.folder)))" }.joined(separator: "\n")
         let more = chosen.count > 6 ? "\n… e mais \(chosen.count - 6)" : ""
-        let what = mode == .files ? "cópia" : "foto"
-        let title = chosen.count == 1 ? "Mover 1 \(what) para a Lixeira?" : "Mover \(chosen.count) \(what)s para a Lixeira?"
+        let what = switch mode { case .files: "cópia"; case .versions: "versão"; case .photos: "foto" }
+        let whats = mode == .versions ? "versões" : what + "s"
+        let title = chosen.count == 1 ? "Mover 1 \(what) para a Lixeira?" : "Mover \(chosen.count) \(whats) para a Lixeira?"
         let message = """
         \(formatBytes(bytes)) serão liberados. \(selectedSharedCount > 0 ? "Clones não liberam espaço, mas ficam na Lixeira. " : "")Em cada grupo, pelo menos uma \(what) fica no lugar.
 
@@ -382,13 +416,16 @@ final class DuplicatesModel: ObservableObject {
     }
 
     private func applyTrashed(_ moved: Set<String>, mode m: DuplicatesMode) {
-        func prune(_ groups: [DupGroup], photos: Bool) -> [DupGroup] {
+        func prune(_ groups: [DupGroup], photos: Bool, newest: Bool = false) -> [DupGroup] {
             groups.compactMap { g in
                 let left = g.files.filter { !moved.contains($0.path) }
-                return left.count > 1 ? DupGroup(id: g.id, files: left, photos: photos) : nil
+                return left.count > 1 ? DupGroup(id: g.id, files: left, photos: photos, newest: newest) : nil
             }
         }
-        if m == .files {
+        if m == .versions {
+            versionGroups = prune(versionGroups, photos: false, newest: true)
+            versionSelection.subtract(moved)
+        } else if m == .files {
             fileGroups = prune(fileGroups, photos: false)
             fileSelection.subtract(moved)
         } else {

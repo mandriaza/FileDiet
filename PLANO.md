@@ -188,10 +188,21 @@ Uso real em 2026-12-18: o Escaneamento rápido achou 5 GB, mas o espaço estava 
       (`RunningApps.owner`). Final Cut e DaVinci ficaram para depois (caches dentro de bibliotecas).
       Modo sem janela `FileDiet --scan <alvo|all>`. Testado: --scan real (CapCut 1,8 GB, Chrome bloqueado
       por estar aberto) e casos do dono do cache (CapCut, Code ≠ Xcode, Chrome).
-- [ ] **Passo 2 — Exportações repetidas:** em Duplicados, grupo "Versões repetidas": mesma pasta, mesmo
+- [x] **Passo 2 — Exportações repetidas (2026-12-18):** em Duplicados, grupo "Versões repetidas": mesma pasta, mesmo
       nome-base com sufixo `(N)`/número, vídeo/áudio/imagem de 100 MB+; sugere manter a mais nova.
+      Feito: aba "Versões repetidas" em Duplicados. Marcas de cópia reconhecidas: "(N)", " (N)", "copy",
+      "cópia" (com número); números soltos não ("Aula 1" ≠ "Aula 2"). Nada vem marcado; fica a mais recente.
+      Testado: `Tools/scan.sh versions <pasta> <MB>` com pasta de exemplo (grupos certos) e na pasta pessoal
+      (achou um PDF repetido de 167 MB). Tela não conferida ao vivo.
 - [ ] **Passo 3 — "Onde está o espaço" no Escaneamento rápido:** as 5 maiores pastas da pasta pessoal
       fora das categorias, com atalho para o Mapa do disco já nelas.
+- [ ] **Passo 4 — Acesso Total ao Disco guiado (pedido do dono):** o macOS não tem pedido de permissão
+      para isso. Fazer: tocar num arquivo protegido para o FileDiet já aparecer na lista (desligado), abrir
+      os Ajustes direto nela com um guia curto, perceber sozinho quando for liberado e medir de novo.
+      Um só ajudante (`FullDiskAccess`) no lugar das cópias em Limpeza, Privacidade e Segurança.
+- [ ] **Passo 5 — Textos quebrando em alguns tamanhos de janela (pedido do dono):** `--render` com
+      largura e altura escolhidas; percorrer todas as telas na janela mínima, média e grande e corrigir
+      quebras e cortes (lineLimit, fixedSize, layout que se ajusta).
 - Teste de cada passo sem tela: pasta de exemplo no scratchpad e o modo `--scan` (novo, sem janela).
 - [ ] **Ao publicar a 0.6:** testar o atualizador pelo próprio app (0.5.3 instalada → 0.6.0), a pedido do dono.
 

@@ -129,10 +129,10 @@ private struct DuplicatesOptionsCard: View {
 
     @ViewBuilder
     private var modeOption: some View {
-        if model.mode == .files {
+        if model.mode != .photos {
             HStack(spacing: 8) {
                 Text("Maiores que").foregroundStyle(.secondary).fixedSize()
-                Picker("Tamanho mínimo", selection: $model.minSize) {
+                Picker("Tamanho mínimo", selection: model.mode == .versions ? $model.versionMinSize : $model.minSize) {
                     ForEach(DuplicatesModel.sizeOptions, id: \.bytes) { Text($0.label).tag($0.bytes) }
                 }
                 .pickerStyle(.segmented)
@@ -241,7 +241,11 @@ private struct DuplicatesEmptyState: View {
         switch situation {
         case .done: "checkmark.seal"
         case .scanning: "hourglass"
-        default: model.mode == .files ? "doc.on.doc" : "photo.on.rectangle.angled"
+        default: switch model.mode {
+            case .files: "doc.on.doc"
+            case .versions: "square.stack.3d.down.right"
+            case .photos: "photo.on.rectangle.angled"
+            }
         }
     }
 
@@ -249,6 +253,8 @@ private struct DuplicatesEmptyState: View {
         switch (situation, model.mode) {
         case (.idle, .files): "Arquivos idênticos"
         case (.idle, .photos): "Fotos semelhantes"
+        case (.idle, .versions): "Versões repetidas"
+        case (.done, .versions): "Nenhuma versão repetida"
         case (.scanning, _): "Procurando…"
         case (.done, .files): "Nenhuma cópia encontrada"
         case (.done, .photos): "Nenhuma foto parecida"
@@ -261,6 +267,14 @@ private struct DuplicatesEmptyState: View {
         case (.idle, .files):
             "Acha arquivos com exatamente o mesmo conteúdo, mesmo com nomes diferentes. "
                 + "Tudo menos a cópia mais antiga de cada grupo já vem marcado; você confere e move para a Lixeira."
+        case (.idle, .versions):
+            "Acha o mesmo arquivo salvo ou exportado várias vezes na mesma pasta, como \"Video(1).mov\", "
+                + "\"Video(2).mov\" e \"Video copy.mov\". O conteúdo é diferente, então nada vem marcado: "
+                + "a versão mais recente é sugerida para ficar."
+        case (.scanning, .versions):
+            "Os grupos aparecem aqui quando a listagem terminar."
+        case (.done, .versions):
+            "Nenhum arquivo com várias versões nessas pastas com o tamanho mínimo escolhido."
         case (.idle, .photos):
             "Acha fotos iguais ou muito parecidas, como rajadas e versões redimensionadas. "
                 + "Nada vem marcado: você escolhe o que sai, e a de maior resolução é sugerida para ficar."
@@ -308,7 +322,8 @@ private struct DuplicatesResults: View {
                                               isKeeper: file.path == group.keeper.path)
                             }
                         } header: {
-                            DuplicatesGroupHeader(group: group, photos: model.mode == .photos)
+                            DuplicatesGroupHeader(group: group, photos: model.mode == .photos,
+                                                  versions: model.mode == .versions)
                         }
                     }
                 }
@@ -354,10 +369,11 @@ private struct DuplicatesResults: View {
 private struct DuplicatesGroupHeader: View {
     let group: DupGroup
     let photos: Bool
+    var versions = false
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: photos ? "photo.on.rectangle" : "doc.on.doc")
+            Image(systemName: photos ? "photo.on.rectangle" : versions ? "square.stack.3d.down.right" : "doc.on.doc")
                 .foregroundStyle(Theme.teal).frame(width: 20)
             Text(title).font(.callout.weight(.semibold)).lineLimit(1)
             Spacer()
@@ -372,6 +388,9 @@ private struct DuplicatesGroupHeader: View {
         let reclaim = "\(formatBytes(group.reclaimable)) liberáveis"
         if photos {
             return "\(n) fotos parecidas · \(reclaim)"
+        }
+        if versions {
+            return "\(DupGroupName.base(group.keeper.name)) · \(n) versões · \(reclaim)"
         }
         let each = formatBytes(group.files.first?.allocated ?? 0)
         return "\(n) cópias · \(each) cada · \(reclaim)"
@@ -634,5 +653,18 @@ private struct DuplicatesFlowLayout: Layout {
             x += sz.width + spacing; rowH = max(rowH, sz.height); maxX = max(maxX, x - spacing)
         }
         return (CGSize(width: maxX, height: y + rowH), frames)
+    }
+}
+
+/// Nome do grupo de versões: o nome-base sem as marcas de cópia, com a extensão original.
+enum DupGroupName {
+    static func base(_ name: String) -> String {
+        let key = DuplicatesScanner.versionKey(name)
+        let ext = (name as NSString).pathExtension
+        let stem = (key as NSString).deletingPathExtension
+        let original = (name as NSString).deletingPathExtension
+        // Mantém maiúsculas do nome original quando possível.
+        let shown = original.lowercased().hasPrefix(stem) ? String(original.prefix(stem.count)) : stem
+        return ext.isEmpty ? shown : shown + "." + ext
     }
 }

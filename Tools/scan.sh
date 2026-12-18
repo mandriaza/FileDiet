@@ -8,4 +8,4 @@ bin=build/app.noindex/FileDiet.app/Contents/MacOS/FileDiet
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 cp "$bin" "$tmp/filediet-scan"
-"$tmp/filediet-scan" --scan "${1:-all}"
+"$tmp/filediet-scan" --scan "${@:-all}"
