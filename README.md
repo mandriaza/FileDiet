@@ -222,7 +222,7 @@ build.sh           compila e assina · install.sh instala em /Applications · re
 - [x] v0.5.2: clones APFS nos Duplicados, conferência dos arquivos antes de apagar, app mais leve e telas que se ajustam à largura da janela.
 - [x] v0.5.3: Mapa do disco com a lista ao lado do gráfico e resumo da Manutenção na largura toda.
 - [x] v0.6: detecção mais inteligente: caches fora de ~/Library/Caches (CapCut, Premiere, navegadores), versões repetidas nos Duplicados, "Onde está o espaço" no Escaneamento rápido, Acesso Total ao Disco guiado e textos que não cortam na janela mínima.
-- [ ] v0.7 — interface mais caprichada: animações no escaneamento, transições entre módulos, números animados e comemoração ao terminar a limpeza.
+- [x] v0.7: interface mais viva: fundo com a cor de cada módulo, escaneamento com partículas, números que contam, confete ao terminar a limpeza, ícones coloridos, sons opcionais, faixa de versão nova no topo e Ajustes na barra lateral.
 - [ ] Depois: exportar relatório em Markdown pelo menu e prévia também no Escaneamento rápido.
 
 Detalhes e decisões de projeto no [PLANO.md](PLANO.md).
