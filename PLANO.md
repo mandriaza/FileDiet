@@ -307,12 +307,20 @@ quando a pessoa toca no botão que explica o pedido.
       sempre ao abrir e depois a cada 4 h; a automática só mostra a faixa (a janela abre só na verificação
       manual ou no "Atualizar"). Vale a partir da próxima versão instalada.
 
-- [ ] **Passo 1 — Revisão HIG (decisão do dono, 2026-12-18):** a Apple HIG (`~/Claude/Apple HIG/paginas/`,
-      cópia local) é referência fixa do FileDiet. Revisar tela a tela: aparência (hoje força o escuro;
-      Dark Mode pede seguir o sistema), Motion (efeitos com propósito), Sidebars (ícones coloridos),
-      Accessibility, Privacy, Launching/Onboarding. Cada desvio vira item neste plano.
+- [x] **Passo 1 — Revisão HIG (2026-12-18):** lidas Sidebars, Motion, Materials, Dark Mode e Onboarding
+      (`~/Claude/Apple HIG/paginas/`). Já seguem: movimento opcional (Reduzir movimento), contagem e confete só
+      em momentos raros, celebração que não bloqueia, permissão explicada nas boas-vindas, símbolos SF. Desvios:
+  - [ ] **1a — Aparência do sistema:** o app força o escuro (`preferredColorScheme(.dark)`) e as cores do tema
+        são fixas. Dark Mode: "evite aparência própria do app; fique bom nos dois modos". Tema com cores que
+        se adaptam (claro/escuro), sem forçar; conferir as telas nos dois modos (render com aparência clara).
+  - [ ] **1b — Fundo opaco atrás do conteúdo:** Materials: "prefira translucidez a cores opacas em janelas" e
+        Sidebars: "estenda o conteúdo rico por baixo da barra lateral". Entra no passo do Liquid Glass.
+  - [ ] **1c — Ícones coloridos da barra lateral:** Sidebars: "cores com propósito claro". Mantidos: a cor
+        identifica o módulo e é a mesma do fundo dele (propósito de orientação). Reavaliar se o dono achar demais.
+  - Ajustes no pé da barra lateral: Sidebars pede não pôr ação crítica lá; Ajustes não é crítica (também no ⌘,).
 - [ ] **Passo 2 — Liquid Glass (pedido do dono, 2026-12-18):** a interface deve aproveitar ao máximo o
       Liquid Glass (macOS 26+, SDK 27.3 aqui; HIG › Materials). Com `if #available(macOS 26, *)`: barra
       lateral e barras padrão do sistema com vidro (tirar fundos opacos que o escondem), `glassEffect` e
-      `GlassEffectContainer` em cartões e botões flutuantes, `.buttonStyle(.glass/.glassProminent)`, faixa de
+      `GlassEffectContainer` só na camada de controles e navegação (Materials: "não use Liquid Glass na camada
+      de conteúdo" — os cartões ficam sem vidro) e em botões flutuantes, `.buttonStyle(.glass/.glassProminent)`, faixa de
       atualização e celebração em vidro; seguir a aparência do sistema (claro/escuro). macOS 14–25 fica como hoje.
