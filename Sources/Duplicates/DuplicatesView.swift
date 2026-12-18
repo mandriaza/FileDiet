@@ -33,7 +33,6 @@ struct DuplicatesView: View {
         .padding(24)
         .frame(minWidth: 0, idealWidth: 680, maxWidth: .infinity,
                minHeight: 0, idealHeight: 600, maxHeight: .infinity, alignment: .topLeading)
-        .background(Theme.background)
     }
 }
 

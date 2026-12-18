@@ -109,6 +109,13 @@ enum SelfTest {
 
     /// Tamanho da imagem: `FILEDIET_RENDER_SIZE=680x548` (padrão 900x640), para conferir telas em
     /// janelas pequenas e grandes.
+    /// `FILEDIET_RENDER_MODULE=<módulo>` (ex.: duplicates) desenha o fundo vivo desse módulo.
+    static var renderBackground: AnyView {
+        let raw = ProcessInfo.processInfo.environment["FILEDIET_RENDER_MODULE"] ?? ""
+        if let m = Module(rawValue: raw) { return AnyView(ModuleBackground(module: m)) }
+        return AnyView(Theme.background)
+    }
+
     static var renderSize: NSSize {
         let parts = (ProcessInfo.processInfo.environment["FILEDIET_RENDER_SIZE"] ?? "").split(separator: "x")
         guard parts.count == 2, let w = Double(parts[0]), let h = Double(parts[1]) else {
@@ -133,7 +140,7 @@ enum SelfTest {
         }
         let content = make(folder)
             .frame(width: renderSize.width, height: renderSize.height)
-            .background(Theme.background)
+            .background(renderBackground)
             .preferredColorScheme(.dark)
 
         // Janela que nunca é mostrada: o AppKit monta a hierarquia de verdade (listas, controles) e

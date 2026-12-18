@@ -232,8 +232,11 @@ celebração ao terminar a limpeza, fundos com gradiente que muda por módulo, �
 profundidade, sons discretos opcionais. Conferir desempenho (CPU parada perto de 0%) com efeitos ligados.
 
 Passos (um por vez; cada um termina compilando, com a tela renderizada no modo de teste e CPU medida):
-- [ ] **Passo 2 — Fundo vivo por módulo:** gradiente suave próprio de cada módulo (cores do tema, sem
-      copiar o CleanMyMac) que troca com transição ao mudar de módulo. Parado quando nada acontece.
+- [x] **Passo 2 — Fundo vivo por módulo (2026-12-18):** `ModuleBackground` (cor por módulo em `Module.tint`,
+      dois brilhos radiais, troca suave de 0,6 s ao mudar de módulo; desenho estático, sem custo parado).
+      Grandes e antigos, Duplicados e Atualizações de apps deixaram de pintar fundo próprio.
+      `FILEDIET_RENDER_MODULE=<módulo>` mostra o fundo no modo de teste. Testado: render de Escaneamento e
+      Duplicados. Não conferido ao vivo: a troca animada ao clicar na barra lateral.
 - [ ] **Passo 3 — Escaneamento que respira:** anel com brilho que pulsa e partículas leves subindo
       durante o escaneamento (TimelineView só enquanto escaneia; 0% de CPU parado).
 - [ ] **Passo 4 — Números que contam:** totais (espaço achado, limpo) sobem animados até o valor.
@@ -243,4 +246,5 @@ Passos (um por vez; cada um termina compilando, com a tela renderizada no modo d
       gradiente, brilho e sombra.
 - [ ] **Passo 7 — Sons discretos (opcional, desligado por padrão em Ajustes):** som curto ao terminar
       escaneamento e limpeza.
+- Prints do README (hoje da 0.5.3, com a barra lateral) refeitos de uma vez ao publicar a 0.7, com todos os efeitos.
 - Todo efeito respeita "Reduzir movimento" (Acessibilidade) e não roda com a janela escondida.

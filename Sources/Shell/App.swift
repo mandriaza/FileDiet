@@ -89,7 +89,7 @@ struct RootView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .safeAreaInset(edge: .top, spacing: 0) { UpdateBanner(model: models.updater) }
-            .background(Theme.background)
+            .background(ModuleBackground(module: nav.selection ?? .smartScan))
         }
         .sheet(isPresented: $fda.isShowing) { FullDiskAccessSheet(guide: fda) }
         .onChange(of: fda.grantedCount) {
