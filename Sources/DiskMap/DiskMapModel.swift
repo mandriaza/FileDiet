@@ -90,6 +90,7 @@ final class DiskMapModel: ObservableObject {
     // MARK: Varredura
 
     func startScan() {
+        if FolderAccess.needsAsking { FolderAccess.ask { [weak self] in self?.startScan() }; return }
         guard !isTrashing else { return }
         guard let path = rootPath else {
             chooseFolder()

@@ -65,6 +65,7 @@ final class CleanupModel: ObservableObject {
     private var hotspotTask: Task<Void, Never>?
 
     func scan() {
+        if FolderAccess.needsAsking { FolderAccess.ask { [weak self] in self?.scan() }; return }
         guard !isBusy else { return }
         isScanning = true
         progress = 0

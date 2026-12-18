@@ -120,6 +120,7 @@ final class LargeFilesModel: ObservableObject {
     }
 
     func startScan() {
+        if FolderAccess.needsAsking { FolderAccess.ask { [weak self] in self?.startScan() }; return }
         guard !trashing else { return }
         scanTask?.cancel()
         scanGeneration += 1

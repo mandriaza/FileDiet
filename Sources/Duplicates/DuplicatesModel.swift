@@ -185,6 +185,7 @@ final class DuplicatesModel: ObservableObject {
     // MARK: Varredura
 
     func startScan() {
+        if FolderAccess.needsAsking { FolderAccess.ask { [weak self] in self?.startScan() }; return }
         guard !trashing, !roots.isEmpty else { return }
         scanTask?.cancel()
         scanGeneration += 1
