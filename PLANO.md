@@ -349,11 +349,22 @@ acabamento.
 - CleanMyMac, como régua: telas cheias de um assunto só, ilustração grande por módulo, poucos números enormes, um botão
   central, resultado em tela própria. Serve de comparação de nível, não de modelo.
 
+- Widgets da Apple: Bateria e Tela (anéis e barras), Tempo (fundo vivo e número enorme), Atividade (anéis com
+  gradiente). São o modelo para o disco, o lixo encontrado e o resultado da limpeza.
+- Central de Controle do macOS 26: blocos de vidro e controles grandes, modelo para os Ajustes e as ações rápidas.
+- Sessões da WWDC25 "Meet Liquid Glass" e "Get to know the new design system", e o exemplo da Apple "Landmarks" (Liquid
+  Glass na barra lateral, fundo que continua por baixo dela).
+- Apple Design Resources (kit de interface do macOS 26).
+- Mac apps caprichados: Raycast, Things, Screen Studio, iStat Menus, Flighty. Para cada um, ver o que faz bonito:
+  tipografia, profundidade, movimento.
+
 **Passos:**
 - [x] Atualizador: verifica ao abrir, ao voltar para o app (5 min) e a cada 15 min. Antes eram 4 h, e a faixa não
       aparecia logo depois da release.
 - [x] Ajustes como item da barra lateral, acima do disco, abrindo dentro da janela. A janela separada ficava escondida
       atrás e parecia que nada acontecia.
+- [ ] 0 — Barra lateral nova: ícones maiores, seções (Limpeza, Espaço, Proteção), vidro do macOS 26, item selecionado
+      com a cor do módulo e o disco como widget com anel no pé.
 - [ ] 1 — Sistema visual: escala de tipos, espaçamentos, raios, cores por módulo e materiais (vidro só em
       controles). Um arquivo `Sources/Core/Design.swift` como fonte única.
 - [ ] 2 — Tela de resultado da limpeza: tela própria em vez do selo com confete (que o dono achou bugado).
