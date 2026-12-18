@@ -264,4 +264,5 @@ Passos (um por vez; cada um termina compilando, com a tela renderizada no modo d
       (`CaptureMode`): janela real atrás das outras, sem mexer em mouse e teclado, pastas fictícias no lugar
       das pessoais, `screencapture -l` de cada módulo direto em docs/screenshots. Refazer a cada release que
       muda tela. Falta: a janela da barra de menus (segue a captura da 0.5.3).
+- [x] **Publicada a v0.7.0 (2026-12-18).**
 - Todo efeito respeita "Reduzir movimento" (Acessibilidade) e não roda com a janela escondida.
