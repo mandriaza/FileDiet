@@ -29,3 +29,8 @@
   o painel é a extensão `com.apple.settings.PrivacySecurity.extension`, e só ela aceita a âncora.
 - **Como evitar:** atalhos para Ajustes usam o identificador da extensão (ver `CFBundleIdentifier` em
   /System/Library/ExtensionKit/Extensions/*.appex e as âncoras em TCCServiceList.plist).
+
+## 2026-12-18 — Capturas não mostram a cor do Liquid Glass
+- **O que houve:** nas capturas (`Tools/capturas.sh`) os botões de vidro tingido saíram cinza; na tela real, com a janela ativa, ficam verdes (conferido na tela).
+- **Causa:** a janela de captura nunca fica ativa (fica atrás, ou o macOS recusa `activate` vindo de processo lançado pelo terminal), e o vidro tira a cor em janela inativa. `controlActiveState` não muda isso.
+- **Como evitar:** não confiar em captura para conferir cor de vidro; olhar a janela real ativa. Capturas do README da v0.8 ficaram as da v0.7 até haver jeito de ativar a janela de captura.
