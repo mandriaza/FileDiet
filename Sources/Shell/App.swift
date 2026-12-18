@@ -51,6 +51,7 @@ struct RootView: View {
     let models: AppModels
     /// Só a seleção da barra lateral: muda pouco. O disco do rodapé fica em `DiskFooter`.
     @ObservedObject var nav: Navigation
+    @ObservedObject private var fda = FullDiskAccessGuide.shared
 
     var body: some View {
         NavigationSplitView {
@@ -82,6 +83,12 @@ struct RootView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Theme.background)
+        }
+        .sheet(isPresented: $fda.isShowing) { FullDiskAccessSheet(guide: fda) }
+        .onChange(of: fda.grantedCount) {
+            // Acesso recém-liberado: mede de novo o que já tinha sido medido sem ele.
+            if models.cleanup.hasResults { models.cleanup.scan() }
+            if models.privacy.hasResults { models.privacy.scan() }
         }
     }
 }

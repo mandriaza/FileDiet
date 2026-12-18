@@ -43,6 +43,7 @@ enum SelfTest {
         "app-updates": { _ in
             let m = AppUpdatesModel(); m.loadDemo(); return AnyView(AppUpdatesView(model: m))
         },
+        "fda-guide": { _ in AnyView(FullDiskAccessSheet(guide: FullDiskAccessGuide.shared).background(Theme.panel)) },
         "app-updates-empty": { _ in AnyView(AppUpdatesView(model: AppUpdatesModel())) },
     ]
 

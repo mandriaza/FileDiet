@@ -153,7 +153,7 @@ struct FullDiskNotice: View {
                 Text("O macOS guarda as permissões dos apps num banco protegido. Sem esse acesso, esta parte fica oculta; o resto do painel continua funcionando. O FileDiet só lê, nunca altera esse banco.")
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 HStack {
-                    Button("Abrir Acesso Total ao Disco") { model.open(PrivacyService.settingsURL(pane: "Privacy_AllFiles")) }
+                    Button("Abrir Acesso Total ao Disco") { FullDiskAccessGuide.shared.show() }
                     Button("Verificar de novo") { model.refresh() }.disabled(model.isLoading)
                 }.controlSize(.small)
             }

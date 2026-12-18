@@ -199,10 +199,12 @@ Uso real em 2026-12-18: o Escaneamento rápido achou 5 GB, mas o espaço estava 
       (`SpaceHotspots`); clique abre o Mapa do disco já nela. Medido em segundo plano depois das categorias.
       Testado: `Tools/scan.sh hotspots` na pasta pessoal em 7,6 s (CapCut › Projects 16 GB, VM do Claude
       8,3 GB, Downloads, Documents › Claude). Tela e clique não conferidos ao vivo.
-- [ ] **Passo 4 — Acesso Total ao Disco guiado (pedido do dono):** o macOS não tem pedido de permissão
-      para isso. Fazer: tocar num arquivo protegido para o FileDiet já aparecer na lista (desligado), abrir
-      os Ajustes direto nela com um guia curto, perceber sozinho quando for liberado e medir de novo.
-      Um só ajudante (`FullDiskAccess`) no lugar das cópias em Limpeza, Privacidade e Segurança.
+- [x] **Passo 4 — Acesso Total ao Disco guiado (2026-12-18):** `FullDiskAccess` (lê o TCC.db: confere
+      e põe o app na lista) e `FullDiskAccessGuide` (guia sobre a janela, abre os Ajustes, confere a cada 2 s
+      por até 10 min e mede de novo Limpeza e Privacidade quando o acesso chega). Limpeza, Escaneamento
+      rápido, Privacidade e Segurança usam o mesmo guia. `Tools/selftest.sh` roda qualquer modo sem janela
+      fora do .app. Testado: render do guia. Não conferido ao vivo: o app aparecer na lista sozinho e a
+      detecção depois de ligar (o dono confere; se os Ajustes pedirem "Sair e Reabrir", a detecção é na reabertura).
 - [ ] **Passo 5 — Textos quebrando em alguns tamanhos de janela (pedido do dono):** `--render` com
       largura e altura escolhidas; percorrer todas as telas na janela mínima, média e grande e corrigir
       quebras e cortes (lineLimit, fixedSize, layout que se ajusta).

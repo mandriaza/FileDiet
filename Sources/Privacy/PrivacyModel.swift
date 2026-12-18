@@ -194,9 +194,7 @@ final class PrivacyModel: ObservableObject {
     }
 
     func openFullDiskAccessSettings() {
-        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
-            NSWorkspace.shared.open(url)
-        }
+        FullDiskAccessGuide.shared.show()
     }
 
     func dismissReport() { report = nil }
