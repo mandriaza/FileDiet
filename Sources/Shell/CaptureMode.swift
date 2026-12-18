@@ -20,7 +20,54 @@ enum CaptureMode {
         (.security, "seguranca"), (.appUpdates, "atualizacoes-de-apps"),
     ]
 
+    /// Mede a CPU do próprio app parado num módulo: `filediet --cpu <módulo> [segundos]`.
+    /// Janela real atrás das outras, sem escaneamento; imprime "CPU <módulo> <média>%".
+    /// FD_SETTLE=<s> espera antes de medir (padrão 3); FD_SHOT=<arquivo.png> grava a janela no fim.
+    static func measureIfRequested() {
+        let a = CommandLine.arguments
+        guard let i = a.firstIndex(of: "--cpu"), a.count > i + 1, let module = Module(rawValue: a[i + 1]) else { return }
+        let seconds = a.count > i + 2 ? Double(a[i + 2]) ?? 10 : 10
+        let app = NSApplication.shared
+        app.setActivationPolicy(.accessory)
+        app.finishLaunching()
+        let nav = Navigation()
+        nav.selection = module
+        let root = RootView(models: AppModels(), nav: nav)
+            .frame(width: size.width, height: size.height)
+            .environment(\.controlActiveState, .key)
+        let window = NSWindow(contentRect: NSRect(origin: .zero, size: size),
+                              styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+                              backing: .buffered, defer: false)
+        window.contentViewController = NSHostingController(rootView: root)
+        window.setContentSize(size)
+        window.center()
+        window.orderBack(nil)
+        let settle = Double(ProcessInfo.processInfo.environment["FD_SETTLE"] ?? "3") ?? 3
+        func cpu() -> Double {
+            var r = rusage(); getrusage(RUSAGE_SELF, &r)
+            return Double(r.ru_utime.tv_sec + r.ru_stime.tv_sec) + Double(r.ru_utime.tv_usec + r.ru_stime.tv_usec) / 1e6
+        }
+        // Timers e app.run(): um laço de espera próprio gastaria a CPU que se quer medir.
+        Timer.scheduledTimer(withTimeInterval: settle, repeats: false) { _ in
+            let c0 = cpu(), t0 = Date()
+            Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { _ in
+                let pct = (cpu() - c0) / Date().timeIntervalSince(t0) * 100
+                if let shot = ProcessInfo.processInfo.environment["FD_SHOT"] {
+                    let p = Process()
+                    p.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+                    p.arguments = ["-l", String(window.windowNumber), "-o", "-x", shot]
+                    try? p.run(); p.waitUntilExit()
+                }
+                let visible = window.occlusionState.contains(.visible)
+                print(String(format: "CPU %@ %.1f%% (janela %@)", module.rawValue, pct, visible ? "visível" : "coberta"))
+                exit(0)
+            }
+        }
+        app.run()
+    }
+
     static func runIfRequested() {
+        measureIfRequested()
         let a = CommandLine.arguments
         guard let i = a.firstIndex(of: "--capture"), a.count > i + 1 else { return }
         let out = URL(fileURLWithPath: a[i + 1])

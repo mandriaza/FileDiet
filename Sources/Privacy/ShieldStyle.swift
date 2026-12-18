@@ -61,11 +61,9 @@ struct LayeredSymbolHero: View {
     }
 
     @ViewBuilder private func floating(_ symbol: String, x: CGFloat, y: CGFloat, delay: Double) -> some View {
-        let chip = TintTile(symbol: symbol, tint: module.tint, size: 46).opacity(0.85).offset(x: x, y: y)
-        if reduceMotion { chip } else {
-            chip.phaseAnimator([0.0, 1.0]) { v, p in v.offset(y: p * -7 + delay * 2) }
-                animation: { _ in .easeInOut(duration: 2.4 + delay) }
-        }
+        TintTile(symbol: symbol, tint: module.tint, size: 46).opacity(0.85)
+            .loopMotion(!reduceMotion, y: -7...0, duration: 2.4 + delay, phase: delay)
+            .offset(x: x, y: y + delay * 2)
     }
 }
 

@@ -445,30 +445,22 @@ private extension View {
     }
 }
 
-/// Anéis decorativos com brilho atrás e respiração suave (phaseAnimator: declarativo).
+/// Anéis decorativos com brilho atrás e respiração suave (Core Animation, via `loopMotion`).
 private struct DiskMapHero: View {
     var spinning = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        if reduceMotion { content(breath: false) }
-        else {
-            PhaseAnimator([false, true]) { on in content(breath: on) } animation: { _ in
-                .easeInOut(duration: spinning ? 1.1 : 2.6)
-            }
-        }
-    }
-
-    private func content(breath on: Bool) -> some View {
+        let d = spinning ? 1.1 : 2.6
         ZStack {
             Circle()
                 .fill(RadialGradient(colors: [Module.diskMap.tint.opacity(0.35), .clear],
                                      center: .center, startRadius: 10, endRadius: 150))
                 .frame(width: 300, height: 300)
-                .scaleEffect(on ? 1.08 : 0.94)
+                .loopMotion(!reduceMotion, scale: 0.94...1.08, duration: d, bleed: 30)
             DiskMapDecorRings()
                 .frame(width: 180, height: 180)
-                .scaleEffect(spinning ? (on ? 1.05 : 0.97) : 1)
+                .loopMotion(!reduceMotion && spinning, scale: 0.97...1.05, duration: d, bleed: 20)
             ModuleIcon(module: .diskMap, size: 54)
                 .shadow(color: .black.opacity(0.25), radius: 10, y: 4)
         }

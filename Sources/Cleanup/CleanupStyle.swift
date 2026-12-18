@@ -66,12 +66,8 @@ struct LayeredHeroIllustration: View {
         let reduceMotion: Bool
         @ViewBuilder let content: () -> C
         var body: some View {
-            if reduceMotion {
-                content()
-            } else {
-                content().phaseAnimator([-4.0, 4.0]) { v, dy in v.offset(y: dy) }
-                    animation: { _ in .easeInOut(duration: 2.4 + Double(index) * 0.35) }
-            }
+            content().loopMotion(!reduceMotion, y: -4...4, duration: 2.4 + Double(index) * 0.35,
+                                 phase: Double(index) * 0.17)
         }
     }
 }

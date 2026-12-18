@@ -72,8 +72,6 @@ struct MxHero: View {
 struct MxBreath: ViewModifier {
     let enabled: Bool
     func body(content: Content) -> some View {
-        if enabled {
-            content.phaseAnimator([1.0, 1.04]) { v, s in v.scaleEffect(s) } animation: { _ in .easeInOut(duration: 2.4) }
-        } else { content }
+        content.loopMotion(enabled, scale: 1...1.04, duration: 2.4, bleed: 40)
     }
 }

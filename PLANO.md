@@ -412,3 +412,10 @@ aparece ligado na lista, mas a liberação não vale para a cópia nova.
     - O dono instala do zero (o app antigo está na Lixeira e o acesso foi zerado) e libera o Acesso Total ao Disco.
 
 - 2026-12-18: v0.10.0 publicada (visual, assinatura fixa, permissões só quando precisa, guia do Acesso Total). Pendente: conferir o modo claro e a tela de comemoração na janela real; reduzir a CPU do Escaneamento rápido (~35%).
+
+## v0.10.1 — CPU parada e CapCut (2026-12-18)
+- [x] CPU das telas paradas: animações contínuas passaram para o Core Animation (`Sources/Core/LoopMotion.swift`).
+      Medido com `Tools/selftest.sh --cpu <módulo> [s]` (otimizado): Escaneamento 44%→3%, Manutenção 43%→5%,
+      Limpeza 27%→0,4%, Mapa 17%→3%; demais 2–4%.
+- [x] CapCut deslogava ao limpar o cache: bancos de login/estado dentro de `User Data/Cache` ficam protegidos.
+- [ ] Dono: conferir que o botão Escanear responde ao clique e que o CapCut segue logado após limpar.

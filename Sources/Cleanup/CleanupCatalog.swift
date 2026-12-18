@@ -83,7 +83,7 @@ enum CleanupCatalog {
             CleanupTarget(id: "mediacaches", name: "Caches de apps de vídeo",
                           detail: "Cache do CapCut e do Adobe Premiere; o app recria o que precisar. Feche o app antes de limpar.",
                           symbol: "film.stack", safety: .safe, paths: HiddenCaches.knownPaths,
-                          blockWhenOwnerOpen: true),
+                          excluding: HiddenCaches.knownKeep, blockWhenOwnerOpen: true),
             CleanupTarget(id: "hiddencaches", name: "Outros caches grandes",
                           detail: "Pastas de cache de 100 MB ou mais fora de ~/Library/Caches (navegadores, apps em Electron…). Feche o app antes de limpar.",
                           symbol: "shippingbox.circle", safety: .careful, paths: HiddenCaches.roots,

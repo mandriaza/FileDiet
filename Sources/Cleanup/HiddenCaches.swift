@@ -13,6 +13,15 @@ enum HiddenCaches {
          "Library/Application Support/Adobe/Common/Media Cache"].map(CleanupCatalog.h)
     }
 
+    /// O que fica dentro do cache do CapCut mas não é cache: bancos de login e de recursos, rascunhos na nuvem,
+    /// histórico e configurações. Apagar esses deslogava o CapCut (achado pelo dono em 2026-12-18).
+    static var knownKeep: [String] {
+        ["ressdk_db", "ILASDKDB", "cloudDraft", "strategy", "stable", "agencycache", "agentCache", "heycan",
+         "DraftConverter", "TemplateUpgrade", "materialSearchHistory", "tryInputText", "FeedbackOtherInfo.json",
+         "AutomatedTesting", "bytebench", "C2PACache", "DigitalHumanClone", "Watermark"]
+            .map { CleanupCatalog.h("Movies/CapCut/User Data/Cache/" + $0) }
+    }
+
     /// Onde procurar pastas de cache pelo nome.
     static var roots: [String] {
         ["Library/Application Support", "Movies", "Music", "Pictures", "Documents"].map(CleanupCatalog.h)

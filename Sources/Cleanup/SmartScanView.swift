@@ -547,28 +547,13 @@ struct CleanupExploreCard: View {
     }
 }
 
-/// Animações contínuas por phaseAnimator: o SwiftUI interpola sozinho, sem refazer a tela a cada quadro
-/// (o TimelineView anterior travava os ícones flutuantes).
+/// Animações contínuas pelo Core Animation (`loopMotion`): o app não redesenha nada a cada quadro.
 private extension View {
-    @ViewBuilder
     func floating(phase: Double, enabled: Bool) -> some View {
-        if enabled {
-            self.phaseAnimator([false, true]) { v, up in
-                v.offset(y: up ? -7 : 7).rotationEffect(.degrees(up ? 3 : -3))
-            } animation: { _ in .easeInOut(duration: 2.2 + phase * 0.25) }
-        } else {
-            self
-        }
+        loopMotion(enabled, y: -7...7, degrees: -3...3, duration: 2.2 + phase * 0.25, phase: phase / 6)
     }
 
-    @ViewBuilder
     func breathing(enabled: Bool, amount: CGFloat) -> some View {
-        if enabled {
-            self.phaseAnimator([false, true]) { v, up in
-                v.scaleEffect(up ? 1 + amount : 1)
-            } animation: { _ in .easeInOut(duration: 1.9) }
-        } else {
-            self
-        }
+        loopMotion(enabled, scale: 1...(1 + amount), duration: 1.9, bleed: 60)
     }
 }

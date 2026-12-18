@@ -39,13 +39,7 @@ private struct HeroBob: ViewModifier {
     let enabled: Bool
     let phase: Double
     func body(content: Content) -> some View {
-        if enabled {
-            content.phaseAnimator([false, true]) { v, up in
-                v.offset(y: up ? -5 : 5).rotationEffect(.degrees(up ? 3 : -3))
-            } animation: { _ in .easeInOut(duration: 2.2 + phase * 0.3) }
-        } else {
-            content
-        }
+        content.loopMotion(enabled, y: -5...5, degrees: -3...3, duration: 2.2 + phase * 0.3, phase: phase / 5)
     }
 }
 
