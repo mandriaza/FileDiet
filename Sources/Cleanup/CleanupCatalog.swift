@@ -53,6 +53,10 @@ struct CleanupTarget: Sendable, Identifiable {
     var filter: CleanupFilter? = nil
     /// Procura artefatos de projetos de desenvolvimento (node_modules, target…) em vez de listar `paths`.
     var projectScan = false
+    /// Procura pastas de cache pelo nome em `paths` (ver `HiddenCaches`) em vez de listar o conteúdo.
+    var cacheScan = false
+    /// Itens de um app que está aberto ficam bloqueados ("Feche o CapCut antes de limpar").
+    var blockWhenOwnerOpen = false
 }
 
 enum CleanupCatalog {
@@ -76,6 +80,14 @@ enum CleanupCatalog {
             CleanupTarget(id: "caches", name: "Caches de apps",
                           detail: "Arquivos que os apps guardam para abrir mais rápido; eles recriam o que precisarem.",
                           symbol: "shippingbox", safety: .safe, paths: [h("Library/Caches")]),
+            CleanupTarget(id: "mediacaches", name: "Caches de apps de vídeo",
+                          detail: "Cache do CapCut e do Adobe Premiere; o app recria o que precisar. Feche o app antes de limpar.",
+                          symbol: "film.stack", safety: .safe, paths: HiddenCaches.knownPaths,
+                          blockWhenOwnerOpen: true),
+            CleanupTarget(id: "hiddencaches", name: "Outros caches grandes",
+                          detail: "Pastas de cache de 100 MB ou mais fora de ~/Library/Caches (navegadores, apps em Electron…). Feche o app antes de limpar.",
+                          symbol: "shippingbox.circle", safety: .careful, paths: HiddenCaches.roots,
+                          cacheScan: true, blockWhenOwnerOpen: true),
             CleanupTarget(id: "logs", name: "Logs de apps",
                           detail: "Registros e relatórios de falhas dos apps.",
                           symbol: "doc.text", safety: .safe, paths: [h("Library/Logs")]),
@@ -217,6 +229,8 @@ enum CleanupScanner {
     /// Mede um alvo item a item. Interrompe cedo se a tarefa for cancelada.
     static func measure(_ t: CleanupTarget, simctl: Bool = false) -> CleanupCategory {
         if t.projectScan { return measureProjects(t) }
+        if t.cacheScan { return measureHiddenCaches(t) }
+        let running = t.blockWhenOwnerOpen ? RunningApps.current() : nil
         let fm = FileManager.default
         let excluded = Set(t.excluding)
         let existing = t.paths.filter { fm.fileExists(atPath: $0) }
@@ -250,9 +264,10 @@ enum CleanupScanner {
                 }
                 let r = DiskUsage.size(of: child, excluding: excluded)
                 bytes += r.bytes; files += r.files; partial = partial || r.partial
+                var blocked = t.needsAdmin ? AdminRunner.refusal(for: child) : nil
+                if blocked == nil, let app = running?.owner(of: child) { blocked = "Feche o \(app) antes de limpar." }
                 items.append(CleanupItem(path: child, name: label(child, root: root, multi: existing.count > 1),
-                                         bytes: r.bytes, files: r.files,
-                                         blockedReason: t.needsAdmin ? AdminRunner.refusal(for: child) : nil))
+                                         bytes: r.bytes, files: r.files, blockedReason: blocked))
             }
         }
         items.sort { $0.bytes != $1.bytes ? $0.bytes > $1.bytes : $0.name < $1.name }
@@ -272,6 +287,25 @@ enum CleanupScanner {
             guard r.bytes > 0 else { continue }
             bytes += r.bytes; files += r.files
             items.append(CleanupItem(path: a.path, name: a.label, bytes: r.bytes, files: r.files))
+        }
+        items.sort { $0.bytes != $1.bytes ? $0.bytes > $1.bytes : $0.name < $1.name }
+        return CleanupCategory(target: t, items: items, bytes: bytes, files: files, partial: false, existing: existing)
+    }
+
+    /// Alvo de caches achados pelo nome: cada pasta de cache vira um item ("Google › Chrome › Default › Cache").
+    /// Não conta o que outros alvos do catálogo já contam.
+    static func measureHiddenCaches(_ t: CleanupTarget) -> CleanupCategory {
+        let fm = FileManager.default
+        let existing = t.paths.filter { fm.fileExists(atPath: $0) }
+        let others = CleanupCatalog.all.filter { $0.id != t.id && !$0.cacheScan && !$0.projectScan && $0.filter == nil && $0.action != .info }
+            .flatMap(\.paths)
+        let running = t.blockWhenOwnerOpen ? RunningApps.current() : nil
+        var items: [CleanupItem] = []
+        var bytes: Int64 = 0, files = 0
+        for f in HiddenCaches.find(in: existing, excluding: others) {
+            bytes += f.bytes; files += f.files
+            let blocked = running?.owner(of: f.path).map { "Feche o \($0) antes de limpar." }
+            items.append(CleanupItem(path: f.path, name: f.label, bytes: f.bytes, files: f.files, blockedReason: blocked))
         }
         items.sort { $0.bytes != $1.bytes ? $0.bytes > $1.bytes : $0.name < $1.name }
         return CleanupCategory(target: t, items: items, bytes: bytes, files: files, partial: false, existing: existing)

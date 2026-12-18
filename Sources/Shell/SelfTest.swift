@@ -46,8 +46,29 @@ enum SelfTest {
         "app-updates-empty": { _ in AnyView(AppUpdatesView(model: AppUpdatesModel())) },
     ]
 
+    /// `FileDiet --scan <alvo|all>`: mede alvos da Limpeza de verdade, imprime o total e os maiores itens
+    /// e encerra. Só lê; nada é apagado.
+    static func runScan(_ id: String) -> Never {
+        let targets = CleanupCatalog.all.filter { id == "all" || $0.id == id }
+        guard !targets.isEmpty else {
+            fputs("alvo desconhecido: \(id). Opções: all, \(CleanupCatalog.all.map(\.id).joined(separator: ", "))\n", stderr)
+            exit(2)
+        }
+        let fmt = ByteCountFormatter()
+        for t in targets where !t.needsAdmin {
+            let c = CleanupScanner.measure(t)
+            guard !c.existing.isEmpty else { continue }
+            print("\(t.id)\t\(fmt.string(fromByteCount: c.bytes))\t\(c.items.count) itens\(c.partial ? " (parcial)" : "")")
+            for item in c.items.prefix(8) {
+                print("  \(fmt.string(fromByteCount: item.bytes))\t\(item.name)\(item.blockedReason.map { "  [\($0)]" } ?? "")")
+            }
+        }
+        exit(0)
+    }
+
     static func runIfRequested() {
         let a = CommandLine.arguments
+        if let i = a.firstIndex(of: "--scan") { runScan(a.count > i + 1 ? a[i + 1] : "all") }
         guard let i = a.firstIndex(of: "--render"), a.count > i + 2 else { return }
         let name = a[i + 1], out = a[i + 2]
         let folder = a.count > i + 3 ? a[i + 3] : nil

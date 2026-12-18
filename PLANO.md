@@ -170,3 +170,35 @@ atualiza uma vez à mão. Falta: `release.sh` exige o certificado (decidir: assi
   certificado fixado no script (SHA-1 `b219f9d7…`), gera o `.zip` e o `.sha256`, confere o pacote, cria a
   release com `gh` apontando para o commit e confere que os dois arquivos foram enviados.
   `RELEASE_DRY_RUN=1` faz tudo menos publicar.
+
+## v0.6 — Detecção mais inteligente (pedido do dono, 2026-12-18)
+
+Uso real em 2026-12-18: o Escaneamento rápido achou 5 GB, mas o espaço estava no CapCut
+(`~/Movies/CapCut`): 23 GB de cache `User Data/Cache/SmartCrop` e 19 GB em 34 exportações repetidas
+("Butterfly Lucki(N).mov"). Só o Mapa do disco mostrou. O app precisa achar isso sozinho.
+
+- [x] **Passo 1 — Caches fora de `~/Library/Caches` (2026-12-18):** catálogo de apps conhecidos (CapCut, Final Cut
+      Render Files, Premiere Media Cache, DaVinci CacheClip, caches de Electron/Chromium em Application
+      Support) e detector genérico de pastas `Cache`/`Caches`/`GPUCache`/`Code Cache`/`ShaderCache` de
+      100 MB+ na pasta pessoal (profundidade limitada, sem contar o que outro alvo já conta). Conhecido =
+      seguro; genérico = revisar. Recusa limpar com o app dono do cache aberto.
+      Feito: alvos "Caches de apps de vídeo" (CapCut, Premiere; seguro) e "Outros caches grandes"
+      (busca pelo nome em Application Support, Filmes, Música, Imagens, Documentos; cuidado; sem Containers
+      para não pedir permissão de dados de outros apps). Item de app aberto fica bloqueado
+      (`RunningApps.owner`). Final Cut e DaVinci ficaram para depois (caches dentro de bibliotecas).
+      Modo sem janela `FileDiet --scan <alvo|all>`. Testado: --scan real (CapCut 1,8 GB, Chrome bloqueado
+      por estar aberto) e casos do dono do cache (CapCut, Code ≠ Xcode, Chrome).
+- [ ] **Passo 2 — Exportações repetidas:** em Duplicados, grupo "Versões repetidas": mesma pasta, mesmo
+      nome-base com sufixo `(N)`/número, vídeo/áudio/imagem de 100 MB+; sugere manter a mais nova.
+- [ ] **Passo 3 — "Onde está o espaço" no Escaneamento rápido:** as 5 maiores pastas da pasta pessoal
+      fora das categorias, com atalho para o Mapa do disco já nelas.
+- Teste de cada passo sem tela: pasta de exemplo no scratchpad e o modo `--scan` (novo, sem janela).
+- [ ] **Ao publicar a 0.6:** testar o atualizador pelo próprio app (0.5.3 instalada → 0.6.0), a pedido do dono.
+
+## v0.7 — Interface mais mágica (pedido do dono, 2026-12-18)
+
+O dono quer a interface "mais mágica, com efeitos maravilhosos", no nível do CleanMyMac (referência de
+qualidade, sem copiar a identidade dele). Ideias a detalhar antes de codar: animação contínua no
+escaneamento (partículas, anel que respira), transições entre módulos, contagem animada dos números,
+celebração ao terminar a limpeza, fundos com gradiente que muda por módulo, ícones com brilho e
+profundidade, sons discretos opcionais. Conferir desempenho (CPU parada perto de 0%) com efeitos ligados.
