@@ -283,8 +283,11 @@ quando a pessoa toca no botão que explica o pedido.
       Testado: `Tools/scan.sh all` sem o acesso: Downloads, Documentos e Containers ficam de fora, sem erro.
       **Roteiro para o dono:** com o acesso desligado, abrir o app e escanear: nenhum pedido "quer acessar a
       Mesa/Documentos/Downloads/dados de outros apps" deve aparecer.
-- [ ] **Passo 2 — Boas-vindas:** na primeira abertura (e enquanto o acesso faltar, até a pessoa dispensar),
-      uma tela explica o Acesso Total ao Disco e abre o guia; diz o que o app faz sem ele.
+- [x] **Passo 2 — Boas-vindas (2026-12-18):** `WelcomeSheet`/`WelcomeState` na primeira abertura sem o acesso
+      (também para quem atualiza): explica o Acesso Total ao Disco, "Liberar acesso" abre o guia de sempre,
+      "Agora não" dispensa para sempre. Tela de teste `welcome`. Testado: render.
+      **Roteiro para o dono:** sem o acesso, apagar a chave (`defaults delete br.local.filediet welcome.done`,
+      se existir) e abrir o app: a folha aparece antes de qualquer pedido; "Liberar acesso" abre o guia.
 - [ ] **Passo 3 — Automação só no botão:** Itens de início não roda o System Events sozinho; mostra
       "Ver apps que abrem ao entrar" com a explicação do pedido; depois de liberado, lê sempre.
 - [ ] **Passo 5 — Revisão HIG (decisão do dono, 2026-12-18):** a Apple HIG (`~/Claude/Apple HIG/paginas/`,

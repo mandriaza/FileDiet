@@ -73,6 +73,7 @@ enum SelfTest {
                 Label { Text(m.title) } icon: { ModuleIcon(module: m, size: 22) }.padding(.vertical, 2)
             }.frame(width: 240))
         },
+        "welcome": { _ in AnyView(WelcomeSheet(start: {}, later: {}).background(Theme.background)) },
         "app-updates-empty": { _ in AnyView(AppUpdatesView(model: AppUpdatesModel())) },
     ]
 

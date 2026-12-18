@@ -52,6 +52,7 @@ struct RootView: View {
     /// Só a seleção da barra lateral: muda pouco. O disco do rodapé fica em `DiskFooter`.
     @ObservedObject var nav: Navigation
     @ObservedObject private var fda = FullDiskAccessGuide.shared
+    @ObservedObject private var welcome = WelcomeState.shared
 
     var body: some View {
         NavigationSplitView {
@@ -91,6 +92,10 @@ struct RootView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay { CleanupCelebrationOverlay(model: models.cleanup) }
+            .sheet(isPresented: $welcome.isShowing) {
+                WelcomeSheet(start: { welcome.finish(openGuide: true) }, later: { welcome.finish(openGuide: false) })
+                    .interactiveDismissDisabled()
+            }
             .safeAreaInset(edge: .top, spacing: 0) { UpdateBanner(model: models.updater) }
             .background(ModuleBackground(module: nav.selection ?? .smartScan))
         }
