@@ -56,3 +56,4 @@
   - O arrasto do SwiftUI (`onDrag`) ativa o app, e a janela principal cobre os Ajustes. Usar `NSDraggingSource` do AppKit num `NSPanel` que não ativa o app.
   - Arrasto sintético (computer-use) não inicia uma sessão de arrasto: esse teste precisa ser feito à mão.
 - **Ajustes no meio da tela:** `tell application "System Settings" to set bounds of window 1` funciona e pede só a Automação para os Ajustes, sem Acessibilidade. O guia se posiciona pela moldura da janela, lida com `CGWindowListCopyWindowInfo`, que não exige gravação de tela.
+- **macOS 27, passo novo no Acesso Total:** depois de adicionar o app, o sistema mostra "Escolha as pastas que o app pode acessar, em vez de ter acesso total ao disco", com os botões "Ignorar Proteções do Sistema", "Cancelar" e "Escolher Pastas" (este é o botão em destaque). Para o acesso total, o botão certo é "Ignorar Proteções do Sistema". O guia ganhou esse passo e avisa para não usar "Escolher Pastas".

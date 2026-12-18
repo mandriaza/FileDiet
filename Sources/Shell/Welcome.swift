@@ -110,7 +110,7 @@ struct WelcomeSheet: View {
             }
             VStack(spacing: 10) {
                 PermissionRow(symbol: "lock.shield.fill", tint: Theme.green, title: "Acesso Total ao Disco",
-                              detail: "Mede Downloads, Documentos, caches de outros apps e anexos do Mail. Um guia mostra os 4 cliques.",
+                              detail: "Mede Downloads, Documentos, caches de outros apps e anexos do Mail. Um guia mostra os 5 cliques.",
                               status: state.disk, busy: false, action: state.askDisk)
                 PermissionRow(symbol: "bell.badge.fill", tint: .orange, title: "Notificações",
                               detail: "Avisa quando o disco ou a Lixeira enchem. No máximo uma vez por dia.",

@@ -9,7 +9,7 @@ enum FullDiskAccessPanel {
 
     static func show() {
         if panel == nil {
-            let p = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 380, height: 330),
+            let p = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 400, height: 410),
                             styleMask: [.titled, .closable, .fullSizeContentView, .nonactivatingPanel, .utilityWindow],
                             backing: .buffered, defer: false)
             p.titlebarAppearsTransparent = true
@@ -64,7 +64,7 @@ private struct FullDiskAccessDragView: View {
                     Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 36, height: 36)
                     VStack(alignment: .leading, spacing: 1) {
                         Text("Libere o FileDiet nos Ajustes").font(.headline)
-                        Text("4 cliques, só uma vez.").font(.caption).foregroundStyle(.secondary)
+                        Text("5 cliques, só uma vez.").font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
                 }
@@ -81,7 +81,13 @@ private struct FullDiskAccessDragView: View {
                         mock { Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 16, height: 16)
                                Text("FileDiet").font(.system(size: 11, weight: .medium)) }
                     }
-                    guideStep(4, "Confirme com a sua senha ou") {
+                    guideStep(4, "No aviso do macOS, clique em") {
+                        mock { Text("Ignorar Proteções do Sistema").font(.system(size: 11, weight: .medium)) }
+                    }
+                    Text("Não use \"Escolher Pastas\": o FileDiet precisa do disco todo para achar o lixo.")
+                        .font(.caption).foregroundStyle(.orange).frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.leading, 34)
+                    guideStep(5, "Confirme com a sua senha ou") {
                         mock { Image(systemName: "touchid").foregroundStyle(.pink)
                                Text("Touch ID").font(.system(size: 11, weight: .medium)) }
                     }
@@ -94,7 +100,7 @@ private struct FullDiskAccessDragView: View {
             }
         }
         .padding(22)
-        .frame(width: 380, height: 330)
+        .frame(width: 400, height: 410)
         .background(.regularMaterial)
         .onChange(of: guide.granted) { _, ok in
             if ok { DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { FullDiskAccessPanel.hide() } }
