@@ -313,6 +313,10 @@ struct AppCommands: Commands {
                 .keyboardShortcut("a")
         }
         CommandGroup(replacing: .newItem) {}
+        CommandGroup(replacing: .importExport) {
+            Button("Exportar Relatório…") { Report.export(models) }
+                .keyboardShortcut("e", modifiers: [.command, .shift])
+        }
         CommandGroup(replacing: .appInfo) {
             Button("Sobre o FileDiet") {
                 let credits = NSMutableAttributedString(string: "Libere espaço e entenda o que ocupa o seu Mac.\n")

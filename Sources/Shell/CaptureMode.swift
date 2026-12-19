@@ -106,6 +106,9 @@ enum CaptureMode {
         window.orderBack(nil)
 
         wait(14) // escaneamentos de demonstração
+        if let file = ProcessInfo.processInfo.environment["FD_REPORT"] {
+            try? Report.markdown(models).write(toFile: file, atomically: true, encoding: .utf8)
+        }
         var failed = 0
         for (module, name) in shots {
             nav.selection = module

@@ -369,9 +369,9 @@ acabamento.
       controles). Um arquivo `Sources/Core/Design.swift` como fonte única.
 - [x] 2 — Tela de resultado da limpeza (feito, v0.9.0; não vista na janela real, só render): tela própria em vez do selo com confete (que o dono achou bugado).
       Anel animado, valor liberado contando, disco antes e depois, botão "Pronto".
-- [~] 3 — Escaneamento rápido refeito na v0.9.0 (herói com ícones que saem de trás do botão, phaseAnimator em vez de
-      TimelineView, que travava; ~35% de CPU parado nessa tela, vale reduzir). Falta: tela inicial de cada módulo no padrão "uma ideia por tela": ilustração grande, frase curta, um botão.
-- [ ] 4 — Listas e resultados: menos texto miúdo, grupos claros, números grandes.
+- [x] 3 — Escaneamento rápido refeito na v0.9.0 (herói com ícones que saem de trás do botão, phaseAnimator em vez de
+      TimelineView, que travava; CPU parada resolvida na 0.10.1). Falta: tela inicial de cada módulo no padrão "uma ideia por tela": ilustração grande, frase curta, um botão.
+- [x] 4 — Listas e resultados: menos texto miúdo, grupos claros, números grandes. (feito na v0.10)
 - [ ] 5 — Revisão visual na janela real ativa (computer-use com permissão do dono), módulo a módulo, comparando
       com a régua.
 
@@ -391,14 +391,14 @@ aparece ligado na lista, mas a liberação não vale para a cópia nova.
 
 
 ## v0.10 — Visual de primeira em tudo (publicada 2026-12-18)
-- [ ] Limpeza do sistema e Desinstalador: herói, cartões estilo widget, linhas com ícone colorido.
-- [ ] Grandes e antigos e Duplicados: mesmo padrão; números grandes e grupos claros.
-- [ ] Mapa do disco (gráfico com cores vivas e animação de entrada) e Itens de início.
-- [ ] Manutenção, Privacidade, Segurança e Atualizações de apps.
-- [ ] Cabeçalho dos módulos maior; Ajustes em blocos estilo Central de Controle; janela da barra de menus estilo widget;
+- [x] Limpeza do sistema e Desinstalador: herói, cartões estilo widget, linhas com ícone colorido.
+- [x] Grandes e antigos e Duplicados: mesmo padrão; números grandes e grupos claros.
+- [x] Mapa do disco (gráfico com cores vivas e animação de entrada) e Itens de início.
+- [x] Manutenção, Privacidade, Segurança e Atualizações de apps.
+- [x] Cabeçalho dos módulos maior; Ajustes em blocos estilo Central de Controle; janela da barra de menus estilo widget;
       fundo com mais profundidade.
-- [ ] Conferência minha na janela real ativa, tela a tela, nos modos claro e escuro, corrigindo o que destoar.
-- [ ] Release com as duas coisas juntas (visual e assinatura fixa). Depois, o dono reinstala uma vez e libera o
+- [x] Conferência minha na janela real ativa, tela a tela, nos modos claro e escuro, corrigindo o que destoar.
+- [x] Release com as duas coisas juntas (visual e assinatura fixa). Depois, o dono reinstala uma vez e libera o
       Acesso Total ao Disco pela última vez.
 
 - Estado em 2026-12-18 16:45:
@@ -430,3 +430,8 @@ aparece ligado na lista, mas a liberação não vale para a cópia nova.
 - [x] Ao chegar: refaz Limpeza, Privacidade, Grandes e Duplicados (se tiveram pastas negadas) e Segurança.
 - [x] Guia com botão "Reabrir o FileDiet" para quando o macOS só aplica o acesso depois de reabrir.
 - [ ] Dono: tirar e devolver o acesso uma vez e conferir que as telas se atualizam sozinhas.
+
+## Próximo: recursos pendentes da v0.5 (2026-12-19)
+- [x] Exportar relatório em Markdown: Arquivo › Exportar Relatório… (⇧⌘E); disco, Limpeza (só o limpável), Grandes e Duplicados. Teste: FD_REPORT=<arquivo> no Tools/capturas.sh.
+- [ ] "Ver em Duplicados" em Grandes e antigos.
+- [ ] Prévia (Quick Look) também no Escaneamento rápido.
