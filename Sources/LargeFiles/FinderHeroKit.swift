@@ -203,7 +203,7 @@ struct FileIconTile: View {
         Image(nsImage: image).resizable().interpolation(.high)
             .padding(6)
             .frame(width: 42, height: 42)
-            .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+            .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: Design.Radius.m, style: .continuous))
     }
 }
 

@@ -67,7 +67,7 @@ private struct DiskMapStartView: View {
                     .foregroundStyle(on ? AnyShapeStyle(Color.white) : AnyShapeStyle(Color.secondary))
                     .frame(width: 40, height: 40)
                     .background(on ? AnyShapeStyle(Module.diskMap.tint.gradient) : AnyShapeStyle(Color.primary.opacity(0.08)),
-                                in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                                in: RoundedRectangle(cornerRadius: Design.Radius.m, style: .continuous))
                 Text(model.title(for: c)).font(.headline)
                 Text(detail)
                     .font(.caption).foregroundStyle(.secondary)
@@ -77,9 +77,9 @@ private struct DiskMapStartView: View {
             .padding(18)
             .diskMapCard(20, tint: on ? Module.diskMap.tint : .clear)
             .overlay(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                RoundedRectangle(cornerRadius: Design.Radius.xxl, style: .continuous)
                     .strokeBorder(on ? AnyShapeStyle(Module.diskMap.tint) : AnyShapeStyle(Color.clear), lineWidth: 2))
-            .contentShape(RoundedRectangle(cornerRadius: 20))
+            .contentShape(RoundedRectangle(cornerRadius: Design.Radius.xxl))
         }
         .buttonStyle(.plain)
     }
@@ -156,7 +156,7 @@ private struct DiskMapResultView: View {
                         .buttonStyle(.borderless)
                 }
                 .padding(.horizontal, 12).padding(.vertical, 8)
-                .background(Theme.green.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
+                .background(Theme.green.opacity(0.1), in: RoundedRectangle(cornerRadius: Design.Radius.m))
             }
             // Lado a lado quando cabe; senão a lista fica embaixo do mapa. Decide pela largura medida:
             // o ViewThatFits usa o tamanho ideal do gráfico e escolhia empilhar mesmo com espaço sobrando.
@@ -318,7 +318,7 @@ private struct DiskMapListView: View {
                     Text("\(cur.children.count.formatted()) \(cur.children.count == 1 ? "item" : "itens")")
                         .font(.headline)
                     Spacer()
-                    Text(formatBytes(cur.size)).font(.system(size: 20, weight: .bold, design: .rounded)).foregroundStyle(Module.diskMap.tint)
+                    Text(formatBytes(cur.size)).font(Design.Typo.metricSmall).foregroundStyle(Module.diskMap.tint)
                 }
                 .padding(.horizontal, 14).padding(.vertical, 12)
                 Divider().opacity(0.4)
@@ -409,7 +409,7 @@ private struct DiskMapRow: View {
                 .foregroundStyle(node.isFolder ? Color.secondary : Color.clear)
         }
         .padding(.horizontal, 10).padding(.vertical, 8)
-        .background(hovered ? Color.primary.opacity(0.08) : Color.clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(hovered ? Color.primary.opacity(0.08) : Color.clear, in: RoundedRectangle(cornerRadius: Design.Radius.m, style: .continuous))
         .contentShape(Rectangle())
         .onTapGesture {
             if node.isFolder { model.open(node) }

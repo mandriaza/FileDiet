@@ -170,7 +170,7 @@ private struct DiskFooter: View {
                 Spacer(minLength: 0)
             }
             .padding(12)
-            .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: Design.Radius.xl, style: .continuous))
             .padding(.horizontal, 10).padding(.bottom, 10)
         }
     }
@@ -189,7 +189,7 @@ private struct SidebarSettingsButton: View {
                 Image(systemName: "gearshape.fill")
                     .font(.system(size: 12, weight: .semibold)).foregroundStyle(.white)
                     .frame(width: 22, height: 22)
-                    .background(Color.gray.gradient, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    .background(Color.gray.gradient, in: RoundedRectangle(cornerRadius: Design.Radius.xs, style: .continuous))
                 Text("Ajustes")
                 Spacer()
                 if updater.newRelease != nil {
@@ -198,7 +198,7 @@ private struct SidebarSettingsButton: View {
             }
             .padding(.horizontal, 8).padding(.vertical, 6)
             .background(selected ? Color.accentColor.opacity(0.25) : .clear,
-                        in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        in: RoundedRectangle(cornerRadius: Design.Radius.s, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -219,10 +219,10 @@ private struct InlineSettings: View {
                     .font(.system(size: 26, weight: .semibold)).foregroundStyle(.white)
                     .frame(width: 52, height: 52)
                     .background(LinearGradient(colors: [Color(white: 0.62), Color(white: 0.40)], startPoint: .top, endPoint: .bottom),
-                                in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                in: RoundedRectangle(cornerRadius: Design.Radius.xl, style: .continuous))
                     .shadow(color: .black.opacity(0.25), radius: 8, y: 4)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Ajustes").font(.system(size: 26, weight: .bold, design: .rounded))
+                    Text("Ajustes").font(Design.Typo.metric)
                     Text("Atualizações, barra de menus e efeitos. Tudo vale na hora.")
                         .font(.callout).foregroundStyle(.secondary)
                 }
@@ -259,8 +259,8 @@ struct UpdateBanner: View {
                     .help("Fechar (a atualização segue no menu FileDiet)")
                 }
                 .padding(.horizontal, 14).padding(.vertical, 10)
-                .floatingGlass(cornerRadius: 12)
-                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.green.opacity(0.35)))
+                .floatingGlass(cornerRadius: Design.Radius.l)
+                .overlay(RoundedRectangle(cornerRadius: Design.Radius.l).strokeBorder(Theme.green.opacity(0.35)))
                 .padding(.horizontal, 16).padding(.top, 12)
                 .transition(.move(edge: .top).combined(with: .opacity))
             }
@@ -422,7 +422,7 @@ struct SettingsCard<Content: View>: View {
                     .font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
                     .frame(width: 28, height: 28)
                     .background(LinearGradient(colors: [tint.opacity(0.9), tint], startPoint: .top, endPoint: .bottom),
-                                in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                in: RoundedRectangle(cornerRadius: Design.Radius.s, style: .continuous))
                     .shadow(color: tint.opacity(0.35), radius: 4, y: 2)
                 Text(title).font(.system(size: 16, weight: .semibold, design: .rounded))
             }
@@ -430,8 +430,8 @@ struct SettingsCard<Content: View>: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
-        .background(Theme.panel.opacity(0.85), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(.primary.opacity(0.07)))
+        .background(Theme.panel.opacity(0.85), in: RoundedRectangle(cornerRadius: Design.Radius.xxl, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Design.Radius.xxl, style: .continuous).strokeBorder(.primary.opacity(0.07)))
         .shadow(color: .black.opacity(0.08), radius: 10, y: 4)
     }
 }

@@ -281,7 +281,7 @@ struct ModuleHeader: View {
         HStack(spacing: 18) {
             ModuleIcon(module: module, size: 52)
             VStack(alignment: .leading, spacing: 3) {
-                Text(module.title).font(.system(size: 26, weight: .bold, design: .rounded))
+                Text(module.title).font(Design.Typo.metric)
                 Text(subtitle).font(.callout).foregroundStyle(.secondary).lineLimit(2)
             }
             Spacer()

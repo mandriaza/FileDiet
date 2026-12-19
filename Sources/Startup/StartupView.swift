@@ -84,7 +84,7 @@ struct StartupStat: View {
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: 38, height: 38)
-                .background(color.gradient, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .background(color.gradient, in: RoundedRectangle(cornerRadius: Design.Radius.m, style: .continuous))
             VStack(alignment: .leading, spacing: 0) {
                 Text("\(value)")
                     .font(.system(size: 40, weight: .bold, design: .rounded))
@@ -165,7 +165,7 @@ struct StartupOutcomeBanner: View {
                 .buttonStyle(.borderless).foregroundStyle(.secondary)
         }
         .padding(12)
-        .background((outcome.ok ? Theme.green : Color.orange).opacity(0.12), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background((outcome.ok ? Theme.green : Color.orange).opacity(0.12), in: RoundedRectangle(cornerRadius: Design.Radius.xl, style: .continuous))
     }
 }
 
@@ -189,8 +189,8 @@ struct StartupSettingsTip: View {
             Button("Abrir Ajustes") { model.openLoginItemsSettings() }
         }
         .padding(12)
-        .background(Theme.teal.opacity(0.08), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.primary.opacity(0.08)))
+        .background(Theme.teal.opacity(0.08), in: RoundedRectangle(cornerRadius: Design.Radius.xl, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Design.Radius.xl, style: .continuous).stroke(Color.primary.opacity(0.08)))
     }
 }
 
@@ -208,7 +208,7 @@ struct StartupBrokenNotice: View {
             Spacer()
         }
         .padding(12)
-        .background(Color.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Color.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: Design.Radius.xl, style: .continuous))
     }
 }
 
@@ -226,7 +226,7 @@ struct StartupSectionHeader: View {
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: 32, height: 32)
-                .background(Module.startup.tint.gradient, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .background(Module.startup.tint.gradient, in: RoundedRectangle(cornerRadius: Design.Radius.s, style: .continuous))
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 6) {
                     Text(title).font(.headline)
@@ -250,7 +250,7 @@ struct StartupCard<Content: View>: View {
     var body: some View {
         VStack(spacing: 0) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: Design.Radius.xxl, style: .continuous))
             .startupCard(tint: Module.startup.tint)
     }
 }
@@ -403,7 +403,7 @@ struct StartupRow: View {
                     .foregroundStyle(.white)
                     .frame(width: 38, height: 38)
                     .background((item.broken ? Color.orange : Module.startup.tint).gradient,
-                                in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                in: RoundedRectangle(cornerRadius: Design.Radius.m, style: .continuous))
             }
         }
         .frame(width: 38, height: 38)

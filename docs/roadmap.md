@@ -22,8 +22,8 @@ O comportamento atual está no código (`Sources/`), não nestes arquivos.
 ## Próximos passos
 Cada passo termina compilando, com as telas no render (claro e escuro) e a CPU parada medida.
 
-- [ ] 1. Sistema visual: `Sources/Core/Design.swift` como fonte única de tipos, espaçamentos, raios, cores por
-      módulo e materiais (vidro só em controles). Conferir: compila, telas iguais no render.
+- [x] 1. Sistema visual: `Sources/Core/Design.swift` com raios, espaçamentos e tipos (raios e 3 tipos de número já
+      usados nas telas; compila, 19 telas renderizam). Falta migrar espaçamentos e demais fontes aos poucos, junto dos passos 2 e 3.
 - [ ] 2. Tela inicial de cada módulo no padrão "uma ideia por tela": ilustração grande, frase curta, um botão.
       Um módulo por vez; conferir pelo render.
 - [ ] 3. HIG 1b: fundo translúcido atrás do conteúdo (Materials, Sidebars), no lugar do fundo opaco.

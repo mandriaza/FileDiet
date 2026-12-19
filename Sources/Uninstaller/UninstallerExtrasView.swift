@@ -18,8 +18,8 @@ private struct ExtrasMessage: View {
                 .buttonStyle(.borderless).foregroundStyle(.secondary)
         }
         .padding(10)
-        .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(tint.opacity(0.3)))
+        .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: Design.Radius.m))
+        .overlay(RoundedRectangle(cornerRadius: Design.Radius.m).stroke(tint.opacity(0.3)))
     }
 }
 
@@ -56,7 +56,7 @@ struct ExtensionsPane: View {
                 }
             }
             .padding(.horizontal, 10).padding(.vertical, 7)
-            .background(Theme.panel, in: RoundedRectangle(cornerRadius: 8))
+            .background(Theme.panel, in: RoundedRectangle(cornerRadius: Design.Radius.s))
             .frame(maxWidth: 300)
 
             Picker("Tipo", selection: $model.filter) {
@@ -79,14 +79,14 @@ struct ExtensionsPane: View {
         let list = model.visible
         if !model.loaded {
             ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12))
+                .background(Theme.panel, in: RoundedRectangle(cornerRadius: Design.Radius.l))
         } else if list.isEmpty {
             VStack(spacing: 6) {
                 Image(systemName: "puzzlepiece.extension").font(.title).foregroundStyle(.secondary)
                 Text("Nenhuma extensão encontrada.").font(.callout).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12))
+            .background(Theme.panel, in: RoundedRectangle(cornerRadius: Design.Radius.l))
         } else {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 2, pinnedViews: []) {
@@ -105,7 +105,7 @@ struct ExtensionsPane: View {
                 }
                 .padding(8)
             }
-            .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12))
+            .background(Theme.panel, in: RoundedRectangle(cornerRadius: Design.Radius.l))
         }
     }
 
@@ -130,7 +130,7 @@ struct ExtensionRow: View {
             Image(systemName: item.kind.symbol)
                 .foregroundStyle(Theme.teal)
                 .frame(width: 30, height: 30)
-                .background(Theme.green.opacity(0.1), in: RoundedRectangle(cornerRadius: 7))
+                .background(Theme.green.opacity(0.1), in: RoundedRectangle(cornerRadius: Design.Radius.xs))
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(item.name).font(.body.weight(.medium)).lineLimit(1).truncationMode(.tail)
@@ -195,7 +195,7 @@ struct RemovalHistoryPane: View {
             }
             if !model.loaded {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12))
+                    .background(Theme.panel, in: RoundedRectangle(cornerRadius: Design.Radius.l))
             } else if model.entries.isEmpty {
                 VStack(spacing: 6) {
                     Image(systemName: "clock.arrow.circlepath").font(.title).foregroundStyle(.secondary)
@@ -204,7 +204,7 @@ struct RemovalHistoryPane: View {
                         .font(.caption).foregroundStyle(.tertiary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12))
+                .background(Theme.panel, in: RoundedRectangle(cornerRadius: Design.Radius.l))
             } else {
                 ScrollView {
                     LazyVStack(spacing: 10) {
@@ -212,7 +212,7 @@ struct RemovalHistoryPane: View {
                     }
                     .padding(10)
                 }
-                .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12))
+                .background(Theme.panel, in: RoundedRectangle(cornerRadius: Design.Radius.l))
             }
             Text("\(model.entries.count) registro(s) · guarda os 200 mais recentes")
                 .font(.caption).foregroundStyle(.secondary)
@@ -231,7 +231,7 @@ struct RemovalEntryCard: View {
                 Image(systemName: entry.kind?.symbol ?? "trash")
                     .foregroundStyle(Theme.teal)
                     .frame(width: 30, height: 30)
-                    .background(Theme.green.opacity(0.1), in: RoundedRectangle(cornerRadius: 7))
+                    .background(Theme.green.opacity(0.1), in: RoundedRectangle(cornerRadius: Design.Radius.xs))
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
                         Text(entry.app).font(.body.weight(.semibold)).lineLimit(1)
@@ -276,7 +276,7 @@ struct RemovalEntryCard: View {
             }
         }
         .padding(10)
-        .background(Theme.background.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
+        .background(Theme.background.opacity(0.5), in: RoundedRectangle(cornerRadius: Design.Radius.m))
     }
 }
 

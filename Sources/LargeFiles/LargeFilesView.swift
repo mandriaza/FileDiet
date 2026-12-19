@@ -41,7 +41,7 @@ private struct LargeFilesOptionsCard: View {
                     Image(systemName: "folder.fill").foregroundStyle(Theme.teal)
                 }
                 .padding(.horizontal, 10).padding(.vertical, 5)
-                .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: Design.Radius.s, style: .continuous))
                 .help(model.root.path)
 
                 Button("Escolher pasta…") { model.chooseFolder() }
@@ -247,7 +247,7 @@ private struct LargeFilesResults: View {
             LargeFilesFooter(model: model)
         }
         .heroCard(tint: Module.largeFiles.tint, radius: 20)
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: Design.Radius.xxl, style: .continuous))
     }
 
     @ViewBuilder
@@ -508,7 +508,7 @@ private struct LargeFilesFooter: View {
                 }
                 .padding(10)
                 .background((model.resultIsWarning ? Color.orange : Theme.green).opacity(0.12),
-                            in: RoundedRectangle(cornerRadius: 8))
+                            in: RoundedRectangle(cornerRadius: Design.Radius.s))
             }
 
             HStack(spacing: 12) {

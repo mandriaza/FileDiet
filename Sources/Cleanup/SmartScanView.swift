@@ -46,7 +46,7 @@ struct CleanupHero: View {
             HStack(spacing: 18) {
                 CleanupHeroIcon(size: 64)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Escaneamento concluído").font(.system(size: 26, weight: .bold, design: .rounded))
+                    Text("Escaneamento concluído").font(Design.Typo.metric)
                     Text(headline).font(.callout).foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -123,7 +123,7 @@ struct CoverageWidget: View {
                 .foregroundStyle(.white)
                 .frame(width: 40, height: 40)
                 .background(LinearGradient(colors: [tint.opacity(0.75), tint], startPoint: .top, endPoint: .bottom),
-                            in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                            in: RoundedRectangle(cornerRadius: Design.Radius.m, style: .continuous))
                 .shadow(color: tint.opacity(0.35), radius: 6, y: 3)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title).font(.system(size: 15, weight: .semibold, design: .rounded))
@@ -134,10 +134,10 @@ struct CoverageWidget: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
-        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+        .background(Theme.panel, in: RoundedRectangle(cornerRadius: Design.Radius.xxl, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Design.Radius.xxl, style: .continuous)
             .fill(LinearGradient(colors: [tint.opacity(0.12), .clear], startPoint: .topLeading, endPoint: .center)))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color.primary.opacity(0.08)))
+        .overlay(RoundedRectangle(cornerRadius: Design.Radius.xxl, style: .continuous).strokeBorder(Color.primary.opacity(0.08)))
         .shadow(color: .black.opacity(0.08), radius: 8, y: 3)
     }
 }
@@ -352,18 +352,18 @@ struct CleanupCard<Content: View>: View {
                 Image(systemName: symbol)
                     .font(.system(size: 12, weight: .bold)).foregroundStyle(.white)
                     .frame(width: 26, height: 26)
-                    .background(tint.gradient, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .background(tint.gradient, in: RoundedRectangle(cornerRadius: Design.Radius.s, style: .continuous))
                 Text(title).font(.system(size: 14, weight: .semibold, design: .rounded)).foregroundStyle(.secondary)
             }
             content
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(20)
-        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
+        .background(Theme.panel, in: RoundedRectangle(cornerRadius: Design.Radius.xxl, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Design.Radius.xxl, style: .continuous)
             .fill(LinearGradient(colors: [tint.opacity(0.13), .clear], startPoint: .topLeading, endPoint: .center))
             .allowsHitTesting(false))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.primary.opacity(0.08)))
+        .overlay(RoundedRectangle(cornerRadius: Design.Radius.xxl, style: .continuous).strokeBorder(Color.primary.opacity(0.08)))
         .shadow(color: .black.opacity(0.07), radius: 10, y: 4)
     }
 }
@@ -508,7 +508,7 @@ struct CleanupExploreCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Quer ir além?").font(.system(size: 20, weight: .bold, design: .rounded))
+            Text("Quer ir além?").font(Design.Typo.metricSmall)
             Text("Há mais espaço escondido em apps esquecidos, arquivos enormes e pastas que cresceram demais.")
                 .font(.callout).foregroundStyle(.secondary)
             HStack(spacing: 12) {
@@ -520,8 +520,8 @@ struct CleanupExploreCard: View {
         .padding(20)
         .background(
             LinearGradient(colors: [Theme.panel, Theme.panel.opacity(0.7)], startPoint: .top, endPoint: .bottom),
-            in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.primary.opacity(0.08)))
+            in: RoundedRectangle(cornerRadius: Design.Radius.xxl, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Design.Radius.xxl, style: .continuous).strokeBorder(Color.primary.opacity(0.08)))
     }
 
     private func tile(_ m: Module, _ text: String) -> some View {
@@ -531,7 +531,7 @@ struct CleanupExploreCard: View {
                     .font(.system(size: 20, weight: .semibold))
                     .foregroundStyle(m.tint)
                     .frame(width: 38, height: 38)
-                    .background(m.tint.opacity(0.15), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                    .background(m.tint.opacity(0.15), in: RoundedRectangle(cornerRadius: Design.Radius.m, style: .continuous))
                 Text(m.title).font(.headline)
                 Text(text).font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -540,8 +540,8 @@ struct CleanupExploreCard: View {
             }
             .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
             .padding(14)
-            .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 12))
+            .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: Design.Radius.xl, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: Design.Radius.l))
         }
         .buttonStyle(CleanupPressStyle())
     }

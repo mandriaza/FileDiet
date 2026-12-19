@@ -379,7 +379,7 @@ struct CleanupPreviewGroupCard: View {
                 Image(systemName: group.symbol)
                     .font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.gradient)
                     .frame(width: 30, height: 30)
-                    .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 8))
+                    .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: Design.Radius.s))
                 Text(group.name).font(.headline)
                 Label(group.destination.label, systemImage: group.destination.symbol)
                     .font(.caption.bold())
@@ -395,7 +395,7 @@ struct CleanupPreviewGroupCard: View {
             }
         }
         .padding(.vertical, 12).padding(.horizontal, 14)
-        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12))
+        .background(Theme.panel, in: RoundedRectangle(cornerRadius: Design.Radius.l))
     }
 }
 

@@ -116,14 +116,14 @@ private struct FullDiskAccessDragView: View {
             m()
         }
         .padding(.horizontal, 10).padding(.vertical, 8)
-        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: Design.Radius.m, style: .continuous))
     }
 
     /// Miniatura do controle que a pessoa vai procurar nos Ajustes.
     private func mock<C: View>(@ViewBuilder _ c: () -> C) -> some View {
         HStack(spacing: 5) { c() }
             .padding(.horizontal, 8).padding(.vertical, 5)
-            .background(Color.primary.opacity(0.10), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Theme.green.opacity(0.7), lineWidth: 1.2))
+            .background(Color.primary.opacity(0.10), in: RoundedRectangle(cornerRadius: Design.Radius.xs, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Design.Radius.xs, style: .continuous).strokeBorder(Theme.green.opacity(0.7), lineWidth: 1.2))
     }
 }

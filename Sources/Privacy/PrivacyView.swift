@@ -153,8 +153,8 @@ struct PrivacyAccessBanner: View {
             Button("Liberar acesso") { model.openFullDiskAccessSettings() }
         }
         .padding(14)
-        .background(Color.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.orange.opacity(0.3)))
+        .background(Color.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: Design.Radius.xxl, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Design.Radius.xxl, style: .continuous).strokeBorder(Color.orange.opacity(0.3)))
     }
 }
 
@@ -208,7 +208,7 @@ struct PrivacyBrowserCard: View {
             .padding(.horizontal, 18).padding(.bottom, 8)
         }
         .widgetCard(Module.privacy.tint)
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
+        .overlay(RoundedRectangle(cornerRadius: Design.Radius.xxl, style: .continuous)
             .strokeBorder(isRunning ? Color.orange.opacity(0.45) : .clear))
     }
 

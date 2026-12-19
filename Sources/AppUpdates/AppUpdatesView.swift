@@ -52,7 +52,7 @@ struct AppUpdatesView: View {
             ModuleIcon(module: .appUpdates, size: 56)
             VStack(alignment: .leading, spacing: 2) {
                 if model.items.isEmpty {
-                    Text("Verificando…").font(.system(size: 26, weight: .bold, design: .rounded))
+                    Text("Verificando…").font(Design.Typo.metric)
                 } else {
                     Text("\(model.updates.count)")
                         .font(.system(size: 44, weight: .bold, design: .rounded).monospacedDigit())
@@ -97,7 +97,7 @@ struct AppUpdatesView: View {
                 if model.visible.isEmpty {
                     VStack(spacing: 8) {
                         MxTile(symbol: "checkmark", tint: Theme.green, size: 64)
-                        Text("Tudo em dia").font(.system(size: 26, weight: .bold, design: .rounded))
+                        Text("Tudo em dia").font(Design.Typo.metric)
                         Text("Nenhum app consultado tem versão nova.").font(.callout).foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -181,7 +181,7 @@ private struct AppUpdateRow: View {
             HStack(spacing: 8) {
                 Text(u.command ?? "").font(.caption.monospaced()).lineLimit(1).truncationMode(.middle)
                     .padding(.horizontal, 8).padding(.vertical, 4)
-                    .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 6))
+                    .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: Design.Radius.xs))
                     .textSelection(.enabled)
                 Button(model.copiedID == item.id ? "Copiado" : "Copiar comando") { model.copyCommand(item) }
             }

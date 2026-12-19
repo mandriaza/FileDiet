@@ -89,7 +89,7 @@ private struct DuplicatesOptionsCard: View {
                             .help("Remover esta pasta da busca")
                         }
                         .padding(.horizontal, 10).padding(.vertical, 5)
-                        .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: Design.Radius.s, style: .continuous))
                         .help(url.path)
                     }
                     if model.roots.isEmpty {
@@ -325,7 +325,7 @@ private struct DuplicatesResults: View {
             DuplicatesFooter(model: model)
         }
         .heroCard(tint: Module.duplicates.tint, radius: 20)
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: Design.Radius.xxl, style: .continuous))
     }
 
     private var summaryBar: some View {
@@ -599,7 +599,7 @@ struct ThumbnailView: View {
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 6).fill(Color.white.opacity(0.06))
+            RoundedRectangle(cornerRadius: Design.Radius.xs).fill(Color.white.opacity(0.06))
             if let img = loader.image {
                 Image(nsImage: img)
                     .resizable().interpolation(.high)
@@ -609,7 +609,7 @@ struct ThumbnailView: View {
             }
         }
         .frame(width: side, height: side)
-        .clipShape(RoundedRectangle(cornerRadius: 6))
+        .clipShape(RoundedRectangle(cornerRadius: Design.Radius.xs))
         .task(id: path) { await loader.load(path) }
     }
 }

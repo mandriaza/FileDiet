@@ -24,8 +24,8 @@ struct GrowthCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .padding(18)
-        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+        .background(Theme.panel, in: RoundedRectangle(cornerRadius: Design.Radius.xl, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Design.Radius.xl, style: .continuous)
             .strokeBorder((report?.isAlert ?? false) ? Self.orange.opacity(0.5) : .white.opacity(0.06)))
     }
 
@@ -37,7 +37,7 @@ struct GrowthCard: View {
             Spacer(minLength: 0)
         }
         .padding(10)
-        .background(Self.orange.opacity(0.15), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(Self.orange.opacity(0.15), in: RoundedRectangle(cornerRadius: Design.Radius.m, style: .continuous))
     }
 
     @ViewBuilder

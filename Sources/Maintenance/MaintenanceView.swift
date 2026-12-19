@@ -18,7 +18,7 @@ struct MaintenanceView: View {
                     .frame(maxWidth: .infinity).padding(.bottom, 6)
                     MaintenanceSummaryStrip(model: model)
                     HeavyAppsCard()
-                    Text("Rotinas").font(.system(size: 20, weight: .bold, design: .rounded)).padding(.top, 10)
+                    Text("Rotinas").font(Design.Typo.metricSmall).padding(.top, 10)
                     ForEach(model.tasks) { t in
                         MaintenanceTaskCard(model: model, task: t)
                     }
@@ -163,7 +163,7 @@ struct MaintenanceTaskCard: View {
         }
         .padding(18)
         .mxCard(tint: Module.maintenance.tint, emphasized: isOn)
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(stateBorder(state), lineWidth: 1.5))
+        .overlay(RoundedRectangle(cornerRadius: Design.Radius.xxl, style: .continuous).strokeBorder(stateBorder(state), lineWidth: 1.5))
     }
 
     private func stateBorder(_ s: MaintenanceModel.TaskState) -> Color {
@@ -239,7 +239,7 @@ struct MaintenanceOutputPanel: View {
                     .padding(10)
             }
             .frame(maxHeight: 220)
-            .background(Theme.background, in: RoundedRectangle(cornerRadius: 8))
+            .background(Theme.background, in: RoundedRectangle(cornerRadius: Design.Radius.s))
             .padding(.top, 6)
         } label: {
             Text(title).font(.callout)

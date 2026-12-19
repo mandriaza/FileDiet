@@ -108,7 +108,7 @@ struct MonitorMenuView: View {
                             style: StrokeStyle(lineWidth: 9, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                 Text("\(Int((v * 100).rounded()))%")
-                    .font(.system(size: 20, weight: .bold, design: .rounded)).monospacedDigit()
+                    .font(Design.Typo.metricSmall).monospacedDigit()
             }
             .frame(width: 78, height: 78)
             Text(detail).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
@@ -135,7 +135,7 @@ struct MonitorMenuView: View {
 private extension View {
     func block() -> some View {
         self.padding(14).frame(maxWidth: .infinity, alignment: .leading)
-            .background(.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: Design.Radius.xl, style: .continuous))
     }
 }
 

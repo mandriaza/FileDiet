@@ -40,7 +40,7 @@ private func levelSymbol(_ l: Level) -> String {
 
 struct SectionTitle: View {
     let text: String
-    var body: some View { Text(text).font(.system(size: 20, weight: .bold, design: .rounded)) }
+    var body: some View { Text(text).font(Design.Typo.metricSmall) }
 }
 
 struct SecuritySummary: View {
@@ -138,7 +138,7 @@ struct SecurityCard: View {
         .padding(16)
         .frame(maxWidth: .infinity, minHeight: 130, alignment: .topLeading)
         .widgetCard(c)
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(item.level == .ok || item.level == .unknown ? Color.clear : c.opacity(0.45), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: Design.Radius.xxl, style: .continuous).stroke(item.level == .ok || item.level == .unknown ? Color.clear : c.opacity(0.45), lineWidth: 1))
     }
 }
 
@@ -182,8 +182,8 @@ struct FullDiskNotice: View {
             Spacer(minLength: 0)
         }
         .padding(18)
-        .background(Color.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Color.orange.opacity(0.4), lineWidth: 1))
+        .background(Color.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: Design.Radius.xxl, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Design.Radius.xxl, style: .continuous).stroke(Color.orange.opacity(0.4), lineWidth: 1))
     }
 }
 

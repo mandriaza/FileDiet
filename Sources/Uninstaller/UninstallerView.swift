@@ -95,8 +95,8 @@ struct UninstallerToolbar: View {
                 }
             }
             .padding(.horizontal, 10).padding(.vertical, 7)
-            .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.primary.opacity(0.08)))
+            .background(Theme.panel, in: RoundedRectangle(cornerRadius: Design.Radius.l, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Design.Radius.l, style: .continuous).strokeBorder(Color.primary.opacity(0.08)))
             .frame(maxWidth: 300)
 
             Picker("Ordenar", selection: $model.sort) {
@@ -197,7 +197,7 @@ struct UninstallerAppList: View {
             .padding(8)
             .contentShape(Rectangle())
             .background(selected ? Theme.green.opacity(0.16) : Color.primary.opacity(0.04),
-                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        in: RoundedRectangle(cornerRadius: Design.Radius.l, style: .continuous))
         }
         .buttonStyle(.plain)
     }
@@ -241,8 +241,8 @@ struct UninstallerAppRow: View {
             }
             .padding(.horizontal, 8).padding(.vertical, 7)
             .contentShape(Rectangle())
-            .background(selected ? Theme.green.opacity(0.16) : .clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(selected ? Theme.green.opacity(0.35) : .clear))
+            .background(selected ? Theme.green.opacity(0.16) : .clear, in: RoundedRectangle(cornerRadius: Design.Radius.l, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Design.Radius.l, style: .continuous).stroke(selected ? Theme.green.opacity(0.35) : .clear))
         }
         .buttonStyle(.plain)
     }
@@ -282,7 +282,7 @@ struct UninstallerDetail: View {
             ])
             .scaleEffect(0.85).frame(height: 230)
             Text("Escolha um app na lista")
-                .font(.system(size: 26, weight: .bold, design: .rounded))
+                .font(Design.Typo.metric)
             Text("Você verá o tamanho dele e tudo o que ele guardou em ~/Library antes de decidir.")
                 .font(.title3).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -346,7 +346,7 @@ struct UninstallerNotice: View {
             }
         }
         .padding(12)
-        .background(tint.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(tint.opacity(0.1), in: RoundedRectangle(cornerRadius: Design.Radius.xl, style: .continuous))
     }
 }
 
@@ -395,7 +395,7 @@ struct UninstallerAppPane: View {
                 .shadow(color: .black.opacity(0.25), radius: 10, y: 5)
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 8) {
-                    Text(app.name).font(.system(size: 26, weight: .bold, design: .rounded))
+                    Text(app.name).font(Design.Typo.metric)
                     Text("versão \(app.version)").font(.callout).foregroundStyle(.secondary)
                 }
                 Text(app.bundleID.isEmpty ? "sem bundle id" : app.bundleID)
@@ -457,7 +457,7 @@ struct UninstallerAppPane: View {
                         }
                     }
                 }
-                .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: Design.Radius.xl, style: .continuous))
             }
         }
         .frame(maxHeight: .infinity)
@@ -478,7 +478,7 @@ struct UninstallerAppPane: View {
                 .disabled(model.busy || model.leftoversLoading)
         }
         .padding(14)
-        .background(Theme.teal.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Theme.teal.opacity(0.1), in: RoundedRectangle(cornerRadius: Design.Radius.xl, style: .continuous))
     }
 
     private var actionBar: some View {
@@ -574,7 +574,7 @@ struct UninstallerOrphansPane: View {
             HStack(alignment: .top, spacing: 14) {
                 TintedSquareIcon(symbol: "questionmark.folder.fill", tint: Color(red: 1.0, green: 0.62, blue: 0.2), size: 60)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Sobras órfãs").font(.system(size: 26, weight: .bold, design: .rounded))
+                    Text("Sobras órfãs").font(Design.Typo.metric)
                     Text("Pastas em Containers e Application Support com o identificador de um app que não está "
                          + "mais instalado. Confira cada uma: algumas podem ser de ferramentas instaladas fora da "
                          + "pasta Aplicativos. Nada vem marcado.")
@@ -610,7 +610,7 @@ struct UninstallerOrphansPane: View {
                         }
                     }
                 }
-                .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: Design.Radius.xl, style: .continuous))
             }
 
             let count = model.orphans.filter { model.isChecked($0.path) }.count

@@ -15,7 +15,7 @@ struct UpdaterView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(12)
                 }
-                .background(Theme.panel, in: RoundedRectangle(cornerRadius: 8))
+                .background(Theme.panel, in: RoundedRectangle(cornerRadius: Design.Radius.s))
             }
             status
             Toggle("Verificar atualizações automaticamente", isOn: $model.autoCheck)
