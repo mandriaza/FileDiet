@@ -58,6 +58,7 @@ O FileDiet reúne onze ferramentas numa só janela. Nada é apagado nem alterado
 - Procura arquivos acima de 50 MB, 100 MB, 500 MB ou 1 GB na pasta pessoal ou em qualquer pasta.
 - Agrupa por tipo (vídeos, instaladores, compactados, áudio, documentos) e mostra o último acesso.
 - Filtra os sem abrir há 6+ meses ou 1+ ano e destaca bons candidatos: instaladores esquecidos em Downloads e possíveis duplicados.
+- Um toque em "Cópia repetida" (ou *Ver em Duplicados* no menu de contexto) confere o conteúdo em Duplicados, na mesma pasta.
 - Pré-visualização com Quick Look antes de decidir.
 
 <p align="center"><img src="docs/screenshots/grandes-e-antigos.png" width="900" alt="Grandes e antigos"></p>
@@ -90,6 +91,7 @@ O FileDiet reúne onze ferramentas numa só janela. Nada é apagado nem alterado
 ### Barra de menus e avisos
 
 - Ícone opcional com espaço livre, memória e processador, e atalho para o Escaneamento rápido.
+- **Arquivo › Exportar Relatório…** (⇧⌘E) salva em Markdown o que foi medido: disco, o que pode ser limpo, arquivos grandes e duplicados.
 - Avisos que só notificam (pouco espaço, Lixeira grande, memória sob pressão, crescimento desde a última medição); nada é limpo sozinho. Tudo configurável em Ajustes (⌘,), inclusive abrir ao iniciar a sessão.
 
 <p align="center"><img src="docs/screenshots/barra-de-menus.png" width="340" alt="Janela da barra de menus"></p>
@@ -229,6 +231,8 @@ build.sh           compila e assina · install.sh instala em /Applications · re
 - [x] v0.9: visual novo: barra lateral em seções com o disco em anel, Escaneamento rápido refeito, tela de resultado da limpeza.
 - [x] v0.8: segue a aparência do sistema (claro ou escuro) e usa Liquid Glass no macOS 26 ou mais novo (botões, faixa de versão, barra lateral).
 - [x] v0.10: visual de primeira em todos os módulos (cartões no estilo dos widgets da Apple, ilustrações animadas, números grandes); assinatura fixa, para o macOS não esquecer as permissões a cada versão; permissões pedidas só quando precisa (primeiro as pastas Mesa, Documentos e Downloads; o Acesso Total ao Disco só para Lixeira, Mail, Safari e dados de outros apps), com um guia ao lado dos Ajustes.
-- [ ] Depois: exportar relatório em Markdown pelo menu e prévia também no Escaneamento rápido.
+- [x] v0.10.1–0.10.3: telas paradas leves (animações pelo Core Animation, CPU de até 44% para menos de 5%); limpeza do CapCut sem deslogar; modo claro conferido; Acesso Total ao Disco vale sem reabrir o app.
+- [x] v0.11: exportar relatório em Markdown pelo menu; *Ver em Duplicados* em Grandes e antigos.
+- [ ] Depois: prévia também no Escaneamento rápido.
 
 Detalhes e decisões de projeto no [PLANO.md](PLANO.md).
