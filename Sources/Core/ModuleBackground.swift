@@ -101,13 +101,44 @@ struct ModuleIcon: View {
 
 /// Desfoque do que está atrás da janela (HIG › Materials): o fundo do conteúdo fica translúcido, não opaco.
 /// Desenho estático do sistema; não gasta CPU parado. Nos renders sem janela cai no fundo normal.
+/// O desfoque "behind window" obriga o sistema a refazer o fundo a cada pixel que a janela anda, o que
+/// trava o arrasto: enquanto a janela se move ou é redimensionada ele fica desligado e volta ao parar.
 struct WindowBlur: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSVisualEffectView {
-        let v = NSVisualEffectView()
-        v.material = .underWindowBackground
-        v.blendingMode = .behindWindow
-        v.state = .followsWindowActiveState
-        return v
+    func makeNSView(context: Context) -> BlurView { BlurView() }
+    func updateNSView(_ v: BlurView, context: Context) {}
+
+    final class BlurView: NSVisualEffectView {
+        private var observers: [NSObjectProtocol] = []
+        private var settle: DispatchWorkItem?
+
+        init() {
+            super.init(frame: .zero)
+            material = .underWindowBackground
+            blendingMode = .behindWindow
+            state = .followsWindowActiveState
+        }
+        required init?(coder: NSCoder) { fatalError() }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            observers.forEach(NotificationCenter.default.removeObserver)
+            observers = []
+            guard let w = window else { return }
+            let nc = NotificationCenter.default
+            for name in [NSWindow.didMoveNotification, NSWindow.willStartLiveResizeNotification,
+                         NSWindow.didResizeNotification] {
+                observers.append(nc.addObserver(forName: name, object: w, queue: .main) { [weak self] _ in
+                    MainActor.assumeIsolated { self?.motion() }
+                })
+            }
+        }
+
+        private func motion() {
+            if state != .inactive { state = .inactive }
+            settle?.cancel()
+            let item = DispatchWorkItem { [weak self] in self?.state = .followsWindowActiveState }
+            settle = item
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: item)
+        }
     }
-    func updateNSView(_ v: NSVisualEffectView, context: Context) {}
 }
