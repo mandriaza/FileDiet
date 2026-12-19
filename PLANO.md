@@ -436,5 +436,5 @@ aparece ligado na lista, mas a liberação não vale para a cópia nova.
 - [x] "Ver em Duplicados" em Grandes e antigos: selo "Cópia repetida" clicável e item no menu de contexto; abre Duplicados na mesma pasta com o filtro de tamanho mais próximo. Dono: conferir o clique.
 - [-] Prévia (Quick Look) no Escaneamento rápido: retirada pelo dono em 2026-12-19 (a tela só mostra pastas e categorias; a prévia já existe em Grandes, Duplicados e Limpeza).
 
-## v0.11.1 — Firewall (2026-12-19)
+## v0.11.1 — Firewall (publicada 2026-12-19)
 - [x] "Abrir ajuste" do Firewall abria o lugar errado: agora Rede › Firewall. Conferência dos links: `Tools/links-ajustes.sh`.
