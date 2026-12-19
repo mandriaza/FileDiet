@@ -84,3 +84,7 @@
 
 - 2026-12-19: Expliquei ao dono que a verificação de atualização era "a cada 24 h" (achado pelo dono). (serve a outros projetos)
   Causa: Li a seção "Atualizações automáticas" do PLANO, escrita em 11/12 e nunca atualizada; o código verifica ao abrir, a cada 15 min e ao voltar ao app desde 18/12. Como evitar: Comportamento atual se confere no código; ao mudar um comportamento, atualizar no mesmo commit a seção do plano que o descreve e marcar o trecho antigo como superado (aviso no topo do PLANO).
+
+## 2026-12-19: FileDiet 0.12.1 saiu com o ícone do BarStats
+- O que houve: o `build.sh` chamou o `actool` com caminho relativo (`Resources/AppIcon.icon`); o `actool` exporta o ícone por um processo auxiliar que resolveu o caminho pela pasta de outro projeto (BarStats) e empacotou o ícone dele. O nome `AppIcon` igual nos dois apps também ajudou a confundir. A prévia que conferi veio de outra compilação e não pegou o erro.
+- Como evitar: `actool` sempre com caminho absoluto e nome de ícone único por app (`FileDietIcon`); olhar o ícone do `.app` final, não o da compilação de teste; o `build.sh` agora para com ERRO se o `actool` falhar.

@@ -1,4 +1,4 @@
-// Gera as camadas do ícone em camadas (Resources/AppIcon.icon, formato do Icon Composer): fundo e símbolo.
+// Gera as camadas do ícone em camadas (Resources/FileDietIcon.icon, formato do Icon Composer): fundo e símbolo.
 // O macOS 26+ deriva daí as versões clara, escura e tingida. Reaproveita o desenho de Tools/IconArt.swift:
 //
 //   cat Tools/IconArt.swift Tools/make-icon-layers.swift | swift - 
@@ -19,7 +19,7 @@ func layerPNG(_ draw: (CGContext) -> Void) -> Data {
 }
 
 let fm = FileManager.default
-let dir = URL(fileURLWithPath: fm.currentDirectoryPath).appendingPathComponent("Resources/AppIcon.icon")
+let dir = URL(fileURLWithPath: fm.currentDirectoryPath).appendingPathComponent("Resources/FileDietIcon.icon")
 let assets = dir.appendingPathComponent("Assets")
 try? fm.removeItem(at: dir)
 try fm.createDirectory(at: assets, withIntermediateDirectories: true)

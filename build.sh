@@ -38,12 +38,12 @@ swiftc "${OPT[@]}" -parse-as-library -swift-version 6 \
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 # Ícone em camadas (Icon Composer, macOS 26+: claro, escuro e tingido). O .icns acima segue valendo nas versões antigas.
-if [ -d Resources/AppIcon.icon ] && xcrun --find actool >/dev/null 2>&1; then
-    ICTMP=$(mktemp -d)
-    xcrun actool Resources/AppIcon.icon --compile "$ICTMP" --output-format human-readable-text \
-        --output-partial-info-plist "$ICTMP/p.plist" --app-icon AppIcon --include-all-app-icons \
+if [ -d Resources/FileDietIcon.icon ] && xcrun --find actool >/dev/null 2>&1; then
+    ICTMP=$(mktemp -d)  # caminhos absolutos: o actool resolve os relativos pela pasta de outro projeto (já pegou o ícone do BarStats)
+    xcrun actool "$PWD/Resources/FileDietIcon.icon" --compile "$ICTMP" --output-format human-readable-text \
+        --output-partial-info-plist "$ICTMP/p.plist" --app-icon FileDietIcon --include-all-app-icons \
         --development-region pt-BR --target-device mac --minimum-deployment-target 14.0 --platform macosx >/dev/null 2>&1 \
-        && cp "$ICTMP/Assets.car" "$APP/Contents/Resources/Assets.car" || echo "aviso: actool falhou; ícone só em .icns" >&2
+        && [ -f "$ICTMP/Assets.car" ] && cp "$ICTMP/Assets.car" "$APP/Contents/Resources/Assets.car" || { echo "ERRO: actool falhou ao compilar o ícone" >&2; exit 1; }
     rm -rf "$ICTMP"
 fi
 # Pasta de idioma: sem ela o macOS mostra os menus padrão (File, Edit, View, Help) em inglês.
