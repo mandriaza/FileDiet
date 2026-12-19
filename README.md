@@ -233,6 +233,5 @@ build.sh           compila e assina · install.sh instala em /Applications · re
 - [x] v0.10: visual de primeira em todos os módulos (cartões no estilo dos widgets da Apple, ilustrações animadas, números grandes); assinatura fixa, para o macOS não esquecer as permissões a cada versão; permissões pedidas só quando precisa (primeiro as pastas Mesa, Documentos e Downloads; o Acesso Total ao Disco só para Lixeira, Mail, Safari e dados de outros apps), com um guia ao lado dos Ajustes.
 - [x] v0.10.1–0.10.3: telas paradas leves (animações pelo Core Animation, CPU de até 44% para menos de 5%); limpeza do CapCut sem deslogar; modo claro conferido; Acesso Total ao Disco vale sem reabrir o app.
 - [x] v0.11: exportar relatório em Markdown pelo menu; *Ver em Duplicados* em Grandes e antigos.
-- [ ] Depois: prévia também no Escaneamento rápido.
 
 Detalhes e decisões de projeto no [PLANO.md](PLANO.md).

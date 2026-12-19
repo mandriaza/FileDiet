@@ -434,4 +434,4 @@ aparece ligado na lista, mas a liberação não vale para a cópia nova.
 ## v0.11.0 — recursos pendentes da v0.5 (publicada 2026-12-19)
 - [x] Exportar relatório em Markdown: Arquivo › Exportar Relatório… (⇧⌘E); disco, Limpeza (só o limpável), Grandes e Duplicados. Teste: FD_REPORT=<arquivo> no Tools/capturas.sh.
 - [x] "Ver em Duplicados" em Grandes e antigos: selo "Cópia repetida" clicável e item no menu de contexto; abre Duplicados na mesma pasta com o filtro de tamanho mais próximo. Dono: conferir o clique.
-- [ ] Prévia (Quick Look) também no Escaneamento rápido.
+- [-] Prévia (Quick Look) no Escaneamento rápido: retirada pelo dono em 2026-12-19 (a tela só mostra pastas e categorias; a prévia já existe em Grandes, Duplicados e Limpeza).

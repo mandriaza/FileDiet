@@ -7,3 +7,4 @@
 - Cada módulo funciona com o que o macOS deixa ler. Quando falta o acesso, aparece o aviso do módulo; o botão dele abre o guia: Ajustes no meio da tela e instruções à direita.
 - Notificações e Itens de início também só pedem permissão quando são usados.
 - O dono pediu: antes do Acesso Total, pedir sempre os popups de pasta (Mesa, Documentos, Downloads). Saem na primeira varredura de Escaneamento, Limpeza, Grandes, Duplicados e Mapa. Pedir a pasta do usuário inteira não existe no macOS: as proteções valem por categoria.
+- 2026-12-19: o dono retirou do plano a prévia (Quick Look) no Escaneamento rápido; a prévia fica nas telas que listam arquivos.
