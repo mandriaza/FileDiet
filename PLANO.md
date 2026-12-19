@@ -438,3 +438,4 @@ aparece ligado na lista, mas a liberação não vale para a cópia nova.
 
 ## v0.11.1 — Firewall (publicada 2026-12-19)
 - [x] "Abrir ajuste" do Firewall abria o lugar errado: agora Rede › Firewall. Conferência dos links: `Tools/links-ajustes.sh`.
+- [x] Script de links também confere âncoras (inclusive `Privacy_*` montadas no código); cópia de `~/Claude/licoes/ferramentas/links-ajustes.sh`. Guia de apps Mac reorganizado em `~/Claude/licoes/mac.md`, tabela de âncoras em `~/Claude/licoes/ajustes-macos.md`.
