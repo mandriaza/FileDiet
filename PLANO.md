@@ -440,6 +440,6 @@ aparece ligado na lista, mas a liberação não vale para a cópia nova.
 - [x] "Abrir ajuste" do Firewall abria o lugar errado: agora Rede › Firewall. Conferência dos links: `Tools/links-ajustes.sh`.
 - [x] Script de links também confere âncoras (inclusive `Privacy_*` montadas no código); cópia de `ferramentas/links-ajustes.sh` da skill `app-mac`, que também guarda o guia dos apps Mac e a tabela de âncoras.
 
-## v0.11.2 — Acesso Total reconhecido de novo (2026-12-19)
+## v0.11.2 — Acesso Total reconhecido de novo (publicada 2026-12-19)
 - [x] Com o acesso ligado, o app ainda pedia: o teste lia `~/Library/Application Support/com.apple.TCC/TCC.db`, que não existe neste macOS. Agora testa vários locais protegidos (Mail, Safari, Messages, Cookies, TCC do sistema); um que abra basta.
 - [x] Teste sem tela: `open -n -W FileDiet.app --args --access <arquivo>` grava o resultado (pelo `open`, para valer o acesso do app, não o do Terminal).
