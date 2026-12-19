@@ -125,7 +125,7 @@ fazer bem só com as APIs do macOS.
       Não verificado em tela real (sem computer use): menu bar ao vivo, notificações, "abrir ao iniciar",
       banco TCC real (precisa de Acesso Total ao Disco), links dos Ajustes do Sistema.
 - [ ] Testar à mão: ícone da barra de menus, Ajustes, "Atualizar agora" 0.4.0 → 0.5.0, botões "Abrir ajuste".
-- [ ] "Ver em Duplicados" em Grandes e antigos; exportar relatório em Markdown pelo menu; prévia também no Escaneamento rápido.
+- [x] "Ver em Duplicados" em Grandes e antigos: selo "Cópia repetida" clicável e item no menu de contexto; abre Duplicados na mesma pasta com o filtro de tamanho mais próximo. Dono: conferir o clique. exportar relatório em Markdown pelo menu; prévia também no Escaneamento rápido.
 
 **Fica de fora:** antivírus e tempo real, VPN e bloqueio de anúncios, remover idiomas e binários universais
 (mexe em apps assinados), trituradora (sem garantia em SSD/APFS), recursos de disco do DiskGeeker (NTFS,
@@ -433,5 +433,5 @@ aparece ligado na lista, mas a liberação não vale para a cópia nova.
 
 ## Próximo: recursos pendentes da v0.5 (2026-12-19)
 - [x] Exportar relatório em Markdown: Arquivo › Exportar Relatório… (⇧⌘E); disco, Limpeza (só o limpável), Grandes e Duplicados. Teste: FD_REPORT=<arquivo> no Tools/capturas.sh.
-- [ ] "Ver em Duplicados" em Grandes e antigos.
+- [x] "Ver em Duplicados" em Grandes e antigos: selo "Cópia repetida" clicável e item no menu de contexto; abre Duplicados na mesma pasta com o filtro de tamanho mais próximo. Dono: conferir o clique.
 - [ ] Prévia (Quick Look) também no Escaneamento rápido.

@@ -88,6 +88,8 @@ final class LargeFilesModel: ObservableObject {
     @Published var resultIsWarning = false
 
     private var duplicateKeys: Set<String> = []
+    /// "Ver em Duplicados": ligado pela janela (abre Duplicados conferindo o conteúdo, não só nome e tamanho).
+    var showInDuplicates: ((LargeFilesItem) -> Void)?
     private var duplicatesDirty = true
     /// Resultado filtrado e ordenado, guardado até itens, filtros ou ordenação mudarem.
     private struct ListCache {

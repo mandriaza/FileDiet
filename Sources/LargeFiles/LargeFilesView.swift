@@ -417,8 +417,11 @@ private struct LargeFilesRow: View {
                             .help("Instaladores já usados costumam poder sair: o app continua instalado.")
                     }
                     if badges.contains(.duplicate) {
-                        LargeFilesBadge(text: "Cópia repetida", symbol: "doc.on.doc")
-                            .help("Existe outro arquivo com o mesmo nome e o mesmo tamanho na lista.")
+                        Button { model.showInDuplicates?(item) } label: {
+                            LargeFilesBadge(text: "Cópia repetida", symbol: "doc.on.doc")
+                        }
+                        .buttonStyle(.plain)
+                        .help("Existe outro arquivo com o mesmo nome e o mesmo tamanho na lista. Toque para conferir em Duplicados.")
                     }
                 }
                 Text(LargeFilesModel.abbreviate(item.folder))
@@ -453,6 +456,9 @@ private struct LargeFilesRow: View {
         .contextMenu {
             Button(selected ? "Desmarcar" : "Marcar") { model.toggle(item) }
             Button("Pré-visualizar") { model.quickLook(item) }
+            if badges.contains(.duplicate), let show = model.showInDuplicates {
+                Button("Ver em Duplicados") { show(item) }
+            }
             Button("Mostrar no Finder") { FileOps.revealInFinder([item.path]) }
             Button("Copiar caminho") {
                 NSPasteboard.general.clearContents()

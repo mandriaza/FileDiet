@@ -98,6 +98,17 @@ struct RootView: View {
                 case .cleanup: CleanupView(model: models.cleanup)
                 case .uninstaller: UninstallerView(model: models.uninstaller)
                 case .largeFiles: LargeFilesView(model: models.largeFiles)
+                    .onAppear {
+                        // Abre Duplicados na mesma pasta, só com arquivos do tamanho deste: conferência rápida.
+                        let (large, dup) = (models.largeFiles, models.duplicates)
+                        large.showInDuplicates = { item in
+                            dup.mode = .files
+                            dup.roots = [large.root]
+                            dup.minSize = DuplicatesModel.sizeOptions.map(\.bytes).filter { $0 <= item.size }.max() ?? dup.minSize
+                            dup.startScan()
+                            nav.selection = .duplicates
+                        }
+                    }
                 case .duplicates: DuplicatesView(model: models.duplicates)
                 case .diskMap: DiskMapView(model: models.diskMap)
                 case .startup: StartupView(model: models.startup)
