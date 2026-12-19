@@ -37,7 +37,7 @@ Cada passo termina compilando, com as telas no render (claro e escuro) e a CPU p
   - (b) XCTest: `Tools/testes.sh` (SwiftPM em `Package.swift`, só para teste) roda 8 testes: proteção de caminhos, versões repetidas, Duplicados, Grandes e classificação; só lê pastas temporárias.
   - (c) Notarização: **bloqueada**, falta conta Apple Developer paga; fica para quando houver.
   - (d) Sparkle: dispensado, o atualizador próprio já verifica ao abrir, a cada 15 min e ao voltar ao app (ver decisoes.md).
-  - (e) Ícone em camadas `Resources/AppIcon.icon` (gerado por `Tools/make-icon-layers.swift`, compilado pelo `actool` no `build.sh`) para claro, escuro e tingido no macOS 26+; 4 botões só com ícone ganharam rótulo para o VoiceOver. Falta o dono ver o ícone escuro/tingido no Dock.
+  - (e) Ícone em camadas `Resources/FileDietIcon.icon` (gerado por `Tools/make-icon-layers.swift`, compilado pelo `actool` no `build.sh`) para claro, escuro e tingido no macOS 26+; 4 botões só com ícone ganharam rótulo para o VoiceOver. Falta o dono ver o ícone escuro/tingido no Dock.
 
 ## Fica de fora
 Antivírus e tempo real, VPN e bloqueio de anúncios, remover idiomas e binários universais, trituradora, recursos de
