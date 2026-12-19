@@ -234,4 +234,4 @@ build.sh           compila e assina · install.sh instala em /Applications · re
 - [x] v0.10.1–0.10.3: telas paradas leves (animações pelo Core Animation, CPU de até 44% para menos de 5%); limpeza do CapCut sem deslogar; modo claro conferido; Acesso Total ao Disco vale sem reabrir o app.
 - [x] v0.11: exportar relatório em Markdown pelo menu; *Ver em Duplicados* em Grandes e antigos.
 
-Detalhes e decisões de projeto no [PLANO.md](PLANO.md).
+Roteiro em [docs/roadmap.md](docs/roadmap.md); histórico e decisões em [docs/historico.md](docs/historico.md) e [docs/decisoes.md](docs/decisoes.md).

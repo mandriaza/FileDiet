@@ -1,0 +1,36 @@
+# Roadmap — FileDiet
+
+Onde está e o que vem. O histórico por versão (v0.1 a v0.11.2) fica em [`historico.md`](historico.md).
+Decisões em [`decisoes.md`](decisoes.md), erros em [`erros-e-licoes.md`](erros-e-licoes.md).
+O comportamento atual está no código (`Sources/`), não nestes arquivos.
+
+## Onde está
+- v0.11.2 publicada (2026-12-19): o Acesso Total é reconhecido de novo (testa vários locais protegidos).
+- Assinatura fixa "FileDiet Signing 2" (chaveiro em `~/.config/filediet-signing`); o `release.sh` recusa ad-hoc.
+- Publicar: `Resources/Info.plist`, commit e push, `./release.sh X.Y.Z notas.md`, `./install.sh` (skill `release`).
+- Testes sem tela: `Tools/selftest.sh` (`--render`, `--cpu`), `Tools/scan.sh`, `Tools/telas.sh`, `Tools/capturas.sh`,
+  `Tools/links-ajustes.sh`.
+
+## Roteiro de teste do dono (uso real)
+- [ ] Verificação automática: com uma versão nova no GitHub, a faixa aparece sozinha no topo (ao abrir, a cada
+      15 min ou ao voltar para o app depois de 5 min). "Atualizar agora" pelo menu já ok (19/12).
+- [ ] Arquivo › Exportar Relatório… (⇧⌘E) gera um Markdown com disco, Limpeza, Grandes e Duplicados.
+- [ ] Grandes e antigos: clicar no selo "Cópia repetida" abre Duplicados na mesma pasta.
+- [ ] Tirar e devolver o Acesso Total uma vez: as telas se atualizam sozinhas, sem reabrir.
+- [ ] Ícone da barra de menus e notificações (pouco espaço, Lixeira grande) ao vivo.
+
+## Próximos passos
+Cada passo termina compilando, com as telas no render (claro e escuro) e a CPU parada medida.
+
+- [ ] 1. Sistema visual: `Sources/Core/Design.swift` como fonte única de tipos, espaçamentos, raios, cores por
+      módulo e materiais (vidro só em controles). Conferir: compila, telas iguais no render.
+- [ ] 2. Tela inicial de cada módulo no padrão "uma ideia por tela": ilustração grande, frase curta, um botão.
+      Um módulo por vez; conferir pelo render.
+- [ ] 3. HIG 1b: fundo translúcido atrás do conteúdo (Materials, Sidebars), no lugar do fundo opaco.
+- [ ] 4. HIG 1c: reavaliar as cores dos ícones da barra lateral (mantidas por orientarem; mudar só se o dono achar demais).
+- [ ] 5. Revisão visual na janela real ativa (computer-use com permissão do dono), módulo a módulo, com a régua
+      CleanMyMac.
+
+## Fica de fora
+Antivírus e tempo real, VPN e bloqueio de anúncios, remover idiomas e binários universais, trituradora, recursos de
+disco do DiskGeeker, limpeza de nuvem e Gmail, explicação por IA. Motivos em [`historico.md`](historico.md).

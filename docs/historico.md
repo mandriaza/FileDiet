@@ -1,5 +1,6 @@
-# Plano — reduzir "Dados do Sistema" no macOS
+# Histórico do plano (até a v0.11.2, 2026-12-19)
 
+> Era o `PLANO.md`. O que vem agora fica em [`roadmap.md`](roadmap.md).
 > **Histórico, não manual.** Cada seção descreve o app na data dela; o comportamento atual está no código.
 > Antes de explicar ao dono como algo funciona, conferir no código (`grep` em `Sources/`). Ao mudar um
 > comportamento, atualizar também a seção que o descreve (ex.: "Atualizações automáticas").
