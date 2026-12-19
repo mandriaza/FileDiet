@@ -237,9 +237,9 @@ final class CleanupModel: ObservableObject {
     func dismissReport() { report = nil }
 
     /// Mostra a tela de sucesso; fica até o usuário tocar em "Pronto" ou apertar Esc.
-    func celebrate(_ bytes: Int64) {
+    func celebrate(_ bytes: Int64, sound: Bool = true) {
         celebration = bytes
-        EffectSounds.shared.play(.cleanupDone)
+        if sound { EffectSounds.shared.play(.cleanupDone) }
     }
 
     func dismissCelebration() { celebration = nil }

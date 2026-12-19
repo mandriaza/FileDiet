@@ -22,6 +22,8 @@ final class CelebrationStage: ObservableObject {
     @Published var ring: CGFloat = 0
     @Published var check = false
     @Published var texts = false
+    /// As partículas já terminaram: o TimelineView para e sai da tela (não redesenha a cada quadro à toa).
+    @Published var burstDone = false
     /// Espaço livre atual (depois da limpeza); o de antes é este menos o liberado.
     let freeNow: Int64? = DiskUsage.disk()?.free
 }
@@ -105,7 +107,7 @@ struct CleanupCelebration: View {
         }
         .frame(width: s, height: s)
         .overlay {
-            if !reduceMotion {
+            if !reduceMotion && !stage.burstDone {
                 TimelineView(.animation(paused: frozenElapsed != nil)) { ctx in
                     ParticleBurst(elapsed: (frozenElapsed ?? ctx.date.timeIntervalSince(stage.start))
                                   - (Self.ringDelay + Self.ringTime - 0.1))
@@ -129,16 +131,24 @@ struct CleanupCelebration: View {
         withAnimation(.easeInOut(duration: Self.ringTime).delay(Self.ringDelay)) { stage.ring = 1 }
         withAnimation(.spring(response: 0.5, dampingFraction: 0.55).delay(Self.ringDelay + Self.ringTime - 0.1)) { stage.check = true }
         withAnimation(.easeOut(duration: 0.6).delay(0.2)) { stage.texts = true }
+        guard frozenElapsed == nil else { return }
+        let end = Self.ringDelay + Self.ringTime - 0.1 + ParticleBurst.duration + 0.2
+        DispatchQueue.main.asyncAfter(deadline: .now() + end) { [stage] in stage.burstDone = true }
     }
 }
 
 /// Partículas discretas que saem do anel uma vez só, em todas as direções: calculadas só do tempo.
 private struct ParticleBurst: View {
     let elapsed: Double
+    @Environment(\.colorScheme) private var scheme
 
     private static let count = 44
-    private static let duration = 2.0
-    private static let colors: [Color] = [Theme.green, Theme.teal, .white, Color(red: 0.62, green: 0.90, blue: 0.75)]
+    static let duration = 2.0
+    /// Branco some no fundo claro: lá vira um verde mais escuro.
+    private var colors: [Color] {
+        [Theme.green, Theme.teal, scheme == .light ? Color(red: 0.10, green: 0.55, blue: 0.40) : .white,
+         Color(red: 0.62, green: 0.90, blue: 0.75)]
+    }
 
     var body: some View {
         Canvas { ctx, size in
@@ -156,7 +166,7 @@ private struct ParticleBurst: View {
                 let y: Double = Double(c.y) + sin(angle) * r + 30 * t * t
                 let d: Double = 3 + 4 * rand(seed, 3)
                 let rect = CGRect(x: x - d / 2, y: y - d / 2, width: d, height: d)
-                ctx.fill(Path(ellipseIn: rect), with: .color(Self.colors[i % Self.colors.count].opacity(fade * 0.9)))
+                ctx.fill(Path(ellipseIn: rect), with: .color(colors[i % colors.count].opacity(fade * 0.9)))
             }
         }
     }

@@ -423,4 +423,4 @@ aparece ligado na lista, mas a liberação não vale para a cópia nova.
 ## Modo claro e comemoração (2026-12-19)
 - [x] Modo claro conferido nas 11 telas (vazias e com resultado), pelas capturas do app com FILEDIET_RENDER_APPEARANCE=light.
       Corrigido: botão principal sem a tinta verde do vidro em janela inativa (base verde sólida). Prints do README refeitos.
-- [ ] Tela de comemoração.
+- [x] Tela de comemoração: conferida em claro e escuro (FD_CELEBRATE no --cpu); partículas param no fim (CPU 3% aberta) e ficam visíveis no claro.

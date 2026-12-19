@@ -69,3 +69,6 @@
 
 - 2026-12-19: Botões principais cinza claro com texto branco no modo claro (ilegíveis). (serve a outros projetos)
   Causa: A tinta do .glassEffect some com a janela inativa e o vidro fica cinza; no claro o texto branco perde contraste. Como evitar: Botão com texto branco sobre vidro leva base de cor sólida por baixo; conferir capturas em claro e escuro com a janela inativa.
+
+- 2026-12-19: Comemoração seguia redesenhando a cada quadro depois das partículas.
+  Causa: TimelineView(.animation) das partículas ficava ativo até tocar em Pronto, embora a explosão durasse ~3 s. Como evitar: Animação de duração fixa tira o TimelineView da tela ao terminar (flag com asyncAfter); medir com FD_CELEBRATE.

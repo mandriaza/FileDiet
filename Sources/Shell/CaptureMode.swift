@@ -22,7 +22,8 @@ enum CaptureMode {
 
     /// Mede a CPU do próprio app parado num módulo: `filediet --cpu <módulo> [segundos]`.
     /// Janela real atrás das outras, sem escaneamento; imprime "CPU <módulo> <média>%".
-    /// FD_SETTLE=<s> espera antes de medir (padrão 3); FD_SHOT=<arquivo.png> grava a janela no fim.
+    /// FD_SETTLE=<s> espera antes de medir (padrão 3); FD_SHOT=<arquivo.png> grava a janela no fim;
+    /// FD_CELEBRATE=<bytes> abre a comemoração 1 s depois de abrir (sem som).
     static func measureIfRequested() {
         let a = CommandLine.arguments
         guard let i = a.firstIndex(of: "--cpu"), a.count > i + 1, let module = Module(rawValue: a[i + 1]) else { return }
@@ -32,7 +33,8 @@ enum CaptureMode {
         app.finishLaunching()
         let nav = Navigation()
         nav.selection = module
-        let root = RootView(models: AppModels(), nav: nav)
+        let models = AppModels()
+        let root = RootView(models: models, nav: nav)
             .frame(width: size.width, height: size.height)
             .preferredColorScheme(SelfTest.renderScheme)
             .environment(\.controlActiveState, .key)
@@ -46,6 +48,9 @@ enum CaptureMode {
         window.setContentSize(size)
         window.center()
         window.orderBack(nil)
+        if let b = ProcessInfo.processInfo.environment["FD_CELEBRATE"].flatMap(Int64.init) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { models.cleanup.celebrate(b, sound: false) }
+        }
         let settle = Double(ProcessInfo.processInfo.environment["FD_SETTLE"] ?? "3") ?? 3
         func cpu() -> Double {
             var r = rusage(); getrusage(RUSAGE_SELF, &r)
