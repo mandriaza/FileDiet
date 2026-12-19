@@ -24,10 +24,10 @@ Cada passo termina compilando, com as telas no render (claro e escuro) e a CPU p
 
 - [x] 1. Sistema visual: `Sources/Core/Design.swift` com raios, espaçamentos e tipos (raios e 3 tipos de número já
       usados nas telas; compila, 19 telas renderizam). Falta migrar espaçamentos e demais fontes aos poucos, junto dos passos 2 e 3.
-- [ ] 2. Tela inicial de cada módulo no padrão "uma ideia por tela": ilustração grande, frase curta, um botão.
-      Um módulo por vez; conferir pelo render.
-- [ ] 3. HIG 1b: fundo translúcido atrás do conteúdo (Materials, Sidebars), no lugar do fundo opaco.
-- [ ] 4. HIG 1c: reavaliar as cores dos ícones da barra lateral (mantidas por orientarem; mudar só se o dono achar demais).
+- [x] 2. Tela inicial de cada módulo no padrão "uma ideia por tela": ilustração grande, frase curta, um botão.
+      Um módulo por vez; conferir pelo render. Feito 19/12: os módulos com escaneamento já abrem com herói e um botão; Segurança, Atualizações e Itens de início leem na hora e mostram o resultado.
+- [x] 3. HIG 1b: fundo translúcido atrás do conteúdo (Materials, Sidebars), no lugar do fundo opaco. Feito 19/12: `WindowBlur` (desfoque atrás da janela) sob o fundo do tema a 86%; falta ver na janela real (passo 5).
+- [x] 4. HIG 1c: reavaliar as cores dos ícones da barra lateral (mantidas por orientarem; mudar só se o dono achar demais). Decisão 19/12: mantidas.
 - [ ] 5. Revisão visual na janela real ativa (computer-use com permissão do dono), módulo a módulo, com a régua
       CleanMyMac.
 

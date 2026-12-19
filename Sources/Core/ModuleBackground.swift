@@ -44,7 +44,8 @@ struct ModuleBackground: View {
 
     var body: some View {
         ZStack {
-            Theme.background
+            WindowBlur()
+            Theme.background.opacity(Design.Material.contentOpacity)
             ModuleGlow(tint: module.tint)
                 .id(module)
                 .transition(.opacity)
@@ -96,4 +97,17 @@ struct ModuleIcon: View {
         }
         .frame(width: size, height: size)
     }
+}
+
+/// Desfoque do que está atrás da janela (HIG › Materials): o fundo do conteúdo fica translúcido, não opaco.
+/// Desenho estático do sistema; não gasta CPU parado. Nos renders sem janela cai no fundo normal.
+struct WindowBlur: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSVisualEffectView {
+        let v = NSVisualEffectView()
+        v.material = .underWindowBackground
+        v.blendingMode = .behindWindow
+        v.state = .followsWindowActiveState
+        return v
+    }
+    func updateNSView(_ v: NSVisualEffectView, context: Context) {}
 }

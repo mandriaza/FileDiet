@@ -27,4 +27,9 @@ enum Design {
         static let metric = Font.system(size: 26, weight: .bold, design: .rounded)
         static let metricSmall = Font.system(size: 20, weight: .bold, design: .rounded)
     }
+
+    enum Material {
+        /// Quanto do fundo do tema cobre o desfoque da janela (1 = opaco). Alto o bastante para manter o contraste.
+        static let contentOpacity = 0.86
+    }
 }
