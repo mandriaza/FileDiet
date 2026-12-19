@@ -78,3 +78,6 @@
 
 - 2026-12-19: Ligar o Firewall pela recomendação abria o lugar errado nos Ajustes (achado pelo dono). (serve a outros projetos)
   Causa: O link usava com.apple.Firewall-Settings.extension, que não existe mais; o Firewall fica em Rede (com.apple.Network-Settings.extension?Firewall). Como evitar: Conferir os links x-apple.systempreferences contra /System/Library/ExtensionKit/Extensions a cada macOS novo (laço com PlistBuddy).
+
+- 2026-12-19: Com o Acesso Total ao Disco ligado, o FileDiet continuava pedindo (achado pelo dono). (serve a outros projetos)
+  Causa: O teste do acesso abria só `~/Library/Application Support/com.apple.TCC/TCC.db`, que não existe neste macOS; "arquivo não existe" virava "sem acesso". Como evitar: Testar vários locais protegidos e aceitar o primeiro que abrir; teste sem tela com `open … --args --access`, nunca rodando o binário pelo Terminal (aí vale o acesso do Terminal).

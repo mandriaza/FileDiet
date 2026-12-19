@@ -100,7 +100,7 @@ SwiftUI, então **`@State` e `#Preview` não compilam**: o estado das telas fica
 - [x] v0.5.1 (2026-12-11): corrige o fechamento logo ao abrir (laço App ↔ MenuBarExtra causado pelas medições do monitor; preferência da barra em `MenuBarSetting`). Testado abrindo pelo `open`: 0% CPU, ~116 MB, todos os módulos abrem.
 - [x] v0.5.2 (2026-12-11): desempenho e ajustes. Modelos dos módulos fora da observação do App (`AppModels`), disco do rodapé e menus com views próprias; Grandes e antigos com lista em cache e achados em lote (0,25 s). Duplicados: clones APFS (getattrlist `ATTR_CMNEXT_CLONEID`) não contam como espaço liberável e ganham selo "Clone"; reconfere tamanho/data antes de apagar; leituras que falham são contadas. Telas que se ajustam à largura (Mapa do disco, Manutenção, Duplicados, Grandes e antigos, Escaneamento rápido). Testado: render da tela com clone real (`cp -c`) e abertura pelo `open` (0% CPU, ~115 MB).
 - [x] v0.5.3 (2026-12-11): Mapa do disco voltava a empilhar a lista embaixo do gráfico mesmo com espaço (ViewThatFits media o tamanho ideal) e cortava o texto do centro: agora decide pela largura medida (GeometryReader, ≥ 640 lado a lado). Manutenção: grade do resumo ocupava só metade da largura (faltava `maxWidth: .infinity`). README com capturas novas de todos os módulos, geradas fora da tela com dados de demonstração.
-- [ ] Testar a atualização automática de ponta a ponta (0.3.1 → 0.3.2) e exportar relatório em Markdown pelo menu.
+- [ ] Testar a atualização automática forçada de ponta a ponta (pelo botão "Atualizar agora" já ok, dono 19/12) e exportar relatório em Markdown pelo menu.
 
 ## Concorrentes e próximos recursos
 
@@ -418,7 +418,7 @@ aparece ligado na lista, mas a liberação não vale para a cópia nova.
       Medido com `Tools/selftest.sh --cpu <módulo> [s]` (otimizado): Escaneamento 44%→3%, Manutenção 43%→5%,
       Limpeza 27%→0,4%, Mapa 17%→3%; demais 2–4%.
 - [x] CapCut deslogava ao limpar o cache: bancos de login/estado dentro de `User Data/Cache` ficam protegidos.
-- [ ] Dono: conferir que o botão Escanear responde ao clique e que o CapCut segue logado após limpar.
+- [x] (dono, 19/12: ok) Dono: conferir que o botão Escanear responde ao clique e que o CapCut segue logado após limpar.
 
 ## v0.10.2 — Modo claro e comemoração (publicada 2026-12-19)
 - [x] Modo claro conferido nas 11 telas (vazias e com resultado), pelas capturas do app com FILEDIET_RENDER_APPEARANCE=light.
@@ -439,3 +439,7 @@ aparece ligado na lista, mas a liberação não vale para a cópia nova.
 ## v0.11.1 — Firewall (publicada 2026-12-19)
 - [x] "Abrir ajuste" do Firewall abria o lugar errado: agora Rede › Firewall. Conferência dos links: `Tools/links-ajustes.sh`.
 - [x] Script de links também confere âncoras (inclusive `Privacy_*` montadas no código); cópia de `ferramentas/links-ajustes.sh` da skill `app-mac`, que também guarda o guia dos apps Mac e a tabela de âncoras.
+
+## v0.11.2 — Acesso Total reconhecido de novo (2026-12-19)
+- [x] Com o acesso ligado, o app ainda pedia: o teste lia `~/Library/Application Support/com.apple.TCC/TCC.db`, que não existe neste macOS. Agora testa vários locais protegidos (Mail, Safari, Messages, Cookies, TCC do sistema); um que abra basta.
+- [x] Teste sem tela: `open -n -W FileDiet.app --args --access <arquivo>` grava o resultado (pelo `open`, para valer o acesso do app, não o do Terminal).

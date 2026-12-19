@@ -143,6 +143,14 @@ enum SelfTest {
     static func runIfRequested() {
         let a = CommandLine.arguments
         CaptureMode.runIfRequested()
+        if let i = a.firstIndex(of: "--access"), a.count > i + 1 { // abrir com `open`, senão vale o acesso do Terminal
+            let lines = FullDiskAccess.probePaths.map { p -> String in
+                let fd = open(p, O_RDONLY); if fd >= 0 { close(fd) }
+                return "\(fd >= 0 ? "abre" : String(cString: strerror(errno))): \(p)"
+            }
+            try? (["granted=\(FullDiskAccess.isGranted())"] + lines).joined(separator: "\n").write(toFile: a[i + 1], atomically: true, encoding: .utf8)
+            exit(0)
+        }
         if let i = a.firstIndex(of: "--scan") { runScan(a.count > i + 1 ? a[i + 1] : "all") }
         guard let i = a.firstIndex(of: "--render"), a.count > i + 2 else { return }
         let name = a[i + 1], out = a[i + 2]

@@ -5,14 +5,21 @@ import SwiftUI
 /// Para facilitar: tentar ler um arquivo protegido já põe o FileDiet na lista (desligado); os Ajustes abrem
 /// direto nela; um guia explica o único clique que falta; o app percebe sozinho quando o acesso chega.
 enum FullDiskAccess {
-    /// Arquivo que só abre com Acesso Total ao Disco (banco de permissões do usuário).
-    static var probePath: String { CleanupCatalog.h("Library/Application Support/com.apple.TCC/TCC.db") }
+    /// Locais que só abrem com Acesso Total ao Disco. Vários, porque nem todos existem em toda versão do
+    /// macOS (o TCC.db do usuário sumiu em versões novas; sem ele o teste dava "sem acesso" para sempre).
+    static var probePaths: [String] {
+        ["Library/Application Support/com.apple.TCC/TCC.db", "Library/Mail", "Library/Safari",
+         "Library/Messages", "Library/Cookies"].map { CleanupCatalog.h($0) }
+            + ["/Library/Application Support/com.apple.TCC"]
+    }
 
-    /// Lê o arquivo protegido. Também é isso que faz o FileDiet aparecer na lista dos Ajustes.
+    /// Tenta abrir os locais protegidos: um que abra basta. Também é isso que põe o FileDiet na lista dos Ajustes.
     static func isGranted() -> Bool {
-        guard let h = FileHandle(forReadingAtPath: probePath) else { return false }
-        try? h.close()
-        return true
+        for path in probePaths {
+            let fd = open(path, O_RDONLY)
+            if fd >= 0 { close(fd); return true }
+        }
+        return false
     }
 
     static func openSettings() {
