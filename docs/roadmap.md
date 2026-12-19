@@ -1,11 +1,11 @@
 # Roadmap — FileDiet
 
-Onde está e o que vem. O histórico por versão (v0.1 a v0.11.2) fica em [`historico.md`](historico.md).
+Onde está e o que vem. O histórico por versão (v0.1 a v0.12.0) fica em [`historico.md`](historico.md).
 Decisões em [`decisoes.md`](decisoes.md), erros em [`erros-e-licoes.md`](erros-e-licoes.md).
 O comportamento atual está no código (`Sources/`), não nestes arquivos.
 
 ## Onde está
-- v0.11.2 publicada (2026-12-19): o Acesso Total é reconhecido de novo (testa vários locais protegidos).
+- v0.12.0 publicada (2026-12-19): fundo da janela translúcido e `Design.swift`. Antes, v0.11.2: Acesso Total reconhecido de novo.
 - Assinatura fixa "FileDiet Signing 2" (chaveiro em `~/.config/filediet-signing`); o `release.sh` recusa ad-hoc.
 - Publicar: `Resources/Info.plist`, commit e push, `./release.sh X.Y.Z notas.md`, `./install.sh` (skill `release`).
 - Testes sem tela: `Tools/selftest.sh` (`--render`, `--cpu`), `Tools/scan.sh`, `Tools/telas.sh`, `Tools/capturas.sh`,
