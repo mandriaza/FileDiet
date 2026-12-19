@@ -419,3 +419,8 @@ aparece ligado na lista, mas a liberação não vale para a cópia nova.
       Limpeza 27%→0,4%, Mapa 17%→3%; demais 2–4%.
 - [x] CapCut deslogava ao limpar o cache: bancos de login/estado dentro de `User Data/Cache` ficam protegidos.
 - [ ] Dono: conferir que o botão Escanear responde ao clique e que o CapCut segue logado após limpar.
+
+## Modo claro e comemoração (2026-12-19)
+- [x] Modo claro conferido nas 11 telas (vazias e com resultado), pelas capturas do app com FILEDIET_RENDER_APPEARANCE=light.
+      Corrigido: botão principal sem a tinta verde do vidro em janela inativa (base verde sólida). Prints do README refeitos.
+- [ ] Tela de comemoração.

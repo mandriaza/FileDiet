@@ -66,3 +66,6 @@
 
 - 2026-12-18: Medição de CPU deu ~100% em todo módulo. (serve a outros projetos)
   Causa: O wait() com RunLoop.run(until:) gira sem dormir quando não há fontes de entrada; media o próprio laço. Como evitar: Para medir CPU, esperar com Timer e app.run(), nunca laço de espera próprio.
+
+- 2026-12-19: Botões principais cinza claro com texto branco no modo claro (ilegíveis). (serve a outros projetos)
+  Causa: A tinta do .glassEffect some com a janela inativa e o vidro fica cinza; no claro o texto branco perde contraste. Como evitar: Botão com texto branco sobre vidro leva base de cor sólida por baixo; conferir capturas em claro e escuro com a janela inativa.

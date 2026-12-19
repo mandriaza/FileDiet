@@ -35,14 +35,18 @@ extension View {
     }
 }
 
-/// Vidro com tinta verde aplicada direto (não some em janela inativa, ao contrário do `.glassProminent`).
+/// Vidro sobre uma base verde sólida: só a tinta do vidro some com a janela inativa e deixava texto branco
+/// sobre cinza claro, ilegível no modo claro. A base mantém o contraste ativa ou inativa.
 @available(macOS 26, *)
 struct GlassPrimaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline)
             .foregroundStyle(.white)
             .padding(.horizontal, 22).padding(.vertical, 10)
+            .background(Capsule().fill(Theme.green.opacity(isEnabled ? 0.92 : 0.45)))
             .glassEffect(.regular.tint(Theme.green).interactive(), in: Capsule())
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
