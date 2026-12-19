@@ -5,7 +5,7 @@ Decisões em [`decisoes.md`](decisoes.md), erros em [`erros-e-licoes.md`](erros-
 O comportamento atual está no código (`Sources/`), não nestes arquivos.
 
 ## Onde está
-- v0.12.1 publicada (2026-12-19): ícone em camadas e rótulos de VoiceOver. Antes, v0.12.0: fundo da janela translúcido e `Design.swift`. Antes, v0.11.2: Acesso Total reconhecido de novo.
+- v0.12.2 publicada (2026-12-19): corrige o ícone (a 0.12.1 saiu com o do BarStats). Antes, v0.12.1: ícone em camadas e rótulos de VoiceOver. Antes, v0.12.0: fundo da janela translúcido e `Design.swift`. Antes, v0.11.2: Acesso Total reconhecido de novo.
 - Assinatura fixa "FileDiet Signing 2" (chaveiro em `~/.config/filediet-signing`); o `release.sh` recusa ad-hoc.
 - Publicar: `Resources/Info.plist`, commit e push, `./release.sh X.Y.Z notas.md`, `./install.sh` (skill `release`).
 - Testes sem tela: `Tools/selftest.sh` (`--render`, `--cpu`), `Tools/scan.sh`, `Tools/telas.sh`, `Tools/capturas.sh`,
