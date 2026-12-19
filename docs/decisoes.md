@@ -8,3 +8,5 @@
 - Notificações e Itens de início também só pedem permissão quando são usados.
 - O dono pediu: antes do Acesso Total, pedir sempre os popups de pasta (Mesa, Documentos, Downloads). Saem na primeira varredura de Escaneamento, Limpeza, Grandes, Duplicados e Mapa. Pedir a pasta do usuário inteira não existe no macOS: as proteções valem por categoria.
 - 2026-12-19: o dono retirou do plano a prévia (Quick Look) no Escaneamento rápido; a prévia fica nas telas que listam arquivos.
+
+- 2026-12-18 (dono): versão nova tem que aparecer logo que sai no GitHub. O atualizador verifica ao abrir, a cada 15 min e ao voltar para o app (5 min); a automática mostra a faixa no topo.

@@ -100,7 +100,7 @@ SwiftUI, então **`@State` e `#Preview` não compilam**: o estado das telas fica
 - [x] v0.5.1 (2026-12-11): corrige o fechamento logo ao abrir (laço App ↔ MenuBarExtra causado pelas medições do monitor; preferência da barra em `MenuBarSetting`). Testado abrindo pelo `open`: 0% CPU, ~116 MB, todos os módulos abrem.
 - [x] v0.5.2 (2026-12-11): desempenho e ajustes. Modelos dos módulos fora da observação do App (`AppModels`), disco do rodapé e menus com views próprias; Grandes e antigos com lista em cache e achados em lote (0,25 s). Duplicados: clones APFS (getattrlist `ATTR_CMNEXT_CLONEID`) não contam como espaço liberável e ganham selo "Clone"; reconfere tamanho/data antes de apagar; leituras que falham são contadas. Telas que se ajustam à largura (Mapa do disco, Manutenção, Duplicados, Grandes e antigos, Escaneamento rápido). Testado: render da tela com clone real (`cp -c`) e abertura pelo `open` (0% CPU, ~115 MB).
 - [x] v0.5.3 (2026-12-11): Mapa do disco voltava a empilhar a lista embaixo do gráfico mesmo com espaço (ViewThatFits media o tamanho ideal) e cortava o texto do centro: agora decide pela largura medida (GeometryReader, ≥ 640 lado a lado). Manutenção: grade do resumo ocupava só metade da largura (faltava `maxWidth: .infinity`). README com capturas novas de todos os módulos, geradas fora da tela com dados de demonstração.
-- [ ] Testar a verificação automática: ao abrir (ou a cada 24 h) o app mostra sozinho a janela da versão nova. "Atualizar agora" pelo menu já ok (dono, 19/12). Exportar relatório em Markdown pelo menu.
+- [ ] Testar a verificação automática: ao abrir, a cada 15 min ou ao voltar ao app, a faixa da versão nova aparece sozinha no topo. "Atualizar agora" pelo menu já ok (dono, 19/12). Exportar relatório em Markdown pelo menu.
 
 ## Concorrentes e próximos recursos
 
@@ -141,8 +141,8 @@ versão exata e a regra de nunca rebaixar; o instalador confere a cópia nova pe
 certificado seguem com a comparação completa. Vale da próxima versão em diante: quem está na v0.3.0
 atualiza uma vez à mão. Falta: `release.sh` exige o certificado (decidir: assinar ad-hoc ou criar outro).
 
-- **Verificação:** ao abrir o app e, com ele aberto, de hora em hora confere se já passaram 24 h desde a
-  última consulta (só com "Verificar atualizações automaticamente" ligado); ou pelo menu **FileDiet › Verificar atualizações…**. Consulta
+- **Verificação:** (atual, decisão do dono: versão nova aparece logo que sai no GitHub) sempre ao abrir o app, a cada
+  15 min com ele aberto e ao voltar para ele se passaram 5 min (só com "Verificar atualizações automaticamente" ligado); ou pelo menu **FileDiet › Verificar atualizações…**. Consulta
   `releases/latest` do GitHub, ignora rascunhos e pré-lançamentos e compara a tag `vX.Y.Z` com a
   versão do app, número a número.
 - **Janela:** mostra a versão nova e as notas da release, com **Atualizar agora**, **Lembrar depois**
