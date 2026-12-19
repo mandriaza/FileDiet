@@ -249,7 +249,8 @@ enum SecurityReader {
     }
 
     static func firewall() -> SecurityItem {
-        let url = systemSettings + "com.apple.Firewall-Settings.extension"
+        // O Firewall fica em Rede desde o macOS 15; a extensão própria dele não existe mais (macOS 27).
+        let url = systemSettings + "com.apple.Network-Settings.extension?Firewall"
         guard let r = Shell.run("/usr/libexec/ApplicationFirewall/socketfilterfw", ["--getglobalstate"])
         else { return unknown("firewall", "Firewall", "flame.fill", url: url) }
         switch SecurityParsers.firewall(r.out + r.err) {

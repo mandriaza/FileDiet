@@ -75,3 +75,6 @@
 
 - 2026-12-19: Depois de liberar o Acesso Total ao Disco era preciso reabrir o FileDiet (achado pelo dono).
   Causa: A checagem do acesso só rodava com o guia aberto (e parava ao fechá-lo); ligar o app direto nos Ajustes não era percebido. Ao perceber, só Limpeza e Privacidade mediam de novo. Como evitar: Vigia global enquanto falta o acesso (3 s e ao voltar para o app); ao chegar, refazer toda varredura parcial; botão Reabrir no guia.
+
+- 2026-12-19: Ligar o Firewall pela recomendação abria o lugar errado nos Ajustes (achado pelo dono). (serve a outros projetos)
+  Causa: O link usava com.apple.Firewall-Settings.extension, que não existe mais; o Firewall fica em Rede (com.apple.Network-Settings.extension?Firewall). Como evitar: Conferir os links x-apple.systempreferences contra /System/Library/ExtensionKit/Extensions a cada macOS novo (laço com PlistBuddy).
