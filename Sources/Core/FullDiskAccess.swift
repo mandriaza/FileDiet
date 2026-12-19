@@ -60,32 +60,58 @@ final class FullDiskAccessGuide: ObservableObject {
     @Published private(set) var granted = FullDiskAccess.isGranted()
     /// Muda a cada vez que o acesso passa a ser concedido (para medir de novo).
     @Published private(set) var grantedCount = 0
-    private var poll: Task<Void, Never>?
+    private var watch: Task<Void, Never>?
 
-    /// Abre o guia e os Ajustes, e fica conferindo a cada 2 s (por até 10 min).
-    func show() {
-        granted = FullDiskAccess.isGranted()
-        isShowing = true
+    /// Enquanto falta o acesso, confere a cada 3 s e ao voltar para o app, com ou sem o guia aberto: a
+    /// pessoa pode ligar o FileDiet direto nos Ajustes ou fechar o guia antes. Antes só o guia aberto
+    /// conferia, e o acesso liberado só valia depois de reabrir o app (achado pelo dono em 2026-12-19).
+    private init() {
         guard !granted else { return }
-        FullDiskAccess.openSettingsWithGuide()
-        poll?.cancel()
-        poll = Task { [weak self] in
-            for _ in 0..<300 {
-                try? await Task.sleep(for: .seconds(2))
-                guard let self, !Task.isCancelled else { return }
-                if FullDiskAccess.isGranted() {
-                    self.granted = true
-                    self.grantedCount += 1
-                    NSApp.activate(ignoringOtherApps: true) // volta para o FileDiet sozinho
-                    return
-                }
+        watch = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(3))
+                guard let self else { return }
+                if self.check() { return }
             }
+        }
+        NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil,
+                                               queue: .main) { _ in
+            MainActor.assumeIsolated { _ = FullDiskAccessGuide.shared.check() }
         }
     }
 
+    /// Lê o arquivo protegido; se o acesso acabou de chegar, avisa (as telas medem de novo). true = liberado.
+    @discardableResult
+    func check() -> Bool {
+        guard !granted else { return true }
+        guard FullDiskAccess.isGranted() else { return false }
+        granted = true
+        grantedCount += 1
+        watch?.cancel()
+        if isShowing { NSApp.activate(ignoringOtherApps: true) } // volta para o FileDiet sozinho
+        return true
+    }
+
+    /// Abre o guia e os Ajustes.
+    func show() {
+        check()
+        isShowing = true
+        guard !granted else { return }
+        FullDiskAccess.openSettingsWithGuide()
+    }
+
     func close() {
-        poll?.cancel()
         isShowing = false
+    }
+
+    /// Fecha e abre o FileDiet de novo: em alguns casos o macOS só aplica o acesso a um app reaberto.
+    func relaunch() {
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/bin/sh")
+        p.arguments = ["-c", "while kill -0 \(ProcessInfo.processInfo.processIdentifier) 2>/dev/null; do sleep 0.2; done; /usr/bin/open \"$0\"",
+                       Bundle.main.bundlePath]
+        try? p.run()
+        NSApp.terminate(nil)
     }
 
     func revealApp() {
@@ -114,7 +140,7 @@ struct FullDiskAccessSheet: View {
                     step(1, "Os Ajustes do Sistema abriram na lista Acesso Total ao Disco.")
                     step(2, "Ligue a chave do FileDiet. Se ele não estiver na lista, clique em + e escolha o FileDiet em Aplicativos.")
                     step(3, "Já aparece ligado e mesmo assim não funciona? Selecione o FileDiet, clique em − para tirá-lo da lista e adicione de novo com +. Versões antigas tinham outra assinatura, e o macOS não reconhece a cópia nova.")
-                    step(4, "Se os Ajustes oferecerem \"Sair e Reabrir\", aceite. O FileDiet percebe sozinho quando o acesso chegar.")
+                    step(4, "Se os Ajustes oferecerem \"Sair e Reabrir\", aceite. O FileDiet percebe sozinho quando o acesso chegar; se nada mudar em alguns segundos, toque em \"Reabrir o FileDiet\".")
                 }
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
@@ -125,6 +151,8 @@ struct FullDiskAccessSheet: View {
                 if !guide.granted {
                     Button("Abrir Ajustes de novo") { FullDiskAccess.openSettingsWithGuide() }
                     Button("Mostrar o FileDiet no Finder") { guide.revealApp() }
+                    Button("Reabrir o FileDiet") { guide.relaunch() }
+                        .help("Já ligou o FileDiet na lista e nada mudou? Reabrir faz o macOS aplicar o acesso.")
                 }
                 Spacer()
                 Button(guide.granted ? "Pronto" : "Fechar") { guide.close() }

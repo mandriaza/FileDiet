@@ -118,6 +118,9 @@ struct RootView: View {
             // Acesso recém-liberado: mede de novo o que já tinha sido medido sem ele.
             if models.cleanup.hasResults { models.cleanup.scan() }
             if models.privacy.hasResults { models.privacy.scan() }
+            if models.largeFiles.phase == .done && models.largeFiles.denied > 0 { models.largeFiles.startScan() }
+            if models.duplicates.phase == .done && models.duplicates.denied > 0 { models.duplicates.startScan() }
+            models.security.refresh()
         }
     }
 }

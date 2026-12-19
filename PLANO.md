@@ -424,3 +424,9 @@ aparece ligado na lista, mas a liberação não vale para a cópia nova.
 - [x] Modo claro conferido nas 11 telas (vazias e com resultado), pelas capturas do app com FILEDIET_RENDER_APPEARANCE=light.
       Corrigido: botão principal sem a tinta verde do vidro em janela inativa (base verde sólida). Prints do README refeitos.
 - [x] Tela de comemoração: conferida em claro e escuro (FD_CELEBRATE no --cpu); partículas param no fim (CPU 3% aberta) e ficam visíveis no claro.
+
+## v0.10.3 — Acesso Total sem reabrir (2026-12-19)
+- [x] O app percebe o acesso liberado sem reabrir: vigia enquanto falta (3 s e ao voltar para o app), com ou sem guia.
+- [x] Ao chegar: refaz Limpeza, Privacidade, Grandes e Duplicados (se tiveram pastas negadas) e Segurança.
+- [x] Guia com botão "Reabrir o FileDiet" para quando o macOS só aplica o acesso depois de reabrir.
+- [ ] Dono: tirar e devolver o acesso uma vez e conferir que as telas se atualizam sozinhas.

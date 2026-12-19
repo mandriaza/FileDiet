@@ -72,3 +72,6 @@
 
 - 2026-12-19: Comemoração seguia redesenhando a cada quadro depois das partículas.
   Causa: TimelineView(.animation) das partículas ficava ativo até tocar em Pronto, embora a explosão durasse ~3 s. Como evitar: Animação de duração fixa tira o TimelineView da tela ao terminar (flag com asyncAfter); medir com FD_CELEBRATE.
+
+- 2026-12-19: Depois de liberar o Acesso Total ao Disco era preciso reabrir o FileDiet (achado pelo dono).
+  Causa: A checagem do acesso só rodava com o guia aberto (e parava ao fechá-lo); ligar o app direto nos Ajustes não era percebido. Ao perceber, só Limpeza e Privacidade mediam de novo. Como evitar: Vigia global enquanto falta o acesso (3 s e ao voltar para o app); ao chegar, refazer toda varredura parcial; botão Reabrir no guia.
