@@ -420,7 +420,7 @@ aparece ligado na lista, mas a liberação não vale para a cópia nova.
 - [x] CapCut deslogava ao limpar o cache: bancos de login/estado dentro de `User Data/Cache` ficam protegidos.
 - [ ] Dono: conferir que o botão Escanear responde ao clique e que o CapCut segue logado após limpar.
 
-## Modo claro e comemoração (2026-12-19)
+## v0.10.2 — Modo claro e comemoração (publicada 2026-12-19)
 - [x] Modo claro conferido nas 11 telas (vazias e com resultado), pelas capturas do app com FILEDIET_RENDER_APPEARANCE=light.
       Corrigido: botão principal sem a tinta verde do vidro em janela inativa (base verde sólida). Prints do README refeitos.
 - [x] Tela de comemoração: conferida em claro e escuro (FD_CELEBRATE no --cpu); partículas param no fim (CPU 3% aberta) e ficam visíveis no claro.
