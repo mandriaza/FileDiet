@@ -100,7 +100,7 @@ SwiftUI, então **`@State` e `#Preview` não compilam**: o estado das telas fica
 - [x] v0.5.1 (2026-12-11): corrige o fechamento logo ao abrir (laço App ↔ MenuBarExtra causado pelas medições do monitor; preferência da barra em `MenuBarSetting`). Testado abrindo pelo `open`: 0% CPU, ~116 MB, todos os módulos abrem.
 - [x] v0.5.2 (2026-12-11): desempenho e ajustes. Modelos dos módulos fora da observação do App (`AppModels`), disco do rodapé e menus com views próprias; Grandes e antigos com lista em cache e achados em lote (0,25 s). Duplicados: clones APFS (getattrlist `ATTR_CMNEXT_CLONEID`) não contam como espaço liberável e ganham selo "Clone"; reconfere tamanho/data antes de apagar; leituras que falham são contadas. Telas que se ajustam à largura (Mapa do disco, Manutenção, Duplicados, Grandes e antigos, Escaneamento rápido). Testado: render da tela com clone real (`cp -c`) e abertura pelo `open` (0% CPU, ~115 MB).
 - [x] v0.5.3 (2026-12-11): Mapa do disco voltava a empilhar a lista embaixo do gráfico mesmo com espaço (ViewThatFits media o tamanho ideal) e cortava o texto do centro: agora decide pela largura medida (GeometryReader, ≥ 640 lado a lado). Manutenção: grade do resumo ocupava só metade da largura (faltava `maxWidth: .infinity`). README com capturas novas de todos os módulos, geradas fora da tela com dados de demonstração.
-- [ ] Testar a atualização automática forçada de ponta a ponta (pelo botão "Atualizar agora" já ok, dono 19/12) e exportar relatório em Markdown pelo menu.
+- [ ] Testar a verificação automática: ao abrir (ou a cada 24 h) o app mostra sozinho a janela da versão nova. "Atualizar agora" pelo menu já ok (dono, 19/12). Exportar relatório em Markdown pelo menu.
 
 ## Concorrentes e próximos recursos
 
