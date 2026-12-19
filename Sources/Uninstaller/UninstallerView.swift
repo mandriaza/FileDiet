@@ -90,6 +90,7 @@ struct UninstallerToolbar: View {
                     .textFieldStyle(.plain)
                 if !model.query.isEmpty {
                     Button { model.query = "" } label: { Image(systemName: "xmark.circle.fill") }
+                        .accessibilityLabel("Limpar busca").help("Limpar busca")
                         .buttonStyle(.borderless)
                         .foregroundStyle(.secondary)
                 }

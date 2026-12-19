@@ -8,6 +8,8 @@
 	<string>FileDiet</string>
 	<key>CFBundleExecutable</key>
 	<string>FileDiet</string>
+	<key>CFBundleIconName</key>
+	<string>AppIcon</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>

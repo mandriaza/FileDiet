@@ -10,3 +10,6 @@
 - 2026-12-19: o dono retirou do plano a prévia (Quick Look) no Escaneamento rápido; a prévia fica nas telas que listam arquivos.
 
 - 2026-12-18 (dono): versão nova tem que aparecer logo que sai no GitHub. O atualizador verifica ao abrir, a cada 15 min e ao voltar para o app (5 min); a automática mostra a faixa no topo.
+
+## 2026-12-19: Sparkle dispensado
+- O atualizador próprio (`Sources/Updater`, com verificação do pacote) já faz a verificação automática pedida em 18/12. Sparkle traria dependência externa, chave EdDSA e outro fluxo de assinatura sem ganho. Reabrir só se a notarização entrar e o dono quiser o fluxo do Sparkle.

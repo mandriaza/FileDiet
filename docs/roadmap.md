@@ -18,6 +18,7 @@ O comportamento atual está no código (`Sources/`), não nestes arquivos.
 - [ ] Grandes e antigos: clicar no selo "Cópia repetida" abre Duplicados na mesma pasta.
 - [ ] Tirar e devolver o Acesso Total uma vez: as telas se atualizam sozinhas, sem reabrir.
 - [ ] Ícone da barra de menus e notificações (pouco espaço, Lixeira grande) ao vivo.
+- [ ] Ícone novo em camadas: ver no Dock e nos Ajustes em claro, escuro e tingido (macOS 26+).
 
 ## Próximos passos
 Cada passo termina compilando, com as telas no render (claro e escuro) e a CPU parada medida.
@@ -30,6 +31,13 @@ Cada passo termina compilando, com as telas no render (claro e escuro) e a CPU p
 - [x] 4. HIG 1c: reavaliar as cores dos ícones da barra lateral (mantidas por orientarem; mudar só se o dono achar demais). Decisão 19/12: mantidas.
 - [x] 5. Revisão visual na janela real ativa (computer-use com permissão do dono), módulo a módulo, com a régua
       CleanMyMac. Feito 19/12 na cópia instalada (0.11.2 + passos 1 a 4): Escaneamento, Grandes, Mapa, Itens de início, Manutenção, Privacidade e Segurança sem corte e com o fundo translúcido; sem achados.
+
+- [x] 6. Xcode (instalado 19/12). Feito 19/12:
+  - (a) Instruments pelo `xctrace` (Time Profiler, Allocations, Leaks) com `--scan all`: perfil plano, sem ponto quente dominante; pico de memória 17,7 MB; Leaks sem vazamento. CPU parada na versão otimizada: 1,6 a 1,8% (Limpeza, Duplicados, Segurança; a de teste -Onone dá até 6%).
+  - (b) XCTest: `Tools/testes.sh` (SwiftPM em `Package.swift`, só para teste) roda 8 testes: proteção de caminhos, versões repetidas, Duplicados, Grandes e classificação; só lê pastas temporárias.
+  - (c) Notarização: **bloqueada**, falta conta Apple Developer paga; fica para quando houver.
+  - (d) Sparkle: dispensado, o atualizador próprio já verifica ao abrir, a cada 15 min e ao voltar ao app (ver decisoes.md).
+  - (e) Ícone em camadas `Resources/AppIcon.icon` (gerado por `Tools/make-icon-layers.swift`, compilado pelo `actool` no `build.sh`) para claro, escuro e tingido no macOS 26+; 4 botões só com ícone ganharam rótulo para o VoiceOver. Falta o dono ver o ícone escuro/tingido no Dock.
 
 ## Fica de fora
 Antivírus e tempo real, VPN e bloqueio de anúncios, remover idiomas e binários universais, trituradora, recursos de

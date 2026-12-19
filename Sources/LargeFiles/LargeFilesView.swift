@@ -504,6 +504,7 @@ private struct LargeFilesFooter: View {
                     Text(msg).font(.callout).lineLimit(2).truncationMode(.tail)
                     Spacer()
                     Button { model.resultMessage = nil } label: { Image(systemName: "xmark") }
+                        .accessibilityLabel("Fechar aviso").help("Fechar aviso")
                         .buttonStyle(.borderless)
                 }
                 .padding(10)

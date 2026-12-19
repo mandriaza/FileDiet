@@ -153,6 +153,7 @@ private struct DiskMapResultView: View {
                     Text(msg).font(.callout)
                     Spacer()
                     Button { model.message = nil } label: { Image(systemName: "xmark") }
+                        .accessibilityLabel("Fechar aviso").help("Fechar aviso")
                         .buttonStyle(.borderless)
                 }
                 .padding(.horizontal, 12).padding(.vertical, 8)
