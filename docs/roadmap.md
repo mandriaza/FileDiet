@@ -28,8 +28,8 @@ Cada passo termina compilando, com as telas no render (claro e escuro) e a CPU p
       Um módulo por vez; conferir pelo render. Feito 19/12: os módulos com escaneamento já abrem com herói e um botão; Segurança, Atualizações e Itens de início leem na hora e mostram o resultado.
 - [x] 3. HIG 1b: fundo translúcido atrás do conteúdo (Materials, Sidebars), no lugar do fundo opaco. Feito 19/12: `WindowBlur` (desfoque atrás da janela) sob o fundo do tema a 86%; falta ver na janela real (passo 5).
 - [x] 4. HIG 1c: reavaliar as cores dos ícones da barra lateral (mantidas por orientarem; mudar só se o dono achar demais). Decisão 19/12: mantidas.
-- [ ] 5. Revisão visual na janela real ativa (computer-use com permissão do dono), módulo a módulo, com a régua
-      CleanMyMac.
+- [x] 5. Revisão visual na janela real ativa (computer-use com permissão do dono), módulo a módulo, com a régua
+      CleanMyMac. Feito 19/12 na cópia instalada (0.11.2 + passos 1 a 4): Escaneamento, Grandes, Mapa, Itens de início, Manutenção, Privacidade e Segurança sem corte e com o fundo translúcido; sem achados.
 
 ## Fica de fora
 Antivírus e tempo real, VPN e bloqueio de anúncios, remover idiomas e binários universais, trituradora, recursos de
