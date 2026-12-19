@@ -81,3 +81,6 @@
 
 - 2026-12-19: Com o Acesso Total ao Disco ligado, o FileDiet continuava pedindo (achado pelo dono). (serve a outros projetos)
   Causa: O teste do acesso abria só `~/Library/Application Support/com.apple.TCC/TCC.db`, que não existe neste macOS; "arquivo não existe" virava "sem acesso". Como evitar: Testar vários locais protegidos e aceitar o primeiro que abrir; teste sem tela com `open … --args --access`, nunca rodando o binário pelo Terminal (aí vale o acesso do Terminal).
+
+- 2026-12-19: Expliquei ao dono que a verificação de atualização era "a cada 24 h" (achado pelo dono). (serve a outros projetos)
+  Causa: Li a seção "Atualizações automáticas" do PLANO, escrita em 11/12 e nunca atualizada; o código verifica ao abrir, a cada 15 min e ao voltar ao app desde 18/12. Como evitar: Comportamento atual se confere no código; ao mudar um comportamento, atualizar no mesmo commit a seção do plano que o descreve e marcar o trecho antigo como superado (aviso no topo do PLANO).

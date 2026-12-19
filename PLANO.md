@@ -1,5 +1,9 @@
 # Plano — reduzir "Dados do Sistema" no macOS
 
+> **Histórico, não manual.** Cada seção descreve o app na data dela; o comportamento atual está no código.
+> Antes de explicar ao dono como algo funciona, conferir no código (`grep` em `Sources/`). Ao mudar um
+> comportamento, atualizar também a seção que o descreve (ex.: "Atualizações automáticas").
+
 Alvo: a categoria **Dados do Sistema** (System Data) em
 *Ajustes do Sistema → Geral → Armazenamento*. O macOS joga ali tudo o que não
 encaixa nas outras categorias, por isso ela costuma crescer sem explicação.
@@ -134,6 +138,7 @@ serviço externo).
 
 ## Atualizações automáticas
 
+**[Superado em 2026-12-18 pela v0.9.1: assinatura com o certificado "FileDiet Signing 2"; ad-hoc é recusado.]**
 **Cópias ad-hoc (2026-12-11, no código, ainda sem release).** O certificado "FileDiet Signing" não está
 mais no Chaveiro deste Mac, então a cópia instalada e os novos builds são ad-hoc. O atualizador agora aceita
 cópias ad-hoc: não compara certificado (não há), mas mantém SHA-256, `codesign --verify`, identificador,
@@ -166,8 +171,8 @@ atualiza uma vez à mão. Falta: `release.sh` exige o certificado (decidir: assi
   um link, e reabre o app como o usuário com `launchctl asuser`). App aberto de fora de `/Applications`
   (ex.: `build/`): avisa e instala em `/Applications`.
 - **Publicar:** `./release.sh X.Y.Z notas.md` confere a árvore git limpa, o commit já enviado, a tag livre e
-  maior que a última, e a versão no `Info.plist`; compila, exige a assinatura "FileDiet Signing" com o
-  certificado fixado no script (SHA-1 `b219f9d7…`), gera o `.zip` e o `.sha256`, confere o pacote, cria a
+  maior que a última, e a versão no `Info.plist`; compila, exige a assinatura "FileDiet Signing 2" com o
+  certificado fixado no script (SHA-1 `9EACE330…`), gera o `.zip` e o `.sha256`, confere o pacote, cria a
   release com `gh` apontando para o commit e confere que os dois arquivos foram enviados.
   `RELEASE_DRY_RUN=1` faz tudo menos publicar.
 
@@ -304,7 +309,7 @@ quando a pessoa toca no botão que explica o pedido.
 
 - [x] **Atualizador (2026-12-18, achado do dono: a faixa não apareceu):** a verificação automática era 1 vez a
       cada 24 h, então a 0.7.1 publicada logo depois da 0.7.0 só apareceria no dia seguinte. Agora verifica
-      sempre ao abrir e depois a cada 4 h; a automática só mostra a faixa (a janela abre só na verificação
+      sempre ao abrir e depois a cada 4 h (superado: hoje 15 min, ver abaixo); a automática só mostra a faixa (a janela abre só na verificação
       manual ou no "Atualizar"). Vale a partir da próxima versão instalada.
 
 - [x] **Passo 1 — Revisão HIG (2026-12-18):** lidas Sidebars, Motion, Materials, Dark Mode e Onboarding
