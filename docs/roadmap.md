@@ -45,7 +45,7 @@ Cada passo termina compilando, com as telas no render (claro e escuro) e a CPU p
 - [x] 9. Desempenho (feito 19/12): `--scan diskmap [pasta]` novo; Mapa de disco varreu 149 mil arquivos (38 GB) em 1,3 s com 25 MB de memória; hang-risks do Instruments zerado em Limpeza, Mapa, Grandes e Duplicados (janela parada). Sem ajuste necessário.
 - [x] 10. Recurso novo (feito 19/12): aviso "Downloads grande" (padrão 10 GB, configurável em Ajustes › Avisos), junto dos avisos de pouco espaço, Lixeira e memória (no máximo 1 por dia, só com Acesso Total, nunca apaga). Caches ficaram de fora (já cobertos pela Limpeza). 18 testes.
   - [ ] Roteiro do dono: com Downloads acima do limite, a notificação aparece uma vez e some no dia seguinte só se continuar grande.
-- [ ] 11. Capturas e README: refazer as capturas (fundo translúcido, ícone novo) pelo `--capture`; revisar a página do GitHub (skill `pagina-github`).
+- [x] 11. Capturas e README (feito 19/12): 11 capturas refeitas pelo `Tools/capturas.sh` com o fundo translúcido; README cita o aviso de Downloads. `barra-de-menus.png` e `faixa-atualizacao.png` não entram no script e ficaram como estavam.
 Ordem: 8, 9, 10, 11 (as capturas por último, com o visual final).
 
 ## Fica de fora

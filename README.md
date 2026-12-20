@@ -92,7 +92,7 @@ O FileDiet reúne onze ferramentas numa só janela. Nada é apagado nem alterado
 
 - Ícone opcional com espaço livre, memória e processador, e atalho para o Escaneamento rápido.
 - **Arquivo › Exportar Relatório…** (⇧⌘E) salva em Markdown o que foi medido: disco, o que pode ser limpo, arquivos grandes e duplicados.
-- Avisos que só notificam (pouco espaço, Lixeira grande, memória sob pressão, crescimento desde a última medição); nada é limpo sozinho. Tudo configurável em Ajustes (⌘,), inclusive abrir ao iniciar a sessão.
+- Avisos que só notificam (pouco espaço, Lixeira grande, Downloads grande, memória sob pressão, crescimento desde a última medição); nada é limpo sozinho. Tudo configurável em Ajustes (⌘,), inclusive abrir ao iniciar a sessão.
 
 <p align="center"><img src="docs/screenshots/barra-de-menus.png" width="340" alt="Janela da barra de menus"></p>
 
