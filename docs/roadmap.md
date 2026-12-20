@@ -41,6 +41,12 @@ Cada passo termina compilando, com as telas no render (claro e escuro) e a CPU p
 
 - [x] 7. Mais testes (feito 19/12): 17 testes XCTest no total (atualizador: versão, checksum, ad-hoc; Limpeza: filtro e medição; Mapa de disco: árvore, agrupamento de pequenos, cancelamento). `CLAUDE.md` do projeto manda rodar `Tools/testes.sh` antes de todo commit de passo. Testes só leem pastas temporárias; nunca mandam nada para a Lixeira.
 
+- [ ] 8. Acessibilidade geral: rótulos de VoiceOver em controles só com ícone, ordem de foco, contraste e teclado em todas as telas; conferir por busca no código e render.
+- [ ] 9. Desempenho: nova rodada de Instruments (Mapa de disco, escaneamentos grandes), travadas da interface (hang-risks) e memória; ver o que a rodada 6a não pegou.
+- [ ] 10. Recurso novo: aviso quando Lixeira, Downloads ou caches passarem de um tamanho escolhido (notificações que o app já tem); ligado só se o dono ativar.
+- [ ] 11. Capturas e README: refazer as capturas (fundo translúcido, ícone novo) pelo `--capture`; revisar a página do GitHub (skill `pagina-github`).
+Ordem: 8, 9, 10, 11 (as capturas por último, com o visual final).
+
 ## Fica de fora
 Antivírus e tempo real, VPN e bloqueio de anúncios, remover idiomas e binários universais, trituradora, recursos de
 disco do DiskGeeker, limpeza de nuvem e Gmail, explicação por IA. Motivos em [`historico.md`](historico.md).
