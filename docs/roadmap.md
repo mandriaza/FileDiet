@@ -39,6 +39,8 @@ Cada passo termina compilando, com as telas no render (claro e escuro) e a CPU p
   - (d) Sparkle: dispensado, o atualizador próprio já verifica ao abrir, a cada 15 min e ao voltar ao app (ver decisoes.md).
   - (e) Ícone em camadas `Resources/FileDietIcon.icon` (gerado por `Tools/make-icon-layers.swift`, compilado pelo `actool` no `build.sh`) para claro, escuro e tingido no macOS 26+; 4 botões só com ícone ganharam rótulo para o VoiceOver. Falta o dono ver o ícone escuro/tingido no Dock.
 
+- [x] 7. Mais testes (feito 19/12): 17 testes XCTest no total (atualizador: versão, checksum, ad-hoc; Limpeza: filtro e medição; Mapa de disco: árvore, agrupamento de pequenos, cancelamento). `CLAUDE.md` do projeto manda rodar `Tools/testes.sh` antes de todo commit de passo. Testes só leem pastas temporárias; nunca mandam nada para a Lixeira.
+
 ## Fica de fora
 Antivírus e tempo real, VPN e bloqueio de anúncios, remover idiomas e binários universais, trituradora, recursos de
 disco do DiskGeeker, limpeza de nuvem e Gmail, explicação por IA. Motivos em [`historico.md`](historico.md).
