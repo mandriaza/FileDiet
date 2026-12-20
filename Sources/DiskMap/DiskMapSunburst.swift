@@ -229,6 +229,10 @@ struct DiskMapSunburstView: View {
             }
         }
         .aspectRatio(1, contentMode: .fit)
+        .accessibilityElement()
+        .accessibilityLabel("Mapa de disco em anéis")
+        .accessibilityHint("Os anéis mostram o tamanho das pastas. Use a lista ao lado para abrir uma pasta.")
+        .accessibilityAddTraits(.isImage)
     }
 
     private func hit(_ p: CGPoint, g: DiskMapRingGeometry, layout: DiskMapLayout) -> Int? {

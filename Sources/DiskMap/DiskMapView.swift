@@ -415,6 +415,8 @@ private struct DiskMapRow: View {
         .onTapGesture {
             if node.isFolder { model.open(node) }
         }
+        .accessibilityAddTraits(node.isFolder ? .isButton : [])
+        .accessibilityAction(named: "Abrir pasta") { if node.isFolder { model.open(node) } }
         .onHover { inside in
             if inside {
                 model.chart.setHovered(model.layout.indexByNode[node.id])

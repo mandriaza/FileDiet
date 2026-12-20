@@ -465,6 +465,9 @@ private struct DuplicatesRow: View {
         .contentShape(Rectangle())
         .onTapGesture(count: 2) { model.quickLook(file) }
         .onTapGesture { model.toggle(file, in: group) }
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction(named: selected ? "Desmarcar" : "Marcar") { model.toggle(file, in: group) }
+        .accessibilityAction(named: "Pré-visualizar") { model.quickLook(file) }
         .contextMenu {
             Button(selected ? "Desmarcar" : "Marcar") { model.toggle(file, in: group) }
             Button("Pré-visualizar") { model.quickLook(file) }

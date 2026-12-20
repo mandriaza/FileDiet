@@ -453,6 +453,8 @@ private struct LargeFilesRow: View {
         .background(selected ? Theme.green.opacity(0.10) : Color.clear)
         .contentShape(Rectangle())
         .onTapGesture { model.toggle(item) }
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction(named: selected ? "Desmarcar" : "Marcar") { model.toggle(item) }
         .contextMenu {
             Button(selected ? "Desmarcar" : "Marcar") { model.toggle(item) }
             Button("Pré-visualizar") { model.quickLook(item) }

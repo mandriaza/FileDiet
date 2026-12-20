@@ -152,6 +152,8 @@ struct MaintenanceTaskCard: View {
             }
             .contentShape(Rectangle())
             .onTapGesture { model.toggle(task.id) }
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction(named: "Marcar ou desmarcar") { model.toggle(task.id) }
             if case .done(let o) = state, !o.output.isEmpty {
                 MaintenanceOutputPanel(
                     title: task.id == .verifyDisk ? "Resultado da verificação" : "Saída do comando",

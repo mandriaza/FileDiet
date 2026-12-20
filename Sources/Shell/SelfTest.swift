@@ -84,6 +84,17 @@ enum SelfTest {
             for f in SpaceHotspots.find() { print("\(fmt.string(fromByteCount: f.bytes))\t\(f.label)") }
             exit(0)
         }
+        if id == "diskmap" {
+            // `--scan diskmap [pasta]`: varre a pasta como o Mapa de disco (padrão: pasta pessoal) e imprime o resumo.
+            let a = CommandLine.arguments
+            let i = a.firstIndex(of: "diskmap") ?? 0
+            let root = a.count > i + 1 ? a[i + 1] : FileManager.default.homeDirectoryForCurrentUser.path
+            let t0 = Date()
+            let tree = DiskMapScanner.scan(rootPath: root, progress: DiskMapScanProgress())
+            let fmt = ByteCountFormatter()
+            print("diskmap\t\(fmt.string(fromByteCount: tree?.size ?? 0))\t\(tree?.fileCount ?? 0) arquivos\t\(String(format: "%.1f", Date().timeIntervalSince(t0))) s")
+            exit(0)
+        }
         if id == "versions" {
             // `--scan versions [pasta] [MB mínimos]`: grupos de versões repetidas (padrão: pasta pessoal, 100 MB).
             let a = CommandLine.arguments
