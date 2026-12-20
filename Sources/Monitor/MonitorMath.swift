@@ -84,7 +84,7 @@ enum MonitorMath {
 // MARK: - Avisos
 
 enum AlertKind: String, CaseIterable, Sendable {
-    case lowSpace, bigTrash, memoryPressure
+    case lowSpace, bigTrash, memoryPressure, bigDownloads
 }
 
 struct AlertSettings: Equatable, Sendable {
@@ -92,12 +92,14 @@ struct AlertSettings: Equatable, Sendable {
     var lowSpaceGB = 15.0
     var lowSpacePercent = 10.0
     var trashGB = 2.0
+    var downloadsGB = 10.0
 }
 
 struct AlertInputs: Sendable {
     var free: Int64?
     var total: Int64?
     var trashBytes: Int64?
+    var downloadsBytes: Int64?
     /// Desde quando a pressão de memória está alta sem interrupção.
     var pressureHighSince: Date?
 }
@@ -131,6 +133,10 @@ enum AlertEvaluator {
         if ready(.bigTrash), let t = i.trashBytes, Double(t) > s.trashGB * 1_000_000_000 {
             out.append(AlertMessage(kind: .bigTrash, title: "A Lixeira está grande",
                                     body: "A Lixeira ocupa \(formatBytes(t)). Esvazie-a no Finder para recuperar o espaço."))
+        }
+        if ready(.bigDownloads), let d = i.downloadsBytes, Double(d) > s.downloadsGB * 1_000_000_000 {
+            out.append(AlertMessage(kind: .bigDownloads, title: "A pasta Downloads está grande",
+                                    body: "Downloads ocupa \(formatBytes(d)). Abra Grandes e antigos no FileDiet para ver o que dá para tirar."))
         }
         if ready(.memoryPressure), let since = i.pressureHighSince, now.timeIntervalSince(since) >= sustainedPressure {
             out.append(AlertMessage(kind: .memoryPressure, title: "Memória sob pressão",

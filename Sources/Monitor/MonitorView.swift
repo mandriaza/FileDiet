@@ -149,7 +149,7 @@ struct MonitorSettingsSections: View {
                               isOn: $model.showInMenuBar)
         }
         SettingsCard(symbol: "bell.badge.fill", tint: Color(red: 0.96, green: 0.62, blue: 0.27), title: "Avisos") {
-            SettingsToggleRow(title: "Avisar sobre disco, Lixeira e memória",
+            SettingsToggleRow(title: "Avisar sobre disco, Lixeira, Downloads e memória",
                               detail: "No máximo uma vez por dia. Nunca apaga nada.", isOn: $model.alertsEnabled)
             Stepper(value: $model.lowSpaceGB, in: 1...200, step: 1) {
                 Text("Pouco espaço: abaixo de \(Int(model.lowSpaceGB)) GB (ou 10%)")
@@ -157,6 +157,10 @@ struct MonitorSettingsSections: View {
             .disabled(!model.alertsEnabled)
             Stepper(value: $model.trashGB, in: 0.5...50, step: 0.5) {
                 Text("Lixeira grande: acima de \(String(format: "%.1f", model.trashGB).replacingOccurrences(of: ".", with: ",")) GB")
+            }
+            .disabled(!model.alertsEnabled)
+            Stepper(value: $model.downloadsGB, in: 1...200, step: 1) {
+                Text("Downloads grande: acima de \(Int(model.downloadsGB)) GB")
             }
             .disabled(!model.alertsEnabled)
         }

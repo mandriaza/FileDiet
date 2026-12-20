@@ -43,7 +43,8 @@ Cada passo termina compilando, com as telas no render (claro e escuro) e a CPU p
 
 - [x] 8. Acessibilidade geral (feito 19/12, por código): linhas clicáveis de Grandes, Duplicados, Manutenção e Mapa agora são botões para o VoiceOver (com ações Marcar/Desmarcar/Pré-visualizar/Abrir pasta e estado selecionado); gráfico em anéis com rótulo e dica; movimento já respeita "Reduzir movimento". Não medidos: contraste e ordem de foco (precisam do Accessibility Inspector, só pela interface).
 - [x] 9. Desempenho (feito 19/12): `--scan diskmap [pasta]` novo; Mapa de disco varreu 149 mil arquivos (38 GB) em 1,3 s com 25 MB de memória; hang-risks do Instruments zerado em Limpeza, Mapa, Grandes e Duplicados (janela parada). Sem ajuste necessário.
-- [ ] 10. Recurso novo: aviso quando Lixeira, Downloads ou caches passarem de um tamanho escolhido (notificações que o app já tem); ligado só se o dono ativar.
+- [x] 10. Recurso novo (feito 19/12): aviso "Downloads grande" (padrão 10 GB, configurável em Ajustes › Avisos), junto dos avisos de pouco espaço, Lixeira e memória (no máximo 1 por dia, só com Acesso Total, nunca apaga). Caches ficaram de fora (já cobertos pela Limpeza). 18 testes.
+  - [ ] Roteiro do dono: com Downloads acima do limite, a notificação aparece uma vez e some no dia seguinte só se continuar grande.
 - [ ] 11. Capturas e README: refazer as capturas (fundo translúcido, ícone novo) pelo `--capture`; revisar a página do GitHub (skill `pagina-github`).
 Ordem: 8, 9, 10, 11 (as capturas por último, com o visual final).
 

@@ -9,6 +9,7 @@ final class MonitorModel: ObservableObject {
         static let alertsEnabled = "monitor.alertsEnabled"
         static let lowSpaceGB = "monitor.lowSpaceGB"
         static let trashGB = "monitor.trashGB"
+        static let downloadsGB = "monitor.downloadsGB"
         static func last(_ k: AlertKind) -> String { "monitor.lastAlert.\(k.rawValue)" }
     }
 
@@ -16,6 +17,7 @@ final class MonitorModel: ObservableObject {
     @Published private(set) var memory: MemoryStats?
     @Published private(set) var cpu: Double?
     @Published private(set) var trashBytes: Int64?
+    @Published private(set) var downloadsBytes: Int64?
 
     /// Fica fora deste modelo (em `MenuBarSetting`): o `App` observa só a preferência, não as medições que
     /// mudam a cada poucos segundos. Ver o comentário de `MenuBarSetting`.
@@ -30,6 +32,7 @@ final class MonitorModel: ObservableObject {
     @Published var alertsEnabled: Bool { didSet { defaults.set(alertsEnabled, forKey: Key.alertsEnabled) } }
     @Published var lowSpaceGB: Double { didSet { defaults.set(lowSpaceGB, forKey: Key.lowSpaceGB) } }
     @Published var trashGB: Double { didSet { defaults.set(trashGB, forKey: Key.trashGB) } }
+    @Published var downloadsGB: Double { didSet { defaults.set(downloadsGB, forKey: Key.downloadsGB) } }
 
     @Published private(set) var loginStatus: SMAppService.Status = .notRegistered
     @Published private(set) var loginError: String?
@@ -47,11 +50,12 @@ final class MonitorModel: ObservableObject {
         self.defaults = defaults
         self.live = live
         defaults.register(defaults: [Key.showInMenuBar: true, Key.alertsEnabled: true,
-                                     Key.lowSpaceGB: 15.0, Key.trashGB: 2.0])
+                                     Key.lowSpaceGB: 15.0, Key.trashGB: 2.0, Key.downloadsGB: 10.0])
         self.menuBar = menuBar ?? MenuBarSetting(defaults: defaults)
         alertsEnabled = defaults.bool(forKey: Key.alertsEnabled)
         lowSpaceGB = defaults.double(forKey: Key.lowSpaceGB)
         trashGB = defaults.double(forKey: Key.trashGB)
+        downloadsGB = defaults.double(forKey: Key.downloadsGB)
         refreshLoginStatus()
         if live { start() }
     }
@@ -59,7 +63,8 @@ final class MonitorModel: ObservableObject {
     deinit { loop?.cancel() }
 
     var alertSettings: AlertSettings {
-        AlertSettings(enabled: alertsEnabled, lowSpaceGB: lowSpaceGB, lowSpacePercent: 10, trashGB: trashGB)
+        AlertSettings(enabled: alertsEnabled, lowSpaceGB: lowSpaceGB, lowSpacePercent: 10, trashGB: trashGB,
+                      downloadsGB: downloadsGB)
     }
 
     /// Texto do rótulo da barra de menus.
@@ -108,9 +113,13 @@ final class MonitorModel: ObservableObject {
         if let last = lastTrashCheck, now.timeIntervalSince(last) < 30 * 60 { return }
         lastTrashCheck = now
         let path = NSHomeDirectory() + "/.Trash"
+        let downloads = NSHomeDirectory() + "/Downloads"
         Task { [weak self] in
-            let bytes = await Task.detached(priority: .utility) { DiskUsage.size(of: path).bytes }.value
+            let (bytes, dl) = await Task.detached(priority: .utility) {
+                (DiskUsage.size(of: path).bytes, DiskUsage.size(of: downloads).bytes)
+            }.value
             self?.trashBytes = bytes
+            self?.downloadsBytes = dl
             self?.evaluateAlerts(now: Date())
         }
     }
@@ -121,7 +130,7 @@ final class MonitorModel: ObservableObject {
         for k in AlertKind.allCases {
             if let d = defaults.object(forKey: Key.last(k)) as? Date { last[k] = d }
         }
-        let inputs = AlertInputs(free: disk?.free, total: disk?.total, trashBytes: trashBytes,
+        let inputs = AlertInputs(free: disk?.free, total: disk?.total, trashBytes: trashBytes, downloadsBytes: downloadsBytes,
                                  pressureHighSince: pressureHighSince)
         let messages = AlertEvaluator.evaluate(inputs, settings: alertSettings, lastFired: last, now: now)
         for m in messages {

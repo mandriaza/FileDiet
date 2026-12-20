@@ -119,3 +119,18 @@ final class MoreTests: XCTestCase {
         XCTAssertNil(DiskMapScanner.scan(rootPath: dir.path, progress: p))
     }
 }
+
+final class AlertTests: XCTestCase {
+    func testDownloadsAlertFiresOnlyAboveLimitAndRespectsCooldown() {
+        let s = AlertSettings(enabled: true, lowSpaceGB: 15, lowSpacePercent: 10, trashGB: 2, downloadsGB: 10)
+        let now = Date()
+        var i = AlertInputs(free: nil, total: nil, trashBytes: nil, downloadsBytes: 11_000_000_000, pressureHighSince: nil)
+        XCTAssertEqual(AlertEvaluator.evaluate(i, settings: s, lastFired: [:], now: now).map(\.kind), [.bigDownloads])
+        XCTAssertTrue(AlertEvaluator.evaluate(i, settings: s, lastFired: [.bigDownloads: now.addingTimeInterval(-3600)], now: now).isEmpty)
+        i.downloadsBytes = 9_000_000_000
+        XCTAssertTrue(AlertEvaluator.evaluate(i, settings: s, lastFired: [:], now: now).isEmpty)
+        var off = s; off.enabled = false
+        i.downloadsBytes = 50_000_000_000
+        XCTAssertTrue(AlertEvaluator.evaluate(i, settings: off, lastFired: [:], now: now).isEmpty)
+    }
+}
